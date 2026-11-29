@@ -11,7 +11,9 @@ Die aelteren Faelle (Audit H-3) liegen in test_destructive_blocker.py
 Aufruf: cd ~/.claude/hooks && python3 -m pytest tests -q
 """
 import json
+import base64
 import os
+import shlex
 import subprocess
 import sys
 
@@ -20,6 +22,17 @@ import pytest
 HOOK = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                     "destructive_command_blocker.py")
 HOME = os.path.expanduser("~")
+
+
+def hp(suffix):
+    """Home-Pfad shell-gequotet: am PC ist HOME C:\\Users\\<user>, ungequotet
+    wuerden shlex (wie bash) die Backslashes entfernen."""
+    return shlex.quote(HOME + suffix)
+
+
+def enc(ps):
+    """PowerShell -EncodedCommand: Base64 von UTF-16LE."""
+    return base64.b64encode(ps.encode("utf-16-le")).decode()
 
 DENY = [
     # --- F1: Schluesselwoerter und Klammern
@@ -105,9 +118,9 @@ DENY = [
     "rm -rf $HOME/.claude",
     "rm -rf ${HOME}/projects/",
     "rm -rf \"$HOME/wissen\"",
-    "rm -rf " + HOME + "/.claude",
-    "rm -rf " + HOME + "/projects/*",
-    "rm -rf " + HOME + "/n8n_stack/",
+    "rm -rf " + hp("/.claude"),
+    "rm -rf " + hp("/projects/*"),
+    "rm -rf " + hp("/n8n_stack/"),
     "rm -rf ~/..",
     "rm -rf ../..",
     # rekursiv ohne -f und getopt-Praefixe
@@ -120,6 +133,60 @@ DENY = [
     # Kombinationen
     "sudo -u root rm -rf /etc",
     "if true; then sudo -u root rm -rf ~/.claude; fi",
+    # --- Windows: PowerShell (Befund Setup PC 29.11.)
+    'powershell -Command "Remove-Item -Recurse -Force C:\\Users\\<user>\\.claude"',
+    'powershell.exe -NoProfile -ExecutionPolicy Bypass -Command '
+    '"Remove-Item -Path C:\\Users\\<user>\\wissen -Recurse"',
+    "pwsh -c 'rm -r -fo C:\\Users\\<user>\\projects'",
+    "powershell -c 'ri -r C:\\'",
+    "powershell -Command 'Remove-Item -LiteralPath \"C:\\Users\\<user>\\.claude\" "
+    "-Recurse:$true'",
+    "powershell -Command 'Remove-Item $env:USERPROFILE\\.ssh -Recurse -Force'",
+    "powershell -Command 'del -r C:/Users/der Nutzer/n8n_stack/*'",
+    "powershell -Command 'Get-ChildItem C:\\Users\\<user>\\.claude | "
+    "Remove-Item -Recurse -Force'",
+    "powershell -Command 'gci -r C:\\Users\\<user>\\projects | ri -Force'",
+    "powershell -Command 'Write-Host x; & { rd -Recurse C:\\Users }'",
+    "powershell Remove-Item -Recurse C:\\\\Users\\\\der Nutzer\\\\.claude",
+    "powershell -EncodedCommand " + enc("Remove-Item -Recurse -Force C:\\Users\\<user>\\.claude"),
+    "powershell -enc " + enc("rm -r C:\\temp\\egal"),
+    "pwsh -e " + enc("del -Recurse x"),
+    "powershell -ec " + enc("Get-ChildItem C:\\ | Remove-Item -Recurse"),
+    # --- Windows: cmd
+    "cmd /c rmdir /s /q 'C:\\Users\\<user>\\.claude'",
+    'cmd /c "rd /s /q C:\\Users\\<user>\\projects"',
+    "cmd //c rmdir //s //q 'C:\\Users\\<user>\\.claude'",
+    'cmd.exe /C "rmdir/s/q C:\\Users\\<user>\\wissen"',
+    'cmd /c "del /s /q %USERPROFILE%\\.claude\\*"',
+    'cmd /c "erase /f /s /q C:\\Users\\<user>\\n8n_stack"',
+    'cmd /k "cd /d C:\\ & rmdir /s /q C:\\Users\\<user>\\.claude"',
+    "cmd /c 'rmdir /s /q \"C:\\Users\\<user>\\.claude\"'",
+    'cmd /c powershell -Command "Remove-Item -Recurse C:\\Users\\<user>\\.claude"',
+    'cmd /c rmdir /s /q "C:\\Program Files"',
+    'cmd /c "rmdir /s /q \\"C:\\Program Files\\""',
+    "powershell -Command Remove-Item -Recurse -Force 'C:\\Program Files (x86)'",
+    "powershell -Command \"Remove-Item -Recurse 'C:\\Users\\<user>\\.claude'\"",
+    "powershell -Command \"iex 'Remove-Item -Recurse C:\\Users\\<user>\\.claude'\"",
+    "powershell -Command \"Invoke-Expression -Command 'rd -r C:\\Users\\<user>\\wissen'\"",
+    'powershell -Command "cmd /c rmdir /s /q C:\\Users\\<user>\\.claude"',
+    # --- F13: find -exec rm wie -delete
+    "find ~/.claude -name '*.tmp' -exec rm {} +",
+    "find /var/log -name '*.gz' -exec rm -f {} \\;",
+    "find ~ -type d -exec rm -r {} +",
+    "find ~/projects -name '*.log' -execdir rm {} \\;",
+    "find / -name x -exec sudo rm -rf {} +",
+    "find $HOME -ok rm {} \\;",
+    # --- Heredocs, die weiter geprueft werden muessen
+    "cat > fix.sh <<'EOF'\n(rm -rf ~)\nEOF",
+    "cat <<'EOF' | bash\n(rm -rf ~)\nEOF",
+    "bash <<'EOF'\nrm -rf ~\nEOF",
+    "python3 - <<'EOF'\n(rm -rf ~)\nEOF",
+    "cat > notiz.md <<EOF\n$(rm -rf ~)\nEOF",
+    "cat > notiz.md <<'EOF'\nText\nEOF\nrm -rf ~",
+    "cat > notiz.md \"<<EOF\"\nrm -rf ~\nEOF",
+    "cat > notiz.md <<'EOF'\n(rm -rf ~)",
+    "cat > notiz.md <<'EOF' && rm -rf ~\nText\nEOF",
+    "cat <<'EOF'\n(rm -rf ~)\nEOF",
 ]
 
 ALLOW = [
@@ -135,7 +202,7 @@ ALLOW = [
     # --- Unterpfade bleiben frei
     "rm -rf ~/projects/x/build",
     "rm -rf ~/projects/x/build/*",
-    "rm -rf " + HOME + "/projects/x/node_modules",
+    "rm -rf " + hp("/projects/x/node_modules"),
     "rm -rf ~/.claude/.cache/lo_profile_claude",
     "rm -rf ~/.cache",
     "rm -rf ~/.claude/hooks/__pycache__",
@@ -163,6 +230,36 @@ ALLOW = [
     "sudo -h",
     "timeout -s KILL 5 python3 run.py",
     "git commit -m 'fix (rm -rf / handling)'",
+    # --- Windows: Gegenproben
+    'powershell -Command "Get-ChildItem"',
+    "cmd /c dir",
+    'powershell -Command "Remove-Item -Recurse -Force '
+    'C:\\Users\\<user>\\projects\\x\\build"',
+    "powershell -Command 'Remove-Item C:\\Users\\<user>\\.claude\\x.json'",
+    "powershell -Command 'Remove-Item -Recurse -WhatIf C:\\Users\\<user>\\.claude'",
+    "powershell -Command 'Get-ChildItem -Recurse C:\\Users\\<user>\\.claude'",
+    "powershell -Command 'Get-ChildItem C:\\Users\\<user>\\.claude | "
+    "Select-Object Name'",
+    "powershell -File C:\\\\x\\\\skript.ps1",
+    "powershell -EncodedCommand " + enc("Get-ChildItem C:\\Users\\<user>"),
+    "powershell -NoProfile -Command 'Write-Output \"rm -r C:\\Users\"'",
+    'cmd /c "rmdir /s /q C:\\temp\\build"',
+    'cmd /c "del /q C:\\Users\\<user>\\.claude\\x.txt"',
+    'cmd /c "rmdir C:\\Users\\<user>\\.claude\\leer"',
+    "cmd /c echo rmdir /s /q C:\\\\Users",
+    "powershell -Command \"iex 'Get-ChildItem C:\\Users\\<user>'\"",
+    # --- F13: Gegenproben
+    "find . -name '*.pyc' -exec rm {} +",
+    "find /tmp/x -type f -exec rm -rf {} +",
+    "find src -name '*.orig' -execdir rm {} \\;",
+    "find / -name foo -exec ls -l {} \\;",
+    "find ~/projects -name '*.py' -exec grep -l rm {} +",
+    # --- Heredoc-Fehlalarm behoben (Dokument-Datei)
+    "cat > notiz.md <<'EOF'\nBeispiel (rm -rf ~) nie ausfuehren\nEOF",
+    "cat >> ~/projects/x/README.md <<EOF\n{ rm -rf ~; }\nEOF",
+    "tee -a log.txt <<'EOF'\n(rm -rf /)\nEOF",
+    "cat > \"$HOME/notes/x.md\" << 'EOF'\nfor x in a; do rm -rf ~/*; done\nEOF\necho ok",
+    "cat > a.json <<-EOF\n\t{\"cmd\": \"(rm -rf /)\"}\n\tEOF",
 ]
 
 

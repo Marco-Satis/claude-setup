@@ -35,6 +35,17 @@ Historie:
     ~/mcp-memory, ~/.ssh), inkl. /, /* und Glob-Formen → deny.
     Unterpfade (~/projects/x/build, /tmp/…) bleiben frei.
     rm --rec/--recur… (getopt-Praefixe) zaehlen als --recursive.
+- 2026-11-29 (Folgeauftrag Setup Server, Befund Setup PC):
+  * Windows: powershell/pwsh -Command/-c/-CommandWithArgs (Remove-Item,
+    ri, rm, del, erase, rd, rmdir mit -Recurse, auch 'gci <ziel> |
+    Remove-Item -Recurse') und cmd /c|/k (rmdir/rd /s, del/erase /s) auf
+    geschuetzte Ziele → deny. -EncodedCommand wird dekodiert; rekursives
+    Loeschen darin → deny unabhaengig vom Ziel. /c/Users/<user>/.claude …
+    ist unabhaengig vom HOME der Maschine geschuetzt.
+  * F13: find … -exec/-execdir/-ok/-okdir rm wird wie -delete geprueft.
+  * Heredoc-Fehlalarm: Koerper von 'cat > x.md <<W' / 'tee x.md <<W'
+    (Dokument-Endung, einziger Befehl der Zeile) wird nicht mehr als
+    Befehl gelesen; alle anderen Heredocs weiter Zeile fuer Zeile.
 
 Quote-Literal-Tradeoff (dokumentiert, bewusst):
   Die Token-Analyse prueft nur die Kommando-Position. Reine Daten-Strings wie
@@ -45,8 +56,8 @@ Quote-Literal-Tradeoff (dokumentiert, bewusst):
   xargs-Stdin (`… | xargs rm -rf`) wird NICHT erkannt — diese Klassen deckt
   das safety-net-Plugin mit echtem Parser ab (aktiv, belegt 2026-11-29:
   blockte Bash-Aufrufe mit „rm -rf“ in Interpreter-Code und Heredoc-Text).
-  Bekannter Fehlalarm seit F1 (2026-11-29): Heredoc-Textzeilen mit
-  „(rm -rf ~)“ werden wie Befehle geprueft (Zeilen ohne Klammer schon vorher).
+  Heredoc-Textzeilen werden wie Befehle geprueft, ausser bei Dokument-
+  Heredocs (strip_doc_heredocs, siehe Historie 2026-11-29).
   bash -c "…" / eval / $(…) werden dagegen bewusst rekursiv mitgeprueft,
   weil deren String-Inhalt ausgefuehrt wird.
 
@@ -55,6 +66,8 @@ Bei nicht-parsebaren Segmenten (shlex-Fehler) greift ein konservativer
 Regex-Fallback statt fail-open.
 Block: Meldung auf stderr + exit 2. Warnung: systemMessage-JSON + exit 0.
 """
+import base64
+import binascii
 import fnmatch
 import json
 import os
@@ -275,6 +288,10 @@ def is_protected_path(t):
             return True                  # /c/Users, /c/Windows …
         if len(comps) == 3 and comps[1].lower() == "users":
             return True                  # /c/Users/<user>
+        if len(comps) == 4 and comps[1].lower() == "users":
+            # /c/Users/<user>/.claude … — unabhaengig vom HOME der Maschine
+            return any(fnmatch.fnmatchcase(n, comps[3].lower())
+                       for n in HOME_PROTECTED)
     if (HOME_COMPS and len(comps) == len(HOME_COMPS) + 1 and
             all(fnmatch.fnmatchcase(h, c) for h, c in zip(HOME_COMPS, comps))):
         return any(fnmatch.fnmatchcase(n, comps[-1]) for n in HOME_PROTECTED)
@@ -334,9 +351,21 @@ def is_danger_find_path(p):
     return norm == ".." or norm.startswith("../")
 
 
+def _find_exec_rm(tokens):
+    """F13: -exec/-execdir/-ok/-okdir mit rm (auch hinter sudo, /bin/rm)."""
+    for idx, t in enumerate(tokens):
+        if t in ("-exec", "-execdir", "-ok", "-okdir"):
+            sub = skip_wrappers(tokens[idx + 1:])
+            if sub and cmd_name(sub[0]) == "rm":
+                return True
+    return False
+
+
 def check_find(tokens):
-    if "-delete" not in tokens:
+    has_delete = "-delete" in tokens
+    if not has_delete and not _find_exec_rm(tokens):
         return None
+    action = "-delete" if has_delete else "-exec rm"
     paths = []
     for t in tokens[1:]:
         if t in ("-H", "-L", "-P", "-O0", "-O1", "-O2", "-O3"):
@@ -350,7 +379,7 @@ def check_find(tokens):
         paths = ["."]  # GNU-find-Default: cwd → rein relativ → ok
     for p in paths:
         if is_danger_find_path(p):
-            return (f"find -delete auf '{p}' (nur /tmp oder rein relative "
+            return (f"find {action} auf '{p}' (nur /tmp oder rein relative "
                     f"Pfade in cwd erlaubt)")
     return None
 
@@ -420,6 +449,328 @@ def check_misc(tokens):
 
 
 # ---------------------------------------------------------------------------
+# Windows: PowerShell und cmd (2026-11-29, Befund Setup PC)
+# Gleiche Zielpruefung wie bei rm (is_danger_rm_target/is_protected_path);
+# Windows-Pfade (\, Laufwerk, %USERPROFILE%, $env:USERPROFILE) werden vorher
+# umgeformt.
+# ---------------------------------------------------------------------------
+
+PS_DELETE = {"remove-item", "ri", "rm", "del", "erase", "rd", "rmdir"}
+PS_LIST = {"get-childitem", "gci", "ls", "dir", "get-item", "gi"}
+_PS_VALUE_FULL = ("psconsolefile", "version", "inputformat", "outputformat",
+                  "windowstyle", "configurationname", "executionpolicy",
+                  "workingdirectory", "settingsfile", "custompipename",
+                  "configurationfile", "encodedarguments")
+_PS_VALUE_ALIAS = {"v", "o", "of", "if", "inp", "w", "wd", "ep", "ex",
+                   "config", "settings", "ea"}
+_PS_DEL_RE = re.compile(
+    r"(?i)(?<![\w-])(remove-item|ri|rm|del|erase|rd|rmdir)(?![\w-])")
+_PS_REC_RE = re.compile(
+    r"(?i)(?<![\w-])-r(?:e(?:c(?:u(?:r(?:s(?:e)?)?)?)?)?)?(?![\w-])")
+
+
+def _rejoin(tokens):
+    """Argumente wieder zu Befehlstext: ein einzelnes Argument ist der Text
+    selbst; sonst Argumente mit Leerraum quoten ("C:\\Program Files")."""
+    if len(tokens) == 1:
+        return tokens[0]
+    return " ".join((f"'{t}'" if '"' in t else f'"{t}"')
+                    if re.search(r"\s", t) else t for t in tokens)
+
+
+def _win_cmd_name(token):
+    base = token.replace("\\", "/").rsplit("/", 1)[-1].lower()
+    return base[:-4] if base.endswith(".exe") else base
+
+
+def _win_danger(targets):
+    """Erstes geschuetztes Ziel (Windows-Schreibweise erlaubt) oder None."""
+    for t in targets:
+        t = t.strip()
+        if not t:
+            continue
+        w = re.sub(r"(?i)^(%USERPROFILE%|%HOMEDRIVE%%HOMEPATH%|"
+                   r"\$\{?(?:env:)?(?:USERPROFILE|HOME)\}?)", "~", t)
+        w = w.replace("\\", "/")
+        if is_danger_rm_target(w) or is_protected_path(w):
+            return t
+    return None
+
+
+def ps_statements(text):
+    """PowerShell-Text grob in Anweisungen zerlegen -> [(tokens, trenner)].
+    Quotes ' und " (Backtick-Escape, ''/"" als Literal), Kommentare #,
+    Trenner ; | & ( ) { } und Zeilenende."""
+    stmts, cur, tok = [], [], []
+    sep = None
+    q = None
+    i, n = 0, len(text)
+    while i < n:
+        ch = text[i]
+        if q:
+            if ch == "`" and q == '"' and i + 1 < n:
+                tok.append(text[i + 1])
+                i += 2
+                continue
+            if ch == q:
+                if i + 1 < n and text[i + 1] == q:
+                    tok.append(q)
+                    i += 2
+                    continue
+                q = None
+            else:
+                tok.append(ch)
+            i += 1
+            continue
+        if ch == "`" and i + 1 < n:
+            if text[i + 1] in "\r\n":        # Zeilenfortsetzung
+                if tok:
+                    cur.append("".join(tok))
+                    tok = []
+            else:
+                tok.append(text[i + 1])
+            i += 2
+            continue
+        if ch in "'\"":
+            q = ch
+            i += 1
+            continue
+        if ch == "#" and not tok:
+            j = text.find("\n", i)
+            i = n if j < 0 else j
+            continue
+        if ch in " \t":
+            if tok:
+                cur.append("".join(tok))
+                tok = []
+            i += 1
+            continue
+        if ch in ";|&(){}\r\n":
+            if tok:
+                cur.append("".join(tok))
+                tok = []
+            if cur:
+                stmts.append((cur, sep))
+                cur = []
+                sep = ch
+            elif ch not in "({":             # 'a | (b)': Pipe merken
+                sep = ch
+            i += 1
+            continue
+        tok.append(ch)
+        i += 1
+    if tok:
+        cur.append("".join(tok))
+    if cur:
+        stmts.append((cur, sep))
+    return stmts
+
+
+def _ps_remove_args(stmt):
+    """Remove-Item/Get-ChildItem-Aufruf -> (rekursiv, [ziele], whatif).
+    Parameternamen wie in PowerShell als eindeutige Praefixe."""
+    recursive = whatif = False
+    targets = []
+    i = 1
+    while i < len(stmt):
+        t = stmt[i]
+        if t.startswith("-") and len(t) > 1 and not t[1].isdigit():
+            key, colon, val = t[1:].partition(":")
+            k = key.lower()
+            off = val.lower() in ("$false", "0")
+            if k and "recurse".startswith(k):
+                recursive = not off
+            elif len(k) >= 2 and "whatif".startswith(k):
+                whatif = not off
+            elif (k in ("lp", "pspath") or (k and "path".startswith(k)) or
+                  (len(k) >= 2 and "literalpath".startswith(k))):
+                if colon:
+                    targets.append(val)
+                elif i + 1 < len(stmt):
+                    i += 1
+                    targets.append(stmt[i])
+            elif len(k) >= 2 and any(f.startswith(k) for f in (
+                    "filter", "include", "exclude", "credential", "stream",
+                    "depth", "attributes")):
+                if not colon:
+                    i += 1
+            i += 1
+            continue
+        targets.append(t)
+        i += 1
+    # 'a,b' = Array; cmd-artige Schalter (/s) sind in PowerShell keine Laufwerke
+    out = [x for t in targets for x in t.split(",")
+           if x.strip() and not re.fullmatch(r"/{1,2}[A-Za-z]", x.strip())]
+    return recursive, out, whatif
+
+
+def analyze_ps_text(text, depth, blocks, warns):
+    """PowerShell-Befehlstext: Remove-Item & Co. mit -Recurse auf geschuetzte
+    Ziele (auch 'Get-ChildItem <ziel> | Remove-Item -Recurse')."""
+    if depth > MAX_DEPTH or not text.strip():
+        return
+    stmts = ps_statements(text)
+    for idx, (stmt, sep) in enumerate(stmts):
+        while stmt and stmt[0] in (".", "&"):
+            stmt = stmt[1:]
+        if not stmt:
+            continue
+        name = _win_cmd_name(stmt[0])
+        if name in PS_DELETE:
+            rec, targets, whatif = _ps_remove_args(stmt)
+            if whatif:
+                continue
+            if not targets and sep == "|" and idx > 0:
+                prev = stmts[idx - 1][0]
+                if prev and _win_cmd_name(prev[0]) in PS_LIST:
+                    prev_rec, targets, _ = _ps_remove_args(prev)
+                    rec = rec or prev_rec
+            if rec:
+                hit = _win_danger(targets)
+                if hit:
+                    blocks.append(f"powershell {stmt[0]} -Recurse auf "
+                                  f"geschuetztem Ziel '{hit}'")
+        elif name in ("invoke-expression", "iex"):   # PowerShell-eval
+            args = stmt[1:]
+            if args and re.fullmatch(r"(?i)-c(o(m(m(a(n(d)?)?)?)?)?)?", args[0]):
+                args = args[1:]
+            analyze_ps_text(_rejoin(args), depth + 1, blocks, warns)
+        elif name in ("powershell", "pwsh"):
+            check_powershell(stmt, depth, blocks, warns)
+        elif name == "cmd":
+            check_cmd(stmt, depth, blocks, warns)
+
+
+def _ps_encoded(value, depth, blocks, warns):
+    """-EncodedCommand: Base64 UTF-16LE. Rekursives Loeschen darin → Block
+    unabhaengig vom Ziel (Kodierung verschleiert den Befehl)."""
+    try:
+        raw = base64.b64decode(value + "=" * (-len(value) % 4))
+        text = raw.decode("utf-16-le", errors="ignore")
+    except (binascii.Error, ValueError):
+        return
+    if _PS_DEL_RE.search(text) and _PS_REC_RE.search(text):
+        blocks.append("powershell -EncodedCommand mit rekursivem Loeschen "
+                      "(Remove-Item/rm/del … -Recurse)")
+        return
+    analyze_ps_text(text, depth + 1, blocks, warns)
+
+
+def check_powershell(tokens, depth, blocks, warns):
+    """powershell/pwsh: -Command/-c (Rest = Befehl), -CommandWithArgs,
+    -EncodedCommand/-enc/-e/-ec; -File ist nicht pruefbar."""
+    i = 1
+    while i < len(tokens):
+        t = tokens[i]
+        if t.startswith("-") and len(t) > 1:
+            k = t.lstrip("-").split(":", 1)[0].lower()
+            if k == "c" or (len(k) >= 3 and "command".startswith(k)):
+                rest = tokens[i + 1:]
+                if rest and rest != ["-"]:
+                    analyze_ps_text(_rejoin(rest), depth + 1, blocks, warns)
+                return
+            if k == "cwa" or (len(k) >= 8 and "commandwithargs".startswith(k)):
+                if i + 1 < len(tokens):
+                    analyze_ps_text(tokens[i + 1], depth + 1, blocks, warns)
+                return
+            if k in ("e", "ec") or (len(k) >= 2 and
+                                    "encodedcommand".startswith(k)):
+                if i + 1 < len(tokens):
+                    _ps_encoded(tokens[i + 1], depth, blocks, warns)
+                return
+            if k == "f" or (len(k) >= 2 and "file".startswith(k)):
+                return
+            if k in _PS_VALUE_ALIAS or (len(k) >= 3 and any(
+                    f.startswith(k) for f in _PS_VALUE_FULL)):
+                i += 2
+                continue
+            i += 1
+            continue
+        # Positionsargument: Windows PowerShell 5.1 nimmt den Rest als -Command
+        analyze_ps_text(_rejoin(tokens[i:]), depth + 1, blocks, warns)
+        return
+
+
+def cmd_statements(text):
+    """cmd-Text in Anweisungen zerlegen: Trenner & | ( ) Zeilenende,
+    Quotes ", Escape ^, Argument-Trenner Leerraum , ; =."""
+    stmts, cur, tok = [], [], []
+    q = False
+    i, n = 0, len(text)
+    while i < n:
+        ch = text[i]
+        if ch == '"':
+            q = not q
+            i += 1
+            continue
+        if not q and ch == "^" and i + 1 < n:
+            tok.append(text[i + 1])
+            i += 2
+            continue
+        if not q and ch in " \t,;=&|()\r\n":
+            if tok:
+                cur.append("".join(tok))
+                tok = []
+            if ch in "&|()\r\n" and cur:
+                stmts.append(cur)
+                cur = []
+            i += 1
+            continue
+        tok.append(ch)
+        i += 1
+    if tok:
+        cur.append("".join(tok))
+    if cur:
+        stmts.append(cur)
+    return stmts
+
+
+def analyze_cmd_text(text, depth, blocks, warns):
+    """cmd-Befehlstext: rmdir/rd /s und del/erase /s auf geschuetzte Ziele."""
+    if depth > MAX_DEPTH or not text.strip():
+        return
+    for stmt in cmd_statements(text):
+        first = stmt[0].lstrip("@")
+        m = re.fullmatch(r"(?i)(rmdir|rd|del|erase)((?:/[^/]*)+)", first)
+        if m:                                  # rmdir/s/q x
+            stmt = ([m.group(1)] + ["/" + f for f in m.group(2).split("/") if f]
+                    + stmt[1:])
+        else:
+            stmt = [first] + stmt[1:]
+        if not stmt[0]:
+            continue
+        name = _win_cmd_name(stmt[0])
+        if name in ("rmdir", "rd", "del", "erase"):
+            flag_re = (r"/{1,2}[sSqQ]" if name in ("rmdir", "rd") else
+                       r"/{1,2}([pPfFsSqQ]|[aA](:\S*)?)")
+            flags = [t for t in stmt[1:] if re.fullmatch(flag_re, t)]
+            targets = [t for t in stmt[1:] if not re.fullmatch(flag_re, t)]
+            if any(f.lstrip("/").lower() == "s" for f in flags):
+                hit = _win_danger(targets)
+                if hit:
+                    blocks.append(f"cmd {name} /s auf geschuetztem Ziel "
+                                  f"'{hit}'")
+        elif name in ("powershell", "pwsh"):
+            check_powershell(stmt, depth, blocks, warns)
+        elif name == "cmd":
+            check_cmd(stmt, depth, blocks, warns)
+
+
+def check_cmd(tokens, depth, blocks, warns):
+    """cmd /c|/k <befehl> (auch //c aus Git-Bash und angehaengt /crmdir)."""
+    for i in range(1, len(tokens)):
+        t = tokens[i]
+        m = re.fullmatch(r"/{1,2}([cCkK])(.*)", t, re.S)
+        if m:
+            text = _rejoin(([m.group(2)] if m.group(2) else [])
+                           + tokens[i + 1:])
+            analyze_cmd_text(text, depth + 1, blocks, warns)
+            return
+        if not t.startswith("/"):
+            return                             # ohne /c, /k: interaktiv
+
+
+# ---------------------------------------------------------------------------
 # Segmentierung + Rekursion
 # ---------------------------------------------------------------------------
 
@@ -482,6 +833,133 @@ def extract_substitutions(text):
     return text, inners
 
 
+# Heredoc-Text in eine Dokument-Datei ist kein Befehl (Fehlalarm seit F1).
+# Bewusst eng: nur 'cat > x.md <<W' bzw. 'tee [-a] x.md <<W' als einziger
+# Befehl der Zeile, Ziel mit Dokument-Endung, Begrenzer vorhanden. Alles
+# andere (Shell/Interpreter, Pipe, Skriptdatei, stdout, kein Begrenzer)
+# wird weiter Zeile fuer Zeile geprueft. $(…)/`…` im Koerper sind vorher
+# von extract_substitutions herausgezogen und geprueft.
+_HEREDOC_RE = re.compile(r"<<(-?)[ \t]*(?:'([^'\n]+)'|\"([^\"\n]+)\"|"
+                         r"\\?([A-Za-z_][A-Za-z_0-9]*))")
+_DOC_EXT = re.compile(r"(?i)\.(md|txt|csv|json|html?|rst|xml|log)$")
+
+
+def _heredoc_line_is_doc(line):
+    segs = split_segments(line)
+    if len(segs) != 1:
+        return False
+    try:
+        tokens = skip_wrappers(shlex.split(segs[0]))
+    except ValueError:
+        return False
+    if not tokens or cmd_name(tokens[0]) not in ("cat", "tee"):
+        return False
+    is_tee = cmd_name(tokens[0]) == "tee"
+    targets = []
+    i = 1
+    while i < len(tokens):
+        t = tokens[i]
+        if t.startswith("<<"):
+            i += 2 if t in ("<<", "<<-") else 1
+            continue
+        m = re.fullmatch(r"1?(>>?)(.*)", t)
+        if m:
+            if m.group(2).startswith("&"):
+                return False
+            if m.group(2):
+                targets.append(m.group(2))
+            elif i + 1 < len(tokens):
+                i += 1
+                targets.append(tokens[i])
+            else:
+                return False
+            i += 1
+            continue
+        if re.fullmatch(r"2>>?.*", t):
+            i += 2 if t in ("2>", "2>>") else 1
+            continue
+        if re.match(r"\d*[<>]", t):
+            return False
+        if not t.startswith("-"):
+            if not is_tee:
+                return False                   # cat liest weitere Dateien
+            targets.append(t)
+        i += 1
+    return bool(targets) and all(_DOC_EXT.search(x) for x in targets)
+
+
+def strip_doc_heredocs(text):
+    """Koerper von Dokument-Heredocs entfernen (Startzeile und Begrenzer
+    bleiben). Quote-aware: '<<' in Quotes ist kein Heredoc."""
+    if "<<" not in text:
+        return text
+    out = []
+    pos = line_start = 0
+    pending = []
+    q = None
+    i, n = 0, len(text)
+    while i < n:
+        ch = text[i]
+        if q:
+            if ch == "\\" and q == '"':
+                i += 2
+                continue
+            if ch == q:
+                q = None
+            i += 1
+            continue
+        if ch == "\\":
+            i += 2
+            continue
+        if ch in "'\"":
+            q = ch
+            i += 1
+            continue
+        if (ch == "<" and text.startswith("<<", i)
+                and not text.startswith("<<<", i)
+                and (i == 0 or text[i - 1] != "<")):
+            m = _HEREDOC_RE.match(text, i)
+            if m:
+                pending.append(m)
+                i = m.end()
+                continue
+        if ch == "\n" and pending:
+            ends = []
+            k = i + 1
+            for m in pending:
+                word = m.group(2) or m.group(3) or m.group(4)
+                found = None
+                while k <= n:
+                    e = text.find("\n", k)
+                    e = n if e < 0 else e
+                    ln = text[k:e]
+                    if (ln.lstrip("\t") if m.group(1) else ln) == word:
+                        found = (k, e)
+                        k = e + 1
+                        break
+                    if e >= n:
+                        break
+                    k = e + 1
+                if not found:
+                    break
+                ends.append(found)
+            if len(ends) == len(pending):
+                if len(pending) == 1 and _heredoc_line_is_doc(
+                        text[line_start:i]):
+                    out.append(text[pos:i + 1])
+                    out.append(text[ends[0][0]:ends[0][1]])
+                    pos = ends[0][1]
+                pending = []
+                i = ends[-1][1]                # Koerper nicht quote-scannen
+                continue
+            pending = []
+        if ch == "\n":
+            line_start = i + 1
+        i += 1
+    out.append(text[pos:])
+    return "".join(out)
+
+
 # Konservativer Regex-Fallback fuer Segmente, die shlex nicht parsen kann
 # (z.B. unbalancierte Quotes). Bewusst grob — lieber ein False-Positive als
 # fail-open auf einem nicht-analysierbaren Segment.
@@ -521,6 +999,7 @@ def analyze_text(text, depth, blocks, warns):
     text, inners = extract_substitutions(text)
     for inner in inners:
         analyze_text(inner, depth + 1, blocks, warns)
+    text = strip_doc_heredocs(text)
     for segment in split_segments(text):
         analyze_segment(segment, depth, blocks, warns)
 
@@ -539,6 +1018,14 @@ def analyze_segment(segment, depth, blocks, warns):
     if not tokens:
         return
     name = cmd_name(tokens[0])
+
+    # Windows-Shells (Git-Bash am PC): Befehlstext rekursiv pruefen.
+    if name.lower() in ("powershell", "pwsh"):
+        check_powershell(tokens, depth, blocks, warns)
+        return
+    if name.lower() == "cmd":
+        check_cmd(tokens, depth, blocks, warns)
+        return
 
     # Shell-Wrapper: Inhalt von -c wird ausgefuehrt → rekursiv analysieren.
     # Auch Cluster wie -ec / -xc zaehlen (letztes c = command-string).
