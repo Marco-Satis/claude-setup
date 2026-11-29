@@ -46,6 +46,12 @@ Historie:
   * Heredoc-Fehlalarm: Koerper von 'cat > x.md <<W' / 'tee x.md <<W'
     (Dokument-Endung, einziger Befehl der Zeile) wird nicht mehr als
     Befehl gelesen; alle anderen Heredocs weiter Zeile fuer Zeile.
+- 2026-11-29 (dritter Auftrag, Befund Setup PC 08:50):
+  * stdin/stdout/stderr auf UTF-8 (Windows-cp1252: Dekodierfehler = fail-open).
+  * is_danger_find_path mit posixpath (ntpath machte /tmp/x zu \\tmp\\x).
+  * PowerShell-Modus: tool_name PowerShell bzw. mcp__terminal__run_in_terminal
+    → Befehlstext direkt an analyze_ps_text. Dort zusaetzlich rm in GNU-Form
+    (-rf), bash -c '…' und git (Force-Push).
 
 Quote-Literal-Tradeoff (dokumentiert, bewusst):
   Die Token-Analyse prueft nur die Kommando-Position. Reine Daten-Strings wie
@@ -337,15 +343,17 @@ def is_danger_find_path(p):
     """Erlaubt: /tmp(/…) und rein relative Pfade in cwd. Alles andere: Gefahr."""
     if p.startswith("~") or p.startswith("$"):
         return True
+    # posixpath statt os.path: unter Windows machte ntpath aus /tmp/x „\tmp\x“
+    # und aus ../.. „..\..“ (beides falsch bewertet; Befund Setup PC 29.11.)
     if p.startswith("/"):
         try:
-            norm = os.path.normpath(p)
+            norm = posixpath.normpath(p)
         except Exception:
             return True
         return not (norm == "/tmp" or norm.startswith("/tmp/"))
     # relativ: nur gefaehrlich, wenn es nach oben ausbricht
     try:
-        norm = os.path.normpath(p)
+        norm = posixpath.normpath(p)
     except Exception:
         return True
     return norm == ".." or norm.startswith("../")
@@ -620,6 +628,14 @@ def analyze_ps_text(text, depth, blocks, warns):
             rec, targets, whatif = _ps_remove_args(stmt)
             if whatif:
                 continue
+            if name == "rm" and any(
+                    t == "--recursive" or
+                    re.fullmatch(r"-[fiIdv]*[rR][fiIrRdv]*", t)
+                    for t in stmt[1:]):
+                # GNU-Form (-rf, -fr, -Rf): in PowerShell ist rm ein Alias
+                # von Remove-Item und -rf ein Bindungsfehler; rm.exe (Git)
+                # oder pwsh ohne Alias loescht aber rekursiv → wie rm -r.
+                rec = True
             if not targets and sep == "|" and idx > 0:
                 prev = stmts[idx - 1][0]
                 if prev and _win_cmd_name(prev[0]) in PS_LIST:
@@ -639,6 +655,14 @@ def analyze_ps_text(text, depth, blocks, warns):
             check_powershell(stmt, depth, blocks, warns)
         elif name == "cmd":
             check_cmd(stmt, depth, blocks, warns)
+        elif name in SHELLS_WITH_C:                    # bash -c '…' aus PS
+            _shell_c(stmt, depth, blocks, warns)
+        elif name == "git":                            # natives git: Force-Push
+            block, warn = check_git(stmt)
+            if block:
+                blocks.append(block)
+            if warn:
+                warns.append(warn)
 
 
 def _ps_encoded(value, depth, blocks, warns):
@@ -1004,6 +1028,20 @@ def analyze_text(text, depth, blocks, warns):
         analyze_segment(segment, depth, blocks, warns)
 
 
+def _shell_c(tokens, depth, blocks, warns):
+    """bash/sh/… -c '<text>': text wird ausgefuehrt → rekursiv (Bash-Modus).
+    Auch Cluster wie -ec / -xc zaehlen (letztes c = command-string)."""
+    for j, t in enumerate(tokens):
+        if j == 0:
+            continue
+        is_c = (t == "-c" or
+                (t.startswith("-") and not t.startswith("--")
+                 and "c" in t[1:]))
+        if is_c and j + 1 < len(tokens):
+            analyze_text(tokens[j + 1], depth + 1, blocks, warns)
+            break
+
+
 def analyze_segment(segment, depth, blocks, warns):
     try:
         tokens = shlex.split(segment)
@@ -1028,17 +1066,8 @@ def analyze_segment(segment, depth, blocks, warns):
         return
 
     # Shell-Wrapper: Inhalt von -c wird ausgefuehrt → rekursiv analysieren.
-    # Auch Cluster wie -ec / -xc zaehlen (letztes c = command-string).
     if name in SHELLS_WITH_C:
-        for j, t in enumerate(tokens):
-            if j == 0:
-                continue
-            is_c = (t == "-c" or
-                    (t.startswith("-") and not t.startswith("--")
-                     and "c" in t[1:]))
-            if is_c and j + 1 < len(tokens):
-                analyze_text(tokens[j + 1], depth + 1, blocks, warns)
-                break
+        _shell_c(tokens, depth, blocks, warns)
         return
     if name == "eval":
         analyze_text(" ".join(tokens[1:]), depth + 1, blocks, warns)
@@ -1066,10 +1095,24 @@ def analyze_segment(segment, depth, blocks, warns):
         blocks.append(hit)
 
 
+# Werkzeuge, deren Befehlstext PowerShell-Syntax ist (PC). Alles andere,
+# auch Bash und Monitor, laeuft im Bash-Modus.
+PS_TOOLS = {"PowerShell", "mcp__terminal__run_in_terminal"}
+
+
 def main():
+    # UTF-8 auf allen drei Kanaelen: unter Windows sind sie sonst cp1252 —
+    # stdin scheiterte an Zeichen wie „Ł“ (Dekodierfehler → exit 0 = fail-open),
+    # stdout/stderr schrieben „…“ in cp1252 (Befund Setup PC 29.11.).
+    for stream in (sys.stdin, sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except Exception:
+            pass
     try:
         data = json.load(sys.stdin)
         cmd = ((data.get("tool_input") or {}).get("command", "") or "")
+        tool = data.get("tool_name") or ""
     except Exception:
         sys.exit(0)
     if not cmd.strip():
@@ -1077,7 +1120,10 @@ def main():
 
     blocks, warns = [], []
     try:
-        analyze_text(cmd, 0, blocks, warns)
+        if tool in PS_TOOLS:
+            analyze_ps_text(cmd, 0, blocks, warns)
+        else:
+            analyze_text(cmd, 0, blocks, warns)
     except Exception:
         # Best-effort: Analyzer-Bug darf die Session nicht brechen —
         # letzter Rettungsanker: Fallback-Regex auf dem Roh-Kommando.

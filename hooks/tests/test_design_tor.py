@@ -9,6 +9,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -33,7 +34,8 @@ def env(tmp_path):
 
 def run(env, payload=None, args=()):
     p = subprocess.run([sys.executable, HOOK, *args], input=json.dumps(payload) if payload is not None else "",
-                       capture_output=True, text=True, env=env, timeout=30, cwd="/tmp")
+                       capture_output=True, text=True, env=env, timeout=30,
+                       cwd=tempfile.gettempdir())  # nicht "/tmp": unter Windows NotADirectoryError
     out = json.loads(p.stdout) if p.stdout.strip() and not args else None
     return p.returncode, out, p.stdout, p.stderr
 

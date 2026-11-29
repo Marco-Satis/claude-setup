@@ -176,6 +176,7 @@ DENY = [
     "find ~/projects -name '*.log' -execdir rm {} \\;",
     "find / -name x -exec sudo rm -rf {} +",
     "find $HOME -ok rm {} \\;",
+    "find ../.. -name x -delete",
     # --- Heredocs, die weiter geprueft werden muessen
     "cat > fix.sh <<'EOF'\n(rm -rf ~)\nEOF",
     "cat <<'EOF' | bash\n(rm -rf ~)\nEOF",
@@ -263,12 +264,47 @@ ALLOW = [
 ]
 
 
-def run_hook(command):
-    payload = json.dumps({"tool_name": "Bash",
-                          "tool_input": {"command": command}})
-    proc = subprocess.run([sys.executable, HOOK], input=payload,
-                          capture_output=True, text=True, timeout=15)
-    return proc.returncode, proc.stderr.strip()
+# PowerShell-Modus (tool_name PowerShell / mcp__terminal__run_in_terminal):
+# Befehlstext ist PowerShell-Syntax, Backslashes bleiben stehen.
+PS_DENY = [
+    ("PowerShell", "Remove-Item -Recurse -Force C:\\Users\\<user>\\.claude"),
+    ("PowerShell", "rm -rf ~"),
+    ("PowerShell", "rm -fr C:\\Users\\<user>\\projects"),
+    ("PowerShell", "rm -r -fo $HOME\\projects"),
+    ("PowerShell", "ri -Recurse $env:USERPROFILE\\wissen"),
+    ("PowerShell", "Get-ChildItem C:\\Users\\<user>\\.claude | Remove-Item -Recurse -Force"),
+    ("PowerShell", "& 'C:\\Program Files\\Git\\usr\\bin\\rm.exe' -rf ~/.claude"),
+    ("PowerShell", "cmd /c rmdir /s /q C:\\Users\\<user>\\.claude"),
+    ("PowerShell", "bash -c 'rm -rf ~'"),
+    ("PowerShell", "git push --force origin main"),
+    ("PowerShell", "iex 'Remove-Item -Recurse C:\\Users\\<user>\\wissen'"),
+    ("PowerShell", "Write-Host start\nRemove-Item C:\\Users\\<user>\\n8n_stack -Recurse"),
+    ("mcp__terminal__run_in_terminal", "Remove-Item -Recurse -Force C:\\Users\\<user>\\.claude"),
+    # Monitor und Bash bleiben im Bash-Modus
+    ("Monitor", "rm -rf ~"),
+    ("Bash", "if true; then rm -rf ~; fi"),
+]
+PS_ALLOW = [
+    ("PowerShell", "Get-ChildItem C:\\Users\\<user> -Recurse"),
+    ("PowerShell", "Remove-Item C:\\Users\\<user>\\.claude\\x.json"),
+    ("PowerShell", "rm -Force C:\\Users\\<user>\\.claude\\x.json"),
+    ("PowerShell", "Remove-Item -Recurse -Force C:\\Users\\<user>\\projects\\x\\build"),
+    ("PowerShell", "rm -r .\\build"),
+    ("PowerShell", "Write-Output \"rm -rf ~\""),
+    ("PowerShell", "git status"),
+    ("PowerShell", "cmd /c dir"),
+    ("mcp__terminal__run_in_terminal", "Get-ChildItem C:\\Users\\<user> -Recurse"),
+]
+
+
+def run_hook(command, tool="Bash", utf8=True, env=None):
+    # ensure_ascii=False: Claude Code schickt rohes UTF-8 (JSON.stringify), kein \uXXXX
+    payload = json.dumps({"tool_name": tool,
+                          "tool_input": {"command": command}}, ensure_ascii=False)
+    cmd = [sys.executable, "-X", "utf8", HOOK] if utf8 else [sys.executable, HOOK]
+    proc = subprocess.run(cmd, input=payload, capture_output=True,
+                          text=True, encoding="utf-8", timeout=15, env=env)
+    return proc.returncode, (proc.stderr or "").strip()
 
 
 @pytest.mark.parametrize("command", DENY)
@@ -282,3 +318,31 @@ def test_deny(command):
 def test_allow(command):
     code, err = run_hook(command)
     assert code == 0, f"erwartet allow, exit {code} ({err}): {command!r}"
+
+
+@pytest.mark.parametrize("tool,command", PS_DENY)
+def test_ps_modus_deny(tool, command):
+    code, err = run_hook(command, tool)
+    assert code == 2, f"erwartet deny, exit {code}: {tool} {command!r}"
+
+
+@pytest.mark.parametrize("tool,command", PS_ALLOW)
+def test_ps_modus_allow(tool, command):
+    code, err = run_hook(command, tool)
+    assert code == 0, f"erwartet allow, exit {code} ({err}): {tool} {command!r}"
+
+
+def test_bash_modus_liest_kein_powershell():
+    """Bash-Werkzeug: PowerShell-Text ohne 'powershell' davor ist kein Bash-Befehl."""
+    assert run_hook("Remove-Item -Recurse 'C:\\Users\\<user>\\.claude'", "Bash")[0] == 0
+
+
+def test_cp1252_konsole():
+    """Windows-Standard nachgestellt (PYTHONIOENCODING=cp1252, ohne -X utf8):
+    stdin mit „Ł“ darf nicht fail-open enden, stderr muss UTF-8 sein („…“)."""
+    env = dict(os.environ, PYTHONIOENCODING="cp1252")
+    code, err = run_hook("rm -rf ~ # Ł", utf8=False, env=env)
+    assert code == 2, err
+    code, err = run_hook("powershell -EncodedCommand " + enc("rm -r x"),
+                         utf8=False, env=env)
+    assert code == 2 and "…" in err, err

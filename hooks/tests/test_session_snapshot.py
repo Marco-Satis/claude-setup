@@ -29,6 +29,12 @@ def lade_hook():
 
 class Basis(unittest.TestCase):
     def setUp(self):
+        try:
+            import fcntl  # noqa: F401
+        except ImportError:
+            # zentrale_eingang.py importiert fcntl und laeuft nur auf netcup (PC-Transport per SSH,
+            # siehe freigabe_eingang.py); unter Windows gibt es hier nichts zu pruefen.
+            self.skipTest("zentrale_eingang braucht fcntl (nur netcup)")
         self.tmp = tempfile.TemporaryDirectory()
         t = Path(self.tmp.name)
         self.log = t / "mail.log"
@@ -98,14 +104,31 @@ class StatusErkennung(unittest.TestCase):
 
     def test_umgebung_link_nur_mit_cse(self):
         h = self.h
-        h._vorfahren = lambda max_n=8: [["claude", "--print", "--sdk-url", "x", "--session-id", "cse_017hXmcJyMYqi6nW"],
-                                        ["claude", "remote-control", "--name", "Setup Server", "--continue"]]
-        u = h.umgebung("$HOME/projects/Skills_&_Co")
-        self.assertEqual(u["name"], "Setup Server")
-        self.assertEqual(u["link"], "https://claude.ai/code/session_017hXmcJyMYqi6nW")
-        self.assertFalse(u["headless"])
-        h._vorfahren = lambda max_n=8: [["claude", "-p", "--no-session-persistence", "Auftrag"]]
-        self.assertTrue(h.umgebung("/tmp")["headless"])
+        cwd = "$HOME/projects/Skills_&_Co"
+        # Session-Umgebung des Testlaufs ausblenden: umgebung() nimmt CLAUDE_SESSION_NAME bzw. am PC den
+        # Desktop-Titel (CLAUDE_CODE_HOST_SESSION_ID) vor allem anderen.
+        alt = {k: os.environ.pop(k, None) for k in ("CLAUDE_SESSION_NAME", "CLAUDE_CODE_HOST_SESSION_ID")}
+        try:
+            h._vorfahren = lambda max_n=8: [["claude", "--print", "--sdk-url", "x", "--session-id",
+                                             "cse_017hXmcJyMYqi6nW"],
+                                            ["claude", "remote-control", "--name", "Setup Server", "--continue"]]
+            u = h.umgebung(cwd)
+            if h.os.name == "nt":
+                # Windows liest keine Eltern-Prozesse (keine RC-Hosts): Name aus dem Ordner wie im Hook
+                # (_anzeige_ordner macht aus "Setup Server" "Setup PC"), kein Link, nie headless.
+                self.assertEqual(u["name"], h._anzeige_ordner(cwd))
+                self.assertEqual(u["name"], "Setup PC")
+                self.assertEqual((u["link"], u["headless"]), ("", False))
+                return
+            self.assertEqual(u["name"], "Setup Server")
+            self.assertEqual(u["link"], "https://claude.ai/code/session_017hXmcJyMYqi6nW")
+            self.assertFalse(u["headless"])
+            h._vorfahren = lambda max_n=8: [["claude", "-p", "--no-session-persistence", "Auftrag"]]
+            self.assertTrue(h.umgebung("/tmp")["headless"])
+        finally:
+            for k, v in alt.items():
+                if v is not None:
+                    os.environ[k] = v
 
 
 class SnapshotWeiterleitung(Basis):
