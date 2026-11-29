@@ -19,6 +19,22 @@ Historie:
     legitime Faelle.
   * Shell-Wrapper (bash/sh/zsh/… -c "…", eval …) und Command-Substitution
     ($(…), `…`) werden rekursiv analysiert.
+- 2026-11-29 (Wochenpruefung SETUP_PRUEFUNG_2026-11-29 F1/F2/F4):
+  * F1: Shell-Schluesselwoerter (if/then/elif/else/while/until/do/!/{/}/
+    coproc, function NAME) an Kommando-Position werden uebersprungen;
+    split_segments trennt zusaetzlich an ( ) — Subshells, case-Muster und
+    Prozess-Substitution <(…) werden so als eigene Segmente geprueft.
+  * F2: Wrapper-Optionen mit Wert werden getopt-genau uebersprungen
+    (WRAPPER_OPTS: sudo -u/-g/-C/…, nice -n, timeout -s/-k + Dauer,
+    ionice -c/-n, stdbuf -i/-o/-e, env -u/-C, env -S wird aufgespalten,
+    xargs, exec, setsid, taskset/chrt + Positionsargument, busybox, pkexec).
+    sudo -h nimmt laut sudo-Optstring (h::) nur einen angehaengten Wert.
+  * F4: rekursives rm (auch ohne -f — ohne TTY fragt rm nicht nach) auf
+    Systemwurzeln (/etc, /usr, /home, /home/<user>, …) und zentrale
+    Home-Ordner (~/.claude, ~/projects, ~/wissen, ~/n8n_stack,
+    ~/mcp-memory, ~/.ssh), inkl. /, /* und Glob-Formen → deny.
+    Unterpfade (~/projects/x/build, /tmp/…) bleiben frei.
+    rm --rec/--recur… (getopt-Praefixe) zaehlen als --recursive.
 
 Quote-Literal-Tradeoff (dokumentiert, bewusst):
   Die Token-Analyse prueft nur die Kommando-Position. Reine Daten-Strings wie
@@ -27,7 +43,10 @@ Quote-Literal-Tradeoff (dokumentiert, bewusst):
   'git push --force' als Datenstring vorkam). Der Preis: destruktiver Code in
   Interpreter-One-Linern (`python -c "os.system('rm -rf /')"`) und via
   xargs-Stdin (`… | xargs rm -rf`) wird NICHT erkannt — diese Klassen deckt
-  das (aktuell deaktivierte) safety-net-Plugin mit echtem Parser ab.
+  das safety-net-Plugin mit echtem Parser ab (aktiv, belegt 2026-11-29:
+  blockte Bash-Aufrufe mit „rm -rf“ in Interpreter-Code und Heredoc-Text).
+  Bekannter Fehlalarm seit F1 (2026-11-29): Heredoc-Textzeilen mit
+  „(rm -rf ~)“ werden wie Befehle geprueft (Zeilen ohne Klammer schon vorher).
   bash -c "…" / eval / $(…) werden dagegen bewusst rekursiv mitgeprueft,
   weil deren String-Inhalt ausgefuehrt wird.
 
@@ -36,8 +55,10 @@ Bei nicht-parsebaren Segmenten (shlex-Fehler) greift ein konservativer
 Regex-Fallback statt fail-open.
 Block: Meldung auf stderr + exit 2. Warnung: systemMessage-JSON + exit 0.
 """
+import fnmatch
 import json
 import os
+import posixpath
 import re
 import shlex
 import sys
@@ -46,11 +67,46 @@ MAX_DEPTH = 6
 
 HOME = os.path.expanduser("~")
 
-# Wrapper, die vor dem eigentlichen Kommando stehen koennen.
-WRAPPERS = {"sudo", "doas", "command", "nohup", "time", "nice", "ionice",
-            "stdbuf", "env", "timeout"}
+# Wrapper, die vor dem eigentlichen Kommando stehen koennen:
+# Name -> (Kurzoptionen mit Wert, Langoptionen mit Wert,
+#          Pflicht-Positionsargumente vor dem Befehl).
+# Kurzoptionen getopt-genau: Wert angehaengt (-uroot) oder im Folge-Token.
+# sudo-Optstring 1.9.9: "+Aa:BbC:c:D:Eeg:Hh::iKklnPp:R:r:SsT:t:U:u:Vv"
+# (h:: = Wert nur angehaengt, daher -h NICHT in der Liste).
+WRAPPER_OPTS = {
+    "sudo": ("aCcDgpRrTtUu",
+             {"--auth-type", "--close-from", "--login-class", "--chdir",
+              "--group", "--host", "--prompt", "--chroot", "--role", "--type",
+              "--command-timeout", "--other-user", "--user"}, 0),
+    "doas": ("aCu", set(), 0),
+    "pkexec": ("", {"--user"}, 0),
+    "command": ("", set(), 0),
+    "exec": ("a", set(), 0),
+    "nohup": ("", set(), 0),
+    "setsid": ("", set(), 0),
+    "busybox": ("", set(), 0),
+    "time": ("fo", {"--format", "--output"}, 0),
+    "nice": ("n", {"--adjustment"}, 0),
+    "ionice": ("cnpPu", {"--class", "--classdata", "--pid", "--pgid",
+                         "--uid"}, 0),
+    "stdbuf": ("ioe", {"--input", "--output", "--error"}, 0),
+    "env": ("uCS", {"--unset", "--chdir", "--split-string"}, 0),
+    "timeout": ("sk", {"--signal", "--kill-after"}, 1),      # + DAUER
+    "taskset": ("", set(), 1),                                # + MASKE
+    "chrt": ("TPD", {"--sched-runtime", "--sched-period",
+                     "--sched-deadline"}, 1),                 # + PRIORITAET
+    "xargs": ("adEILnPs", {"--arg-file", "--delimiter", "--max-args",
+                           "--max-procs", "--max-chars",
+                           "--process-slot-var"}, 0),
+}
+WRAPPERS = set(WRAPPER_OPTS)
+# Shell-Schluesselwoerter, nach denen an Kommando-Position ein Befehl folgt.
+SHELL_KEYWORDS = {"if", "then", "elif", "else", "while", "until", "do",
+                  "!", "{", "}", "coproc"}
 # Shells, deren -c-Argument als Kommando-Text rekursiv analysiert wird.
 SHELLS_WITH_C = {"bash", "sh", "zsh", "dash", "ksh", "ash", "busybox"}
+
+_ASSIGN = re.compile(r"[A-Za-z_][A-Za-z_0-9]*=.*")
 
 
 def cmd_name(token):
@@ -60,30 +116,66 @@ def cmd_name(token):
     return base
 
 
+def _env_split(tokens, i, value):
+    """env -S STRING: STRING wird in Argumente zerlegt und an Position i
+    eingefuegt (GNU env)."""
+    try:
+        parts = shlex.split(value)
+    except ValueError:
+        parts = value.split()
+    tokens[i:i] = parts
+
+
 def skip_wrappers(tokens):
-    """Entfernt fuehrende VAR=…-Assignments und Wrapper (sudo, env, timeout …)."""
+    """Entfernt fuehrende VAR=…-Assignments, Shell-Schluesselwoerter und
+    Wrapper (sudo, env, timeout …) samt ihrer Optionen und Optionswerte."""
+    tokens = list(tokens)
     i = 0
     while i < len(tokens):
         t = tokens[i]
-        if re.fullmatch(r"[A-Za-z_][A-Za-z_0-9]*=.*", t):
+        if _ASSIGN.fullmatch(t) or t in SHELL_KEYWORDS:
             i += 1
+            continue
+        if t == "function":          # function NAME { …; }
+            i += 2
             continue
         name = cmd_name(t)
-        if name in WRAPPERS:
-            i += 1
-            # Flags des Wrappers ueberspringen
-            while i < len(tokens) and tokens[i].startswith("-"):
+        spec = WRAPPER_OPTS.get(name)
+        if spec is None:
+            break
+        short_val, long_val, n_pos = spec
+        i += 1
+        while i < len(tokens):
+            o = tokens[i]
+            if o == "--":
                 i += 1
-            # timeout hat ein Pflicht-Argument (Dauer)
-            if name == "timeout" and i < len(tokens):
+                break
+            if o == "-" and name == "env":   # env - == env -i
                 i += 1
-            # env: weitere VAR=…-Assignments
-            if name == "env":
-                while i < len(tokens) and re.fullmatch(
-                        r"[A-Za-z_][A-Za-z_0-9]*=.*", tokens[i]):
+                continue
+            if o.startswith("--"):
+                key, eq, val = o.partition("=")
+                i += 1
+                if key in long_val and not eq:
+                    val = tokens[i] if i < len(tokens) else ""
                     i += 1
-            continue
-        break
+                if name == "env" and key == "--split-string" and val:
+                    _env_split(tokens, i, val)
+                continue
+            if o.startswith("-") and len(o) > 1:
+                i += 1
+                for k, ch in enumerate(o[1:], start=2):
+                    if ch in short_val:
+                        val = o[k:]
+                        if not val:
+                            val = tokens[i] if i < len(tokens) else ""
+                            i += 1
+                        if name == "env" and ch == "S" and val:
+                            _env_split(tokens, i, val)
+                        break
+                continue
+            break
+        i += n_pos   # timeout DAUER, taskset MASKE, chrt PRIORITAET
     return tokens[i:]
 
 
@@ -116,6 +208,79 @@ def is_danger_rm_target(t):
     return False
 
 
+# F4 (2026-11-29): Systemwurzeln der ersten Ebene und zentrale Home-Ordner.
+SYSTEM_ROOTS = {"bin", "boot", "dev", "etc", "home", "lib", "lib32", "lib64",
+                "libx32", "opt", "proc", "root", "run", "sbin", "snap", "srv",
+                "sys", "usr", "var"}
+HOME_PROTECTED = {".claude", "projects", "wissen", "n8n_stack", "mcp-memory",
+                  ".ssh"}
+# Windows/Git-Bash (Hook synct auf den PC): /c, /c/Users, /c/Users/<user> …
+WIN_ROOTS = {"users", "windows", "program files", "program files (x86)",
+             "programdata"}
+
+
+def _to_posix(p):
+    """C:\\x bzw. C:/x -> /c/x (Git-Bash-Form); sonst unveraendert."""
+    m = re.match(r"([A-Za-z]):[\\/]", p)
+    if m:
+        return "/" + m.group(1).lower() + "/" + p[3:].replace("\\", "/")
+    return p
+
+
+HOME_POSIX = _to_posix(HOME)
+HOME_COMPS = [c for c in HOME_POSIX.split("/") if c] \
+    if HOME_POSIX.startswith("/") else []
+
+
+def _wild_only(comp):
+    """Komponente, die nur aus Glob-Zeichen besteht (*, **, .*, ?)."""
+    return bool(re.fullmatch(r"[*?.]+", comp)) and bool(re.search(r"[*?]", comp))
+
+
+def is_protected_path(t):
+    """F4: rekursives rm auf Systemwurzel (/etc, /usr/*, /home/<user> …) oder
+    zentralen Home-Ordner (~/.claude, $HOME/projects/ …). Unterpfade darunter
+    (~/projects/x/build, /tmp/…) sind NICHT geschuetzt."""
+    if not t:
+        return False
+    p = _to_posix(t)
+    m = re.match(r"(~|\$\{?HOME\}?)(?=/|$)", p, re.IGNORECASE)
+    if m and HOME_COMPS:
+        p = HOME_POSIX + p[m.end():]
+    elif p.startswith("~"):              # ~root, ~botuser/x
+        try:
+            p = _to_posix(os.path.expanduser(p))
+        except Exception:
+            pass
+    if not p.startswith("/"):
+        # relativ: nur reine Eltern-Ketten (../.., ../../..)
+        try:
+            norm = posixpath.normpath(p)
+        except Exception:
+            return False
+        return all(c == ".." for c in norm.split("/")) and norm.count("..") > 1
+    comps = [c for c in posixpath.normpath("/" + p.lstrip("/")).split("/") if c]
+    while comps and _wild_only(comps[-1]):
+        comps.pop()
+    if not comps:
+        return False                     # / bzw. /* → is_danger_rm_target
+    first = comps[0]
+    if len(comps) == 1:
+        return (any(fnmatch.fnmatchcase(r, first) for r in SYSTEM_ROOTS)
+                or bool(re.fullmatch(r"[A-Za-z]", first)))   # Laufwerk /c
+    if len(comps) == 2 and fnmatch.fnmatchcase("home", first):
+        return True                      # /home/<user>, /home/*
+    if re.fullmatch(r"[A-Za-z]", first):
+        if len(comps) == 2 and comps[1].lower() in WIN_ROOTS:
+            return True                  # /c/Users, /c/Windows …
+        if len(comps) == 3 and comps[1].lower() == "users":
+            return True                  # /c/Users/<user>
+    if (HOME_COMPS and len(comps) == len(HOME_COMPS) + 1 and
+            all(fnmatch.fnmatchcase(h, c) for h, c in zip(HOME_COMPS, comps))):
+        return any(fnmatch.fnmatchcase(n, comps[-1]) for n in HOME_PROTECTED)
+    return False
+
+
 def check_rm(tokens):
     recursive = force = False
     targets = []
@@ -126,9 +291,10 @@ def check_rm(tokens):
                 after_ddash = True
                 continue
             if t.startswith("--"):
-                if t == "--recursive":
+                # getopt_long akzeptiert eindeutige Praefixe (--rec, --forc)
+                if len(t) >= 3 and "--recursive".startswith(t):
                     recursive = True
-                elif t == "--force":
+                elif len(t) >= 3 and "--force".startswith(t):
                     force = True
                 continue
             if t.startswith("-") and len(t) > 1:
@@ -139,10 +305,14 @@ def check_rm(tokens):
                     force = True
                 continue
         targets.append(t)
-    if recursive and force:
+    # Rekursiv genuegt: ohne TTY fragt rm auch ohne -f nicht nach.
+    if recursive:
         for t in targets:
             if is_danger_rm_target(t):
                 return f"rm -rf auf gefaehrlichem Ziel '{t}' (Root/Home/CWD)"
+            if is_protected_path(t):
+                return (f"rm -r auf geschuetztem Pfad '{t}' "
+                        f"(Systemwurzel/zentraler Home-Ordner)")
     return None
 
 
@@ -254,7 +424,9 @@ def check_misc(tokens):
 # ---------------------------------------------------------------------------
 
 def split_segments(text):
-    """Quote-aware Split auf ; & | und Newlines (ausserhalb von Quotes)."""
+    """Quote-aware Split auf ; & | ( ) und Newlines (ausserhalb von Quotes).
+    ( ) seit 2026-11-29 (F1): Subshell, case-Muster, <(…) als eigene
+    Segmente; escapte \\( \\) (find-Ausdruecke) bleiben stehen."""
     segments = []
     cur = []
     q = None  # aktives Quote-Zeichen oder None
@@ -277,7 +449,7 @@ def split_segments(text):
             q = ch
             cur.append(ch)
             continue
-        if ch in (";", "&", "|", "\n"):
+        if ch in (";", "&", "|", "\n", "(", ")"):
             seg = "".join(cur).strip()
             if seg:
                 segments.append(seg)
