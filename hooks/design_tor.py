@@ -507,6 +507,12 @@ def cli_ohne_tor(args: list[str]) -> int:
 
 
 def main() -> int:
+    # UTF-8 fuer alle Kanaele (29.11.2026: am PC gab cp1252 „Ü“ als 0xdc aus, Tests brachen ab)
+    for _s in (sys.stdin, sys.stdout, sys.stderr):
+        try:
+            _s.reconfigure(encoding="utf-8", errors="replace")
+        except Exception:
+            pass
     if len(sys.argv) > 1:
         cmd, rest = sys.argv[1], sys.argv[2:]
         try:
