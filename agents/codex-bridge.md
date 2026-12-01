@@ -60,8 +60,10 @@ Fable 5 fand. Der Wrapper setzt den Effort jetzt selbst je Modus — `review` un
 `second-opinion` auf `high`, `offload` auf `low`. **Nie ohne Grund auf `none` zurueck.**
 Override nur bewusst: `--effort <none|low|medium|high>`.
 
-Default-Modell der CLI ist `gpt-5.6-sol` (Banner ist die Quelle — die Selbstauskunft des
-Modells lautet „GPT-5" und ist unzuverlaessig). Mit `--model` pinnbar.
+Modell: kein Pin (der Nutzer 2026-12-01: immer automatisch das neueste). Es laeuft das empfohlene
+Modell der installierten CLI (`codex debug models`, erster sichtbarer Eintrag). Welches Modell
+wirklich antwortete, steht im Banner und als `model_effektiv` in `~/.claude/state/codex_usage.jsonl`
+— nicht in der Selbstauskunft des Modells. `--model` nur fuer einen begruendeten Einzellauf.
 
 ## Lyra-Gate (Pflicht, vorgelagert)
 Der Prompt den du an Codex schickst ist **bereits Lyra-optimiert** — der Main-Loop schaerft ihn vor der Delegation modell-spezifisch fuer GPT-5-Codex (knappe imperative Spec, Markdown-Struktur, klarer Erfolgs-Check, Reasoning-Effort-Hinweis). Du **re-optimierst nicht**; du fuehrst den optimierten Prompt aus. Falls du einen erkennbar unoptimierten Roh-Prompt bekommst: einmal knapp an den Hauptloop zurueckmelden statt raw an Codex zu schicken.

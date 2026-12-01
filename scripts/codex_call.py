@@ -34,8 +34,11 @@ Aufruf. Drei Belege, alle am 2026-08-03 an codex-cli 0.144.4 verifiziert:
 Dazu: Timeout 300 s fuer einen Agenten, der lesen und iterieren will, und keine
 strukturierte Ausgabe (--output-schema), also Prosa statt vergleichbarer Findings.
 
-Default-Modell ist `gpt-5.6-sol` (Stand 2026-08-03). Selbstauskunft des Modells
-("GPT-5") ist unzuverlaessig — der Banner ist die Quelle.
+Modell: kein Pin (der Nutzer 2026-12-01: „Immer automatisch auf neuere Modelle
+aktualisieren“). Es gilt das empfohlene Modell aus dem Server-Katalog der
+installierten CLI; das tatsaechlich genutzte steht im Banner und wird als
+`model_effektiv` in codex_usage.jsonl geloggt. Selbstauskunft des Modells ist
+unzuverlaessig — der Banner ist die Quelle.
 """
 from __future__ import annotations
 
@@ -85,15 +88,47 @@ DEFAULT_EFFORT = {
 # Die Politik steht damit in ~/.codex, nicht hier — der Nutzer kann sie pro Maschine
 # tunen, ohne dieses (gesyncte) Script anzufassen. Fehlt das Profil auf einer
 # Maschine, faellt der Wrapper auf `-c model_reasoning_effort` zurueck.
-# Modell je Modus, nur wo es vom Basis-Default abweichen soll (2026-08-25).
-# Die Basis-Config faehrt `gpt-5.6-sol`; Bulk/Offload braucht das Flaggschiff
-# nicht und wuerde nur das knappe Plus-Kontingent verbrauchen. Leerer Wert
-# oder fehlender Modus = Basis-Config gilt, kein `-m`.
-MODE_MODEL = {
-    "offload": "gpt-5.6-luna",
+# Modell-STUFE je Modus, nur wo sie vom Basis-Default abweichen soll (seit 2026-08-25,
+# Stufe statt fester ID seit 2026-12-01). Bulk/Offload braucht das Hauptmodell nicht und
+# wuerde nur das knappe Plus-Kontingent verbrauchen. Aufgeloest wird zur Laufzeit auf
+# das neueste sichtbare Modell dieser Stufe im Katalog der CLI (`_newest_in_tier`), damit
+# kein fester Name veraltet (vorher fest `gpt-5.6-luna`). Kein Treffer = kein `-m`.
+MODE_TIER = {
+    "offload": "luna",
 }
 
 CODEX_HOME = Path(os.environ.get("CODEX_HOME", str(Path.home() / ".codex")))
+
+
+def _newest_in_tier(tier: str, exe: str) -> str:
+    """Neuestes sichtbares Modell einer Stufe (Slug endet auf -<tier>) aus dem Katalog,
+    den genau diese CLI vom Server bekommt (`codex debug models`, ~0,1 s mit Cache,
+    kostet kein Kontingent). Nicht models_cache.json direkt lesen: die Datei teilen
+    sich alle installierten CLIs, sie zeigt den Katalog der zuletzt gelaufenen.
+    Sortiert nach `priority` wie die CLI. Leer bei Fehler -> Basis-Config gilt."""
+    try:
+        argv = [exe, "debug", "models"]
+        if os.name == "nt" and exe.lower().endswith((".cmd", ".bat")):
+            argv = ["cmd", "/c"] + argv          # wie beim exec-Aufruf in main()
+        r = subprocess.run(argv, capture_output=True, text=True,
+                           encoding="utf-8", errors="replace", timeout=30)
+        cat = json.loads(r.stdout)
+        ms = [m for m in cat.get("models", []) if m.get("visibility") == "list"
+              and str(m.get("slug", "")).endswith("-" + tier)]
+        ms.sort(key=lambda m: m.get("priority", 10**9))
+        return str(ms[0]["slug"]) if ms else ""
+    except Exception:
+        return ""
+
+
+def _codex_exe() -> str | None:
+    """Die selbst gepflegte Standalone-CLI vor dem PATH (wie agent_msg.py). Auf netcup
+    liegt in /usr/bin zusaetzlich ein altes npm-Codex 0.144.4, das Cron-Laeufe sonst
+    erwischen — dessen Katalog kennt nur die 5.6-Familie (Befund 2026-12-01)."""
+    own = Path.home() / ".local" / "bin" / "codex"
+    if own.exists() and os.access(own, os.X_OK):
+        return str(own)
+    return shutil.which("codex")
 MODE_PROFILE = {
     "review": "review",
     "second-opinion": "review",
@@ -285,16 +320,13 @@ def _build_cmd(codex: str, args, effort: str, out_file: Path | None,
 
     if args.model:
         cmd += ["-m", args.model]
-    elif MODE_MODEL.get(args.mode):
-        # Kontingent-Schutz (2026-08-25): die Basis-Config steht auf `sol`
-        # (der Nutzer-Entscheid). Sol hat auf ChatGPT-Plus die kleinste Zuteilung
-        # der Familie — veroeffentlichte Spanne 10-100 lokale Nachrichten pro
-        # 5-h-Fenster gegenueber 250-2000 bei luna, dazu ein nicht
-        # veroeffentlichtes Wochenlimit. Bulk-Arbeit auf dem Flaggschiff
-        # laufen zu lassen verbrennt genau dieses Kontingent ohne Gegenwert:
-        # `offload` faehrt ohnehin mit niedrigem Effort. Darum hier
-        # herunterschalten, statt die Basis-Config aufzuweichen.
-        cmd += ["-m", MODE_MODEL[args.mode]]
+    elif MODE_TIER.get(args.mode) and (tier_model := _newest_in_tier(MODE_TIER[args.mode], codex)):
+        # Kontingent-Schutz (2026-08-25, Stufe statt ID seit 2026-12-01): das
+        # Hauptmodell hat auf ChatGPT-Plus eine kleine Zuteilung (Stand 01.12.:
+        # GPT-6.2 Sol 17-180 lokale Nachrichten je 5 h, GPT-6 Luna 350-3000,
+        # learn.chatgpt.com/docs/pricing), dazu ein Wochenlimit. Bulk-Arbeit dort
+        # verbrennt Kontingent ohne Gegenwert, `offload` faehrt ohnehin low effort.
+        cmd += ["-m", tier_model]
     # Effort nur explizit setzen, wenn KEIN Profil greift (sonst waere die Politik
     # doppelt gepflegt und driftet) oder der Nutzer ihn per --effort erzwingt.
     if effort and (not profile or args.effort):
@@ -369,7 +401,8 @@ def main() -> int:
                    help="Arbeitsverzeichnis des Agenten (-C). OHNE das kein Dateizugriff!")
     p.add_argument("--effort", default="", choices=["", "none", "low", "medium", "high"],
                    help="reasoning effort; leer = Modus-Default (review/second-opinion: high)")
-    p.add_argument("--model", default="", help="Modell pinnen (Default der CLI: gpt-5.6-sol)")
+    p.add_argument("--model", default="", help="Modell fuer diesen Lauf erzwingen "
+                   "(leer = empfohlenes Modell der CLI, siehe `codex debug models`)")
     p.add_argument("--sandbox", default="read-only",
                    choices=["read-only", "workspace-write"],
                    help="workspace-write nur wenn Codex Tests ausfuehren soll")
@@ -419,7 +452,7 @@ def main() -> int:
     t0 = time.time()
     rc, out, err = 1, "", ""
     out_file: Path | None = None
-    codex = shutil.which("codex")
+    codex = _codex_exe()
     if not codex:
         err = "codex-cli nicht gefunden (npm install -g @openai/codex)"
     else:
@@ -502,6 +535,9 @@ def main() -> int:
         # der Nutzer das Profil aendert. Ehrlicher: die Quelle nennen.
         "effort": (args.effort or (f"profil:{profile}" if profile else effort)),
         "model": args.model or "cli-default",
+        # Tatsaechlich genutztes Modell laut Banner (stderr, Zeile "model: …"). Ohne Pin
+        # die einzige Stelle, an der sich spaeter belegen laesst, wann das Modell wechselte.
+        "model_effektiv": (_m.group(1) if (_m := re.search(r"^model:\s*(\S+)", err, re.M)) else ""),
         "profile": profile or "(basis-config)",
         "repo": args.repo or "", "sandbox": args.sandbox, "schema": bool(args.schema),
     })

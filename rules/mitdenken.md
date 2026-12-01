@@ -50,6 +50,11 @@ erst gelesen, als der Nutzer den Link schickte, und machte das geplante Reverse 
    Ergebnis geführt: alle erreichbaren Quellen (Web, Repos, Doku, AGB, Wissensspeicher, lokale Dateien, andere Sessions) vor
    der Antwort, nicht häppchenweise nach Rückfragen. Was ohne Zugriff bleibt (Login, Paywall, Abruffehler, fehlende
    Berechtigung), steht am Ende als Liste: Quelle, Grund, was der Nutzer tun kann.
+7. **Nicht gefunden heißt nicht „gibt es nicht“ (der Nutzer 01.12.2026, MB344):** Ein leeres Suchergebnis belegt nur, dass die
+   Suche nichts fand. Formuliert wird „nicht gefunden, Vorhandensein offen“, dann wird die Stelle gefragt, die es wissen
+   kann (der Nutzer, zuständige Session, Menü, Doku). Bei einem überraschenden Negativbefund wird zuerst das eigene
+   Messinstrument geprüft (Suchbegriff, Ebene, Pfad). Anlass: drei Fehlschlüsse an einem Tag in der CoD-Session (wz
+   `global/nicht-gefunden-ist-nicht-nicht-vorhanden-6aad`).
 
 ## Jeden Fund zu Ende denken (der Nutzer 2026-11-17, 16:44 und 16:45)
 

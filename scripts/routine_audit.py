@@ -100,6 +100,12 @@ CRON_ROUTINES = [
              "fehlgeschlagene Oneshot-/Timer-Units in den Admin-Kanal. Schreibt die "
              "Zustandsdatei bei jedem Lauf, ihre mtime ist der Beleg; Log ist fuer marco "
              "nicht lesbar, Report-Pflicht entfaellt mangels Schreibrecht nach ROUTINE_REPORTS"},
+    {"name": "limit_sparmodus", "plan": "alle 10 min", "kind": "event_only",
+     "path": HOME / ".claude/logs/limit_sparmodus.log", "since": "2026-12-01",
+     "note": "Wochenlimit-Schutz (der Nutzer 01.12. 07:21 MB327): ab 85 % Flag limit_sparmodus.on, Arbeitsbloecke pausieren; loggt nur bei Wechsel/Fehler, Stille = unter der Schwelle"},
+    {"name": "pa_backup_probe", "plan": "sonntags 04:20", "kind": "append",
+     "path": HOME / ".claude/logs/pa_backup_probe.log", "max_h": 192, "since": "2026-12-01",
+     "note": "AOS-PA-06 (der Nutzer 01.12. 07:22 MB368): Restore-Probe der PA-Sicherung, Gebiet Personal-Agent-OSS-Server"},
     {"name": "memory_pressure_watch", "plan": "alle 5 min", "kind": "event_only",
      "path": HOME / ".claude/logs/memory_pressure.log",
      "note": "meldet nur bei Druck; Stille = Slice unter der Drossel"},
@@ -227,6 +233,13 @@ CRON_ROUTINES = [
      "since": "2026-11-13", "cron_match": "daily_update_check.py"},
     {"name": "codex_rc_watch", "plan": "taeglich 08:40", "kind": "append",
      "path": HOME / ".claude/logs/codex_rc_watch.log", "max_h": 30, "since": "2026-09-29"},
+    # 2026-12-01 (der Nutzer 07:23: „Immer automatisch auf neuere Modelle aktualisieren“, Codex). Jeder Lauf schreibt
+    # mindestens die Kopfzeile ins Log (auch bei „übersprungen“) -> append.
+    {"name": "codex_cli_update", "plan": "Mo 04:45", "kind": "append",
+     "path": HOME / ".claude/logs/codex_cli_update.log", "max_h": 8 * 24, "since": "2026-12-01",
+     "note": "~/.claude/scripts/codex_cli_update.sh (flock -n): codex update, dann --version/doctor/debug models, "
+             "bei Fehlschlag Symlink current zurueck + BRAUCHT; behaelt current + vorige Release, aeltere nach "
+             "~/.local/share/codex_cli_update/_archive_releases (nie rm). Trockentest: --pruefen"},
     # 2026-10-18 auf Meldung der Trading-Session: Paper-Trading-Bot (~/projects/Trading).
     # Alle drei teilen ein monatlich rotiertes Log -> Beleg ist der eigene Report je Routine.
     {"name": "trading_crypto", "cron_match": "cron_run.sh run --market crypto", "plan": "taeglich 08:00+20:00", "kind": "append",
@@ -258,6 +271,8 @@ TIMERS = [
     # 2026-11-15 eigener ntfy-Server: holt des Nutzers Antworten (Antwort-Topic) in den Eingang. Ausfall des
     # Servers selbst meldet rc-watchdog (e) als ALARM; hier nur, ob der Abhol-Timer laeuft. Kein MD je Lauf.
     ("ntfy-eigen-antwort.timer", "jede Minute", 1),
+    # 2026-12-01 AOS-PA-06: PA-Waechter (healthz, alive.json, Sicherungsalter, letzte Probe), meldet bei Zustandswechsel.
+    ("personal-agent-watch.timer", "alle 5 min", 1),
     # 2026-11-17 (K18-Fix): holt vorgemerkte Postfach-Weckrufe fuer gesperrte/nicht erreichte Rollen nach.
     # Nachgetragen 25.11., gefunden von routine_selbstpruefung (P1).
     ("postfach-wecken.timer", "alle 5 min", 1),
