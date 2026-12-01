@@ -93,6 +93,13 @@ CRON_ROUTINES = [
     {"name": "uym_watch", "plan": "alle 15 min", "kind": "event_only",
      "path": HOME / ".claude/logs/uym_watch.log", "since": "2026-11-18",
      "note": "MB295 V1: meldet nur bei Ausfall/Rückkehr von uym-memory; Stille = erreichbar"},
+    {"name": "oneshot_watch", "plan": "alle 5 min (botuser-cron)", "kind": "append",
+     "path": Path("/home/botuser/.cache/oneshot_watch_state.json"), "max_h": 1,
+     "since": "2026-12-01",
+     "note": "Discord_Bots-Gebiet (Quelle scripts/oneshot_watch.py, Review F014): meldet "
+             "fehlgeschlagene Oneshot-/Timer-Units in den Admin-Kanal. Schreibt die "
+             "Zustandsdatei bei jedem Lauf, ihre mtime ist der Beleg; Log ist fuer marco "
+             "nicht lesbar, Report-Pflicht entfaellt mangels Schreibrecht nach ROUTINE_REPORTS"},
     {"name": "memory_pressure_watch", "plan": "alle 5 min", "kind": "event_only",
      "path": HOME / ".claude/logs/memory_pressure.log",
      "note": "meldet nur bei Druck; Stille = Slice unter der Drossel"},
@@ -209,12 +216,6 @@ CRON_ROUTINES = [
      "path": HOME / ".claude/logs/abend_uebersicht.log", "max_h": 30, "since": "2026-11-26",
      "note": "~/.claude/scripts/abend_uebersicht.sh; Quellen Sammelmappe, Snapshots, Eingang, Routinen, PROGRESS, "
              "der Nutzer-Block; Aus: flags/abend_uebersicht.off"},
-    # 2026-11-25 (der Nutzer 07:50 an Allgemein-Server): Black-Week-Deals stuendlich bis 30.11., befristet.
-    # Nach Ablauf Cron-Zeile entfernen (Allgemein-Server) und Eintrag nach RETIRED.
-    {"name": "blackweek_deals", "plan": "stuendlich :05 bis 30.11.2026", "kind": "append",
-     "path": HOME / "general/blackweek_deals/scan.log", "max_h": 2, "since": "2026-11-25",
-     "until": "2026-11-30",
-     "note": "~/general/blackweek_deals/deal_scan.py ueber routine_wrap.sh; Gebiet Allgemein-Server"},
     # 2026-11-13: Aufbewahrung .bak (rules/backup-aufbewahrung.md), cron by der Nutzer
     {"name": "backup_prune", "plan": "taeglich 04:50", "kind": "append",
      "path": HOME / ".claude/logs/backup_prune.log", "max_h": 30, "since": "2026-11-14"},
@@ -287,6 +288,9 @@ TIMERS = [
 # Stillgelegt: keine Faelligkeitspruefung, nur Nachweis im MD-Digest.
 # Rueckweg je Eintrag: Zeile in CRON_ROUTINES bzw. TIMERS zurueck (Fassung im .bak.pre-e1.*).
 RETIRED = [
+    {"name": "blackweek_deals", "plan": "stuendlich :05 bis 30.11.2026", "since": "2026-12-01",
+     "note": "befristet (der Nutzer 25.11. 07:50 an Allgemein-Server); Cron-Zeile ist weg (crontab 01.12. geprueft), "
+             "Eintrag am 01.12. hierher verschoben"},
     {"name": "graphify_doku_staleness", "plan": "Mo 07:45", "since": "2026-11-12",
      "note": "der Nutzer-Ja 12.11.: Graph stillgelegt (bildet nur Skills_&_Co-Doku ab, wird nicht genutzt; "
              "Verknüpfung gehört in wz). crontab-Zeile entfernt (Backup ~/.claude/state/crontab.bak.pre-graphify-aus.*)"},
