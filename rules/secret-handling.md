@@ -28,12 +28,6 @@ der Nutzer postete versehentlich seinen Anthropic-API-Key im Claude-Chat; der Ke
 Gemini-, Codex- und Nano-Banana-Zugänge gehören in KeePass (`Vault.kdbx`), nie in git, Chat oder Repo. Orte,
 Leak-Weg und Spend-Guard: wz `ki-werkzeuge/multi-ai-zugangsdaten-orte-fuer-gemini-oauth-3c4d`.
 
-## Nur Discord_Bots (zieht um)
-> Umzug beschlossen (der Nutzer 01.12.2026, Regel-Audit): in die Rules von Discord_Bots, Auftrag
-> `~/projects/Skills_&_Co/SETUP_SPIEGEL/AUFTRAG_DISCORD_SECRET_REGELN_2026-12-01.md`. Bis zur Rückmeldung gilt dieser Abschnitt.
-- **Token-Rotation:** Bot offline (`systemctl stop discord-bot-*`), Token im Discord Developer Portal regenerieren, neu in
-  `.env`, Bot starten, Discord-Audit-Logs für das Exposure-Fenster prüfen.
-- **Git-History nach Leak:** `git filter-repo --path config/.env.new --invert-paths`, danach `git push --force-with-lease`,
-  nur nach der Token-Rotation.
-- **Spieler-Namen in Logs:** `hashlib.sha256(name.encode()).hexdigest()[:8]`, dazu höchstens die ersten 3 Zeichen (`name[:3]***`).
-- **Audit-Log-DB:** Klartext in der DB-Datei mit Rechten 600 ist ok (DSGVO-Audit-Trail).
+## Discord_Bots
+Token-Rotation, Spielernamen in Logs und Audit-DB regeln die Projekt-Rules von Discord_Bots (`.claude/rules/python.md`,
+`.claude/rules/server-edits.md`, seit 01.12.2026, Commit 274d347).

@@ -106,6 +106,9 @@ CRON_ROUTINES = [
     {"name": "pa_backup_probe", "plan": "sonntags 04:20", "kind": "append",
      "path": HOME / ".claude/logs/pa_backup_probe.log", "max_h": 192, "since": "2026-12-01",
      "note": "AOS-PA-06 (der Nutzer 01.12. 07:22 MB368): Restore-Probe der PA-Sicherung, Gebiet Personal-Agent-OSS-Server"},
+    {"name": "codex_cli_update_pc", "plan": "Mo 04:50 (PC, Windows-Aufgabe)", "kind": "append",
+     "path": REPORTS / "codex_cli_update_pc_*.md", "max_h": 8 * 24, "since": "2026-12-08",
+     "note": "PC-Gegenstück zu codex_cli_update (der Nutzer 01.12. 07:23); Aufgabe legt Setup PC nach des Nutzers direktem Ja an"},
     {"name": "memory_pressure_watch", "plan": "alle 5 min", "kind": "event_only",
      "path": HOME / ".claude/logs/memory_pressure.log",
      "note": "meldet nur bei Druck; Stille = Slice unter der Drossel"},
@@ -276,6 +279,10 @@ TIMERS = [
     # 2026-11-17 (K18-Fix): holt vorgemerkte Postfach-Weckrufe fuer gesperrte/nicht erreichte Rollen nach.
     # Nachgetragen 25.11., gefunden von routine_selbstpruefung (P1).
     ("postfach-wecken.timer", "alle 5 min", 1),
+    # 2026-12-01 MB246b (der Nutzer 07:41): Weckruf 05:02 an Setup Server, session_anstoss.sh skills --text-datei
+    # ~/.claude/anstoss/weckruf_0502.txt via routine_wrap zentrale_weckruf --quiet-ok (Log session_anstoss.log).
+    # Bis zum ersten Lauf 02.12. 05:02 meldet der Audit "kein LastTrigger"; das ist erwartet.
+    ("zentrale-weckruf.timer", "taeglich 05:02", 30),
     # 2026-11-12 (FritzBox-Session, der Nutzer richtete ihn per sudo ein): löst den wg0-Endpoint der
     # FRITZ!Box neu auf, sonst stirbt der Tunnel bei jeder neuen Box-IP (wz netcup-infra/…-7dfe).
     ("wg-reresolve-dns@wg0.timer", "alle 2 min", 1, "system"),
