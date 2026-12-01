@@ -243,6 +243,13 @@ CRON_ROUTINES = [
      "note": "~/.claude/scripts/codex_cli_update.sh (flock -n): codex update, dann --version/doctor/debug models, "
              "bei Fehlschlag Symlink current zurueck + BRAUCHT; behaelt current + vorige Release, aeltere nach "
              "~/.local/share/codex_cli_update/_archive_releases (nie rm). Trockentest: --pruefen"},
+    # 2026-12-01 (der Nutzer 15:23: „öfters prüfen ob da was verfügbar ist, im Oktober sind 200 Dollar abgelaufen“).
+    # Jeder Lauf schreibt eine Statuszeile ins Log -> append.
+    {"name": "guthaben_frist", "plan": "taeglich 09:05", "kind": "append",
+     "path": HOME / ".claude/logs/guthaben_frist.log", "max_h": 30, "since": "2026-12-01",
+     "note": "~/.claude/scripts/guthaben_frist.py: Ablaufliste ~/.claude/state/guthaben_fristen.json (von Hand bzw. "
+             "per `neu`/`erledigt`/`liste` gepflegt, keine Anbieter-API); BRAUCHT + rc-notify 14/7/2/1/0 Tage vor "
+             "Ablauf (≤ 2 Tage ALARM), am 1. des Monats Monatscheck. Test: GUTHABEN_FRISTEN_DATEI, GUTHABEN_FRIST_TROCKEN=1"},
     # 2026-10-18 auf Meldung der Trading-Session: Paper-Trading-Bot (~/projects/Trading).
     # Alle drei teilen ein monatlich rotiertes Log -> Beleg ist der eigene Report je Routine.
     {"name": "trading_crypto", "cron_match": "cron_run.sh run --market crypto", "plan": "taeglich 08:00+20:00", "kind": "append",
