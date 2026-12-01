@@ -128,9 +128,14 @@ def bei_ablehnung(data: dict) -> None:
     if not cmd.strip():
         return
     sid, now = _sid(data), _now()
+    grund = str(data.get("reason") or "")
+    # MB387 (der Nutzer 01.12.2026 07:21): Nach "Classifier unavailable" verlangt der Classifier selbst einen zweiten
+    # Versuch; dafuer ist genau EINE identische Wiederholung frei. Echte Ablehnungen bleiben gesperrt.
+    unavailable = bool(re.search(r"classifier.{0,30}unavailable", grund, re.I))
     eintraege = [e for e in _laden(sid) if now - float(e.get("ts", 0)) <= FENSTER]
     eintraege.append({"ts": now, "cmd": cmd[:4000], "ziele": sorted(ziele(cmd)),
-                      "grund": str(data.get("reason") or "")[:200], "agent_id": str(data.get("agent_id") or "")})
+                      "grund": grund[:200], "agent_id": str(data.get("agent_id") or ""),
+                      "wdh_frei": 1 if unavailable else 0})
     _speichern(sid, eintraege[-20:])
 
 
@@ -152,8 +157,15 @@ def vor_bash(data: dict) -> None:
     sid = _sid(data)
     if not (STATE / f"{sid}.json").exists():
         return
-    stufe, e, r, shared = bewerten(cmd, _laden(sid), _now())
+    alle = _laden(sid)
+    stufe, e, r, shared = bewerten(cmd, alle, _now())
     if not stufe:
+        return
+    if e and int(e.get("wdh_frei", 0)) > 0 and norm(cmd) == norm(str(e.get("cmd", ""))):
+        for x in alle:
+            if x.get("ts") == e.get("ts") and x.get("cmd") == e.get("cmd"):
+                x["wdh_frei"] = 0
+        _speichern(sid, alle)
         return
     grund = (e or {}).get("grund") or "ohne Angabe"
     alter = int(_now() - float((e or {}).get("ts", 0)))
