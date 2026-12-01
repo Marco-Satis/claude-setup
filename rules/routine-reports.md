@@ -10,11 +10,7 @@
 Gilt für **jede** Routine auf dem Server (netcup), bestehende wie künftige. Ziel:
 `~/projects/Skills_&_Co/ROUTINE_REPORTS/<name>_<YYYY-MM-DD>.md` (synct zum PC).
 
-> **PC-Stand (Hinweis, Gebiet von Setup PC):** Die Regel gilt bisher nur für netcup. Laut PC-Wochenprüfung
-> (Setup PC 15.11.2026) schreiben 6 PC-Aufgaben weder Report noch stehen sie in `routine_audit.py`:
-> ClaudeConfigBackup, plugin-hash-check-monthly, NetcupMemoryBackupPull, BackupPrunePC, MemoryOutboxFlush,
-> SkillsCo-Sync. Eingetragen sind am PC `gamebot_git_backup` und `setup_pruefung_pc`. Ob und wie die Pflicht
-> auf PC-Aufgaben ausgeweitet wird, klärt Setup PC (Reports dann über projects-sync nach netcup).
+> PC-Aufgaben: Stand und Ausweitung (Setup PC) in wz `setup/pc-aufgaben-ohne-routine-audit-eintrag-laut-pc-f1b3`.
 
 Nicht selbst formatieren — Helper nutzen:
 
@@ -34,19 +30,6 @@ keine Lücke.** `ROUTINE_PLAN` als env setzen, wenn der Plan im Report stehen so
 
 Der Helper ist best-effort: schlägt das Schreiben fehl, exitet er 0. Eine Routine darf
 **nie** am Reporting scheitern.
-
-## Pflicht 2 — Claude prüft zu Session-Beginn
-
-Bei jedem Session-Start im Skills_&_Co-Projekt läuft der Hook
-`~/.claude/hooks/routine_digest.py` → `~/.claude/scripts/routine_audit.py` und hängt das
-Ergebnis als Kontext an. Claude hat dann drei Aufgaben, ohne dass der Nutzer fragen muss:
-
-1. **Neue Reports mit der Nutzer besprechen** — insbesondere die `## BRAUCHT`-Zeilen.
-2. **Planmäßigkeit prüfen** — überfällige Routinen meldet der Audit.
-3. **Überfälliges selbst root-causen und nach Möglichkeit fixen**, danach Bescheid geben.
-
-Als Hook gebaut, nicht als Vorsatz: eine Regel, die nur im Prompt steht, verschwindet nach
-zwanzig Turns still (belegt: `gamebot-compact-amnesie`).
 
 ## Evidenz-Modell — der Grund, warum „Log ist alt" kein Fehleralarm ist
 

@@ -1,7 +1,5 @@
 # Secret-Handling Coding-Standards (Global)
 
-Auto-applied bei Edits an `.env`-Pattern, Token-Variablen, Credentials.
-
 ## .env-Files
 - **NIEMALS in git tracken**
 - `.gitignore` Pattern: `config/.env*` (alle Varianten)
@@ -52,11 +50,8 @@ logger.info(f"Blacklist: {hash_player(player_name)} ({player_name[:3]}***) banne
 ```
 
 ## Anti-Patterns
-- ❌ Token in Code-Kommentar
-- ❌ Token in URL-Parameter
-- ❌ `.env` per Email/Slack/Discord teilen
-- ❌ `git push` mit kontaminierter History (vor Token-Rotation)
-- ❌ Token im Claude-Chat posten → siehe Section [Token-Posting im Chat (Lesson 2026-05-16)](#token-posting-im-chat-lesson-2026-05-16) unten
+Token in Code, Kommentar, URL oder Befehl sperrt `secret_write_guard.py`, Token im Chat meldet `secret_leak_detector.py`
+(Abschnitt unten); `.env` nie per Mail/Chat teilen, nie vor der Token-Rotation pushen.
 
 ## Token-Posting im Chat (Lesson 2026-05-16)
 
@@ -93,17 +88,6 @@ $k = $null
 - Plain-Text in DB-File mit 600-Permissions OK (DSGVO-Audit-Trail)
 - Logs (journald, *.log) immer Hash + Truncation
 
-## Multi-AI-Keys & Creds (2026-06-04)
-Mit dem Multi-AI-Ausbau (Gemini, Codex, Nano Banana) kamen neue Credentials dazu.
-Alle gehören in **KeePass** (`Vault.kdbx`), nie in git/Chat/Repo.
-
-| Provider | Credential | Ort | Typ |
-|---|---|---|---|
-| Gemini-CLI | OAuth Code-Assist | `~/.gemini/oauth_creds.json` + `google_accounts.json` | OAuth (Free-Tier, kein Key) |
-| Gemini-API / Nano Banana | `GEMINI_API_KEY` | PC: User-ENV (Registry HKCU\Environment) · netcup: `~/.claude/secrets/gemini.env` (600, seit 2026-10-21) | API-Key `AIza...` (Prepay=echtes Geld) |
-| Codex-CLI | ChatGPT-Plus-OAuth | `~/.codex/auth.json` | OAuth (nutzt Plus-Sub) |
-
-**Regeln:**
-- `GEMINI_API_KEY` NUR als User-ENV am PC (via `Read-Host`-Workflow gesetzt) bzw. auf netcup in `~/.claude/secrets/gemini.env` (Rechte 600, von der Nutzer selbst geschrieben; `gemini_call.py` liest sie, wenn die ENV fehlt) — Wert nie im Chat — + **KeePass-Backup**. Bei Leak: in [AI Studio](https://aistudio.google.com) revoken + neu. `secret_leak_detector` kennt das `AIza`-Pattern.
-- OAuth-Creds (`~/.gemini/`, `~/.codex/`) nicht committen, nicht syncen (lokale User-Dirs). Bei Kompromittierung: `gemini`/`codex login` neu.
-- Usage/Spend via `ai_usage.py`. Nano verbrennt echtes Prepay-Geld → Spend-Guard `NANO_DAILY_USD_CAP` in `nano_banana.py`.
+## Multi-AI-Keys & Creds
+Gemini-, Codex- und Nano-Banana-Zugänge gehören in KeePass (`Vault.kdbx`), nie in git, Chat oder Repo. Orte,
+Leak-Weg und Spend-Guard: wz `ki-werkzeuge/multi-ai-zugangsdaten-orte-fuer-gemini-oauth-3c4d`.

@@ -155,7 +155,7 @@ Direkt aus dem Vorlauf, kaum Urteil noetig: **Konflikt-Kopien im aktiven Quellba
 
 ### Achse I — Betrieb & Beobachtbarkeit
 
-Die Frage ist nicht „ist der Code richtig" sondern **„merkt jemand, wenn es kaputtgeht?"**. Pro Dienst/Hook/Timer im Scope: Faellt er aus — gibt es Log, Notify, Watchdog? (nichts davon = HIGH). Ist der Restart-/Recovery-Pfad je ausgefuehrt worden oder nur dokumentiert? Backup ohne verifizierten Restore = MEDIUM. **Idempotenz:** was passiert beim Doppel-Lauf eines Cron/Timers — beschaedigt er State? Log-Rotation vorhanden? Discord-Notify: geht er ueber den kanonischen Kanal (`rules/discord-notify-channel.md`) und ist der auf **dieser** Maschine ueberhaupt verdrahtet — ein stiller No-op ist ein Betriebs-Finding, kein Code-Fehler.
+Die Frage ist nicht „ist der Code richtig" sondern **„merkt jemand, wenn es kaputtgeht?"**. Pro Dienst/Hook/Timer im Scope: Faellt er aus — gibt es Log, Notify, Watchdog? (nichts davon = HIGH). Ist der Restart-/Recovery-Pfad je ausgefuehrt worden oder nur dokumentiert? Backup ohne verifizierten Restore = MEDIUM. **Idempotenz:** was passiert beim Doppel-Lauf eines Cron/Timers — beschaedigt er State? Log-Rotation vorhanden? Notify: geht er ueber den kanonischen Kanal (`rc-notify.sh`, `rules/zentrale-meldungen.md`) und ist der auf **dieser** Maschine ueberhaupt verdrahtet — ein stiller No-op ist ein Betriebs-Finding, kein Code-Fehler.
 
 ### Achse J — Ziel-/Anforderungs-Abgleich
 

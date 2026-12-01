@@ -12,7 +12,7 @@
 | Quartals-/Pre-Release-Audit als 5-Agent-Schwarm | `full-audit` (faehrt Phase 4.6 aus `/review` mit) | — |
 | „security audit" (Code/Repo/Diff, SAST) | `security-audit` | `cso` |
 | Infrastruktur-/Setup-Security, wiederkehrend, Trend | `cso` | `security-audit` |
-| Debugging / „warum kaputt" | `investigate` | superpowers:systematic-debugging zusätzlich laden |
+| Debugging / „warum kaputt" | `investigate` | — |
 | Schnelle Multi-Search inline, Datei-Report | `websuche` | — |
 | Tiefer adversarial verifizierter Zitat-Report | Builtin `deep-research` | — |
 | Recherche als delegierter Subagent | `web-researcher`-Agent | — |
@@ -29,45 +29,10 @@
 ## Regel
 1. Bei Namens-Gleichheit gewinnt **des Nutzers eigener Skill** (getunte Pipeline) über Builtin/Plugin — außer die Tabelle sagt explizit anders.
 2. Nie zwei überlappende Skills für denselben Intent in einem Turn laden.
-3. superpowers-Prozess-Skills nur nutzen, wenn kein eigenes Pendant existiert (Pendants: investigate, office-hours, plan-ceo-review, review/quick-review, test-run, skill-create).
 
-## Plugin-Zustand ist PRO MASCHINE (2026-07-29)
+## Plugin-Zustand
 
-`enabledPlugins` steht in `settings.json`, und die synct **nicht**. Diese Regel-Datei synct schon —
-deshalb steht hier **keine** pauschale Aussage wie „(deaktiviert)" mehr, die auf der anderen
-Maschine falsch wäre.
-
-| Plugin | netcup | PC |
-|---|---|---|
-| `superpowers` | aus (nach Ernte von 72 Techniken, v6.1.1 gepinnt im `_archive`) | aus (29.09.) |
-| `skill-creator` | aus | aus (29.09.) |
-| `recall` | aus | aus (29.09.) |
-| `security-guidance` | deinstalliert (Fixsweep 21.07.) | **aktiv** |
-| `hookify` | deinstalliert, ersetzt durch Cron `weekly_hook_suggest` (Mo 08:00) | aus (29.09., keine Regeldatei vorhanden) |
-| `document-skills` | **aktiv** | aus (29.09., doppelt mit `anthropic-skills` aus dem Konto) |
-| `parseltongue` | aus (29.09.) | aus (29.09.) |
-| `caveman` | aus (der Nutzer 16.11.2026, 21:00: „caveman aus“, widersprach KNAPP-DE) | aus (der Nutzer direkt 16.11. 21:08, Setup PC) |
-| `static-analysis`, `differential-review`, `sharp-edges` | aus (29.09.) | aus (29.09.) |
-| `mcp-memory-service` | nicht installiert | aus (Setup PC 15.11.: `settings.json` `false`) |
-| `typescript-lsp`, `claude-code-setup` | nicht installiert | **aktiv** (Setup PC 15.11.) |
-| `herald` (claude-night-market) | nicht installiert | **aktiv**, ohne Skills/Hooks/Commands (Setup PC 15.11.) |
-
-Stand 29.09. nach des Nutzers Aufräum-Entscheid, PC-Zeilen nachgezogen am 15.11.2026 (Quelle: Setup PC 15.11.,
-PC-Wochenprüfung `SETUP_SPIEGEL/PC_PRUEFUNG_2026-11-15_details.md`). Grundlage 29.09.: In 1.424 PC- und
-469 netcup-Verläufen hatte keines der abgeschalteten Plugins einen einzigen Aufruf. Aktiv auf beiden
-Maschinen: `claude-hud`, `claude-md-management`, `council`, `frontend-design`, `impeccable`,
-`pyright`, `safety-net`; nur netcup zusätzlich `document-skills`; nur am PC zusätzlich `security-guidance`,
-`typescript-lsp`, `claude-code-setup`, `herald`. Rückweg: Wert in `settings.json` auf `true`.
-
-**Cowork-Plugins** (Marketplace `knowledge-work-plugins`) sind ein eigener Kanal: Sie hängen am
-claude.ai-Konto (Desktop-App → Customize) und laden als `<name>@synced` in jede Code-Session, auf netcup
-unter `~/.claude/plugins/synced/`. der Nutzer-Entscheid 29.09.: im Konto alle außer `design` abschalten.
-Einzeln sperren ginge pro Maschine mit `"<name>@synced": false`, alle auf einmal mit
-`"syncClaudeAiPlugins": false`.
-
-**Die Dispatch-Regeln oben gelten unabhängig davon.** Wo ein eigener Skill existiert, gewinnt er —
-auch auf der Maschine, auf der das Plugin geladen werden *könnte*. Die Tabelle sagt nur, wo ein
-Fehlgriff überhaupt möglich ist.
-
-Vor jeder Aussage über Plugin-Zustand: auf der betreffenden Maschine an `settings.json` belegen,
-nicht aus Erinnerung. Siehe mcp-Memory `d9b4e09d`.
+Pro Maschine verschieden (`enabledPlugins` in `settings.json` synct nicht). Vor jeder Aussage darüber auf der
+betreffenden Maschine an `settings.json` belegen, nicht aus Erinnerung. Stand und Gründe: wz
+`setup/plugin-inventar-ist-pro-maschine-seit-pc-plugins-5c19` und `setup/plugin-abschaltungen-gruende-je-plugin-und-cowork-8539`.
+Die Dispatch-Regeln oben gelten unabhängig davon.

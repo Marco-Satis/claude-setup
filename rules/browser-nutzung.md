@@ -26,18 +26,4 @@ Speicher (`--isolated`): keine gespeicherten Logins, keine Cookies aus früheren
    Aufgabe es verlangt. Eigene Testserver/Previews auf 127.0.0.1 sind ausdrücklich erlaubt.
 6. Cookie-Banner: ablehnen bzw. nur „notwendige", nie „alle akzeptieren" ohne Grund.
 
-## Abgrenzung
-
-| Aufgabe | Werkzeug |
-|---|---|
-| Seite ansehen, bedienen, eigene Previews visuell prüfen | `mcp__playwright__*` (diese Regel) |
-| Fremde Website gestalterisch vollständig analysieren | Skill `site-anatomy` (eigene, geprüfte Kette) |
-| Wie eine Seite technisch funktioniert (Bundles, APIs) | Skill `leanrea` |
-| Reine Recherche / Text einer Seite | WebFetch / `web-researcher` |
-
-## Technik und Rückweg
-
-Aufruf in `~/.claude.json` → `mcpServers.playwright` (Flags: `--headless --isolated --executable-path
-… --output-dir ~/browser-mcp/out --output-max-size 209715200 --block-service-workers --no-webmcp
---idle-timeout 600000 --viewport-size 1280x900`). `--no-webmcp`: Seiten dürfen keine eigenen Werkzeuge
-an Claude melden. Entfernen: `claude mcp remove -s user playwright` (Backup `~/.claude.json.bak.pre-playwright-mcp.*`).
+Technik, Flags und Rückweg: wz `setup/browser-mcp-playwright-auf-netcup-playwright-mcp-008a`.

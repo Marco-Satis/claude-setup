@@ -36,14 +36,8 @@ die Zentrale als abwesend.
 - Die Klasse kommt aus dem 3. Argument oder per Titel aus `~/.claude/scripts/meldungs_klassen.json`
   (erste passende Regex). **Wer einen neuen Titel einführt, trägt ihn dort ein** (mit `kurz`-Label), sonst kommt er
   als „neu“ sofort aufs Handy. Prüfen: `python3 ~/.claude/scripts/zentrale_eingang.py titel-pruefen`.
-- **Öffentliches Topic (ntfy.sh, ohne Flag):** Handy-Pushes und Digest enthalten nur Vorlagentext: `kurz`-Label,
-  E-Nummern, Projektnamen aus der Allowlist der Klassen-Datei. Denylist-Projekte (UYM, private) nur als Zahl. Keine
-  Befehle, Pfade oder Freitext.
-- **Eigener ntfy-Server (Flag `~/.claude/flags/ntfy_eigen.on`):** Die Vorlagentext-Pflicht entfällt, Volltext ist
-  erlaubt. Pflicht bleiben die Schwärzung und das Auslassen von Zeilen mit Denylist-Projekten; `rc-mail.sh` macht
-  beides selbst, bevor es sendet. Volltext geht nie an das öffentliche Topic: Fällt der eigene Server aus, sendet
-  `rc-mail.sh` dort nur einen neutralen Hinweis und schickt den Text per SMTP.
-- Schwärzung über `secret_patterns.json`, bevor irgendein Ziel etwas bekommt (auch `rc-health.log`).
+- Schwärzung (`secret_patterns.json`), Denylist-Projekte und Vorlagentext fürs öffentliche Topic (ohne Flag
+  `ntfy_eigen.on`) setzen `rc-notify.sh`, `rc-mail.sh` und `zentrale_eingang.py` selbst durch.
 
 ## Eingang
 

@@ -61,15 +61,3 @@ nach Situation:
 | Selbstdiagnose | `/doctor` · `/insights` (HTML-Report über Sessions) · `/usage` · `/status` · `/tasks` |
 | Session-Mobilität | `/remote-control` · `/teleport` (Web-Session ins Terminal) · `/desktop` · `/cd <pfad>` · `/add-dir` |
 | Mehrere Hintergrund-Sessions parallel führen | **`claude agents`** (Agent View, Research Preview seit 2.1.139: laufend / „Needs input" / fertig auf einen Blick) · Start per `claude --bg "<auftrag>"` oder `/bg` — jede Session zieht eigenes Kontingent (10 parallel ≈ 10× Verbrauch); dasselbe Repo nur über Worktrees (`.claude/worktrees/`, legt Claude selbst an); „Needs input" geht über `notify_fallback` an die Zentrale bzw. aufs Handy ([zentrale-meldungen](zentrale-meldungen.md); `hooks/bg_needs_input_notify.py`), aber nur solange die Agent View offen ist |
-
-Rest (Verwaltung, selbsterklärend): `/help /clear /resume /export /copy /diff /config /settings
-/permissions /hooks /memory /mcp /plugin /reload-plugins /reload-skills /keybindings /login
-/logout /model /privacy-settings /release-notes /bug /feedback /init /plan /debug /import
-/deep-research /loop /dataviz /claude-api /fewer-permission-prompts /powerup /recap /focus
-/color /heapdump /exit /upgrade /passes /mobile /chrome /ide /install-github-app
-/install-slack-app /design-sync /design-login /radio /simplify /effort`.
-
-Bundled Skills (`/loop`, `/code-review`, `/deep-research`, `/plan`, `/verify`, `/batch`,
-`/debug`, `/effort`, …) kann die Session via Skill-Tool selbst aufrufen; alles andere ist
-UI-Ebene → der Nutzer tippen lassen. Dispatch-Kollisionen (`review`, `loop`, …) regelt weiterhin
-`rules/skill-dispatch.md` — des Nutzers eigene Skills gewinnen dort, wo die Tabelle es sagt.

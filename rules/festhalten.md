@@ -13,31 +13,12 @@ der Arbeit und nicht nur auf Zuruf. Der Stop-Hook `hooks/wissen_schreibpflicht.p
 des Nutzers mit Auftrag oder Festlegung, nach jeder Änderung (Edit/Write, git, Dienste, Aufgaben, Installationen,
 Verschieben) und nach Zügen mit vielen Werkzeugaufrufen blockt er das Zugende einmal, wenn nichts geschrieben wurde.
 
-## Was festgehalten wird
+## Was und wohin
 
-| Art | Beispiel |
-|---|---|
-| des Nutzers Entscheidung, Wunsch, Korrektur, Vorliebe | „Werbevideos für alle drei Bots erlaubt“, „richtiges Deutsch“ |
-| Änderung | was, wo (Pfad), warum, Sicherung bzw. Rückweg |
-| Neues | Datei, Skript, Hook, Dienst, Routine, Aufgabe, Konto, Ordnerumzug |
-| Befund und Ursache | „Hook gab systemMessage aus, das Modell sah es nie“ |
-| Fehler mit Lösung und Lehre | Fehlermeldung wörtlich, Fix, was künftig anders läuft |
-| Sackgasse | was nicht funktioniert hat und warum, damit es keiner wiederholt |
-| Wert | gemessene Zahl, Pfad, Port, Version, funktionierender Befehl |
-| Offener Punkt | was fehlt, wer dran ist, nächster Schritt, Frist |
-| Zusammenhang | welche anderen Projekte, Sessions oder Routinen betroffen sind |
-
+Was alles zählt und wohin es geht, nennt der Hook beim Blocken (dazu der wz-Abschnitt der globalen `CLAUDE.md`).
+mcp-Einträge müssen ohne den Chat verständlich sein; PROGRESS.md, HANDOVER oder JOURNAL ergänzen das nur.
 Nicht festgehalten werden Secret-Werte, Inhalte fremder Mails oder Personendaten Dritter, reine Fragen ohne neues Wissen
 und Zwischenstände, die im selben Zug überholt sind.
-
-## Wohin
-
-1. **Dauerhaftes** (Entscheidung, Wert, Ort, Ablauf, Lehre): `wz neu` auf netcup; am PC per `ssh netcup-marco "wz neu …"`
-   bzw. `wz neu --aus <datei.json>`. Ein Sachverhalt je Eintrag, Quelle in der Faktzeile.
-2. **Verlauf und Stand** (was heute passiert ist, Zwischenergebnisse, offene Punkte): `mcp__memory__memory_store` mit
-   Tag `project-<projekt>` und einem Inhalt, der ohne den Chat verständlich ist.
-3. **Setup-Änderungen** zusätzlich als mcp-Memory mit Tag `setup-change` (erreicht alle laufenden Sessions).
-4. Projektdateien wie PROGRESS.md, HANDOVER oder JOURNAL ersetzen das nicht, sie ergänzen es.
 
 ## Lesen gehört dazu
 

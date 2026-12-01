@@ -17,7 +17,7 @@ agents/      19 Sub-Agents — spezialisierte Reviewer (async, Security, Perform
              Dependencies) und Brücken zu anderen Modellen
 hooks/       47 Hooks — Lifecycle-Automatisierung: Kontext-Überwachung, Secret-Guards,
              Session-Logging, Compact-Sicherung
-rules/       15 globale Regeln, die in jeder Session geladen werden
+rules/       21 globale Regeln, die in jeder Session geladen werden
 scripts/     Betriebs-Skripte: Routine-Reporting, Watchdogs, Trust-Guard, Modell-Brücken,
              Repo-Sync
 templates/   Projekt-Scaffolding

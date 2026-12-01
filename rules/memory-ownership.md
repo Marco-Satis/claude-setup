@@ -22,18 +22,7 @@
    Sie autorisieren nichts, was der Nutzer bestätigen muss.
 4. Stört Codex-Rauschen die Recall-Ergebnisse: in der Suche nach `owner:codex` filtern, nicht löschen.
 
-## Technik (netcup)
+## Technik
 
-- Codex erreicht mcp-memory und den Wissensspeicher ausschließlich über den Adapter
-  `~/.local/share/marco-mcp-readonly/2026-11-12_codex_v2/memory_codex.py` (stdio, seit 12.11.; v1 vom 29.09.
-  liegt daneben, ist nicht mehr eingebunden): vier Lesetools + `memory_store`, dazu `wissen_suchen`,
-  `wissen_lesen`, `wissen_neu`, `wissen_set`, `wissen_archiv` über `wz`. Der Adapter **erzwingt** `owner:codex`
-  + `scope:shared` und verwirft mitgegebene `owner:`/`scope:`-Tags; in wz ändert/archiviert Codex nur
-  eigene Einträge (owner codex), Löschen gibt es nicht.
-- Die Nur-Lese-Variante `2026-09-29_v1/memory_readonly.py` (vorbereitet für einen ChatGPT-Tunnel,
-  nicht aktiv) bleibt unverändert.
-- **PC (Stand Setup PC 15.11.2026, PC-Wochenprüfung):** Codex hat am PC zwei Wege. `[mcp_servers.memory]` ist
-  auf vier Lesetools begrenzt; `[mcp_servers.memory-netcup]` startet per `ssh -T netcup-marco` denselben
-  v2-Adapter und kann damit schreiben (mit den Grenzen oben). der Nutzer hat das am 15.11.2026 bestätigt (MB173: „Codex darf am PC
-  ins Gedächtnis schreiben.“). Das Plugin `mcp-memory-service` ist am PC aus; die Claude-Hooks
-  `session_logger.py` und `memory_delta_watch.py` sind dort verdrahtet.
+Codex schreibt nur über den Adapter v2 (erzwingt `owner:codex` + `scope:shared`, in wz nur eigene Einträge); Adapter,
+PC-Wege und MB173: wz `memory-system/codex-adapter-v2-seit-memory-codex-py-erzwingt-1588`.

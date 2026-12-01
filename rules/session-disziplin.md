@@ -43,11 +43,6 @@ darf das, keine andere Session, und nur für den Punkt, den das Zitat nennt.
   einer anderen Session, obwohl der Nutzer „AudioSetup" nur als prüfenswert markiert hatte. Folge war eine
   Cloud-Löschung, die die AudioSetup-Session aus dem Web-Papierkorb zurückholen musste.
 
-## Zwei Maschinen
-
-Diese Datei liegt in `~/.claude/rules/` und synct auf PC und netcup. Keine Verdrahtung in
-`settings.json` nötig.
-
 ## Setup-Zentrale = Hauptorchestrator (der Nutzer 2026-11-13)
 
 Die netcup-Session **„Setup Server“** (Rolle Setup-Zentrale, RC-Host `claude-rc-skills`, Ordner `~/projects/Skills_&_Co`, Postfach-Rolle
@@ -86,13 +81,10 @@ Sessions und Projekte:
 
 ## Empfang bestätigen (der Nutzer 2026-11-13)
 
-Nachrichten über Remote Control (PC ↔ netcup) melden dem Absender keine Zustellung („not confirmed read“). Deshalb:
-- Wer eine Nachricht einer anderen Session bekommt, **antwortet sofort mit einer Zeile** an den `from=`-Absender:
-  `Empfangen: <Stichwort der Nachricht> – <übernommen | erledigt | an der Nutzer-Block | abgelehnt: Grund>`.
-  Folgt die inhaltliche Antwort ohnehin im selben Zug, ersetzt sie die Quittung.
-- Ausgenommen sind reine Quittungen und Abschlussmeldungen ohne Frage (keine Quittung auf eine Quittung, sonst Schleife).
-- Der Absender wertet eine fehlende Quittung nach 30 min als „nicht angekommen“ und schickt einmal erneut bzw. über
-  „Setup PC“ oder „Setup Server“ als Relais.
+Nachricht einer anderen Session: sofort eine Zeile an den `from=`-Absender (Stop-Hook `empfang_erinnerung.py` erinnert),
+`Empfangen: <Stichwort> – <übernommen | erledigt | an der Nutzer-Block | abgelehnt: Grund>`; eine inhaltliche Antwort im selben
+Zug ersetzt sie. Keine Quittung auf Quittungen und Abschlussmeldungen ohne Frage. Fehlt die Quittung nach 30 min, schickt
+der Absender einmal erneut bzw. über „Setup PC“ oder „Setup Server“ als Relais.
 
 ## Nachtbetrieb: der Nutzer schläft (der Nutzer 2026-11-13)
 
