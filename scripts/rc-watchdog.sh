@@ -235,17 +235,18 @@ if [ ! -e "$HOME/.claude/flags/kz_waechter.off" ] && systemctl --user is-enabled
   fi
 fi
 
-# (i) FritzBox ueber wg0 (30.11.2026; Lehre wg0-Ausfall 03.-12.11. blieb 9 Tage unbemerkt). Nur wenn wg0 existiert.
+# (i) FritzBox ueber wg0 (30.11.2026; Lehre wg0-Ausfall 03.-12.11. blieb 9 Tage unbemerkt). Nur wenn wg-quick@wg0 enabled ist;
+# fehlt das Interface (Unit gescheitert, Restart=no), zaehlt das als Fehlschlag (Befund review 01.12.2026).
 # ping 10.0.0.x, drei Fehlschlaege in Folge -> ENTSCHEIDUNG (hoechstens 1x/6 h). Aus: Flag wg0_waechter.off
-if [ ! -e "$HOME/.claude/flags/wg0_waechter.off" ] && ip link show wg0 >/dev/null 2>&1; then
+if [ ! -e "$HOME/.claude/flags/wg0_waechter.off" ] && systemctl is-enabled --quiet wg-quick@wg0 2>/dev/null; then
   z_wf="$ZDIR/watchdog_wg0.fails"; z_wn=0
   [ -r "$z_wf" ] && read -r z_wn <"$z_wf" 2>/dev/null; [[ "${z_wn:-}" =~ ^[0-9]+$ ]] || z_wn=0
-  if ping -c 2 -W 3 10.0.0.x >/dev/null 2>&1; then
+  if ip link show wg0 >/dev/null 2>&1 && ping -c 2 -W 3 10.0.0.x >/dev/null 2>&1; then
     echo 0 >"$z_wf"
   else
     z_wn=$((z_wn + 1)); echo "$z_wn" >"$z_wf"
     if [ "$z_wn" -ge 3 ] && z_drossel wg0_fritzbox 21600; then
-      "$NOTIFY" "FritzBox ueber wg0 nicht erreichbar" "10.0.0.x antwortet seit ${z_wn} Pruefungen nicht ueber wg0 (fritzbox-monitor ohne Daten; wg-reresolve-dns@wg0.timer und Endpoint pruefen)." ENTSCHEIDUNG
+      "$NOTIFY" "FritzBox ueber wg0 nicht erreichbar" "10.0.0.x antwortet seit ${z_wn} Pruefungen nicht ueber wg0 oder das Interface fehlt (fritzbox-monitor ohne Daten; systemctl status wg-quick@wg0, wg-reresolve-dns@wg0.timer und Endpoint pruefen)." ENTSCHEIDUNG
     fi
   fi
 fi

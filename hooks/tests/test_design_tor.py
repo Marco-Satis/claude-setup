@@ -33,7 +33,7 @@ def env(tmp_path):
 
 
 def run(env, payload=None, args=()):
-    p = subprocess.run([sys.executable, "-X", "utf8", HOOK, *args], input=json.dumps(payload) if payload is not None else "",
+    p = subprocess.run([sys.executable, HOOK, *args], input=json.dumps(payload) if payload is not None else "",
                        capture_output=True, text=True, encoding="utf-8", env=env, timeout=30,
                        cwd=tempfile.gettempdir())  # nicht "/tmp": unter Windows NotADirectoryError
     out = json.loads(p.stdout) if p.stdout.strip() and not args else None
