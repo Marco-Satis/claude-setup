@@ -12,6 +12,7 @@
 >
 > Ausgelagert 2026-08-02 aus `review/SKILL.md` v4.5.1 (Kern war auf 80 KB gewachsen;
 > das eigene v3.3.1-Changelog hatte Bloat als Instruction-Following-Risiko geflaggt).
+> J-Kern „Ueberbau" + Totcode-Vorlauf (Schritt 1b) ergaenzt 2026-12-01 mit review v4.7.0.
 
 ---
 
@@ -69,6 +70,53 @@ Kein Git-Repo → `git ls-files`/`check-ignore`-Zeilen entfallen (Notiz), Rest l
 
 **Plausibilitaets-Gate vor der Bewertung:** liegt der groesste „God-File" im Bereich Zehntausend Zeilen oder heissen Duplikate nach Paketnamen, ist der Prune kaputt — Befehle korrigieren, **nicht** die Ergebnisse melden. Fremde Dependencies zu reviewen ist kein Finding, sondern ein Messfehler.
 
+### Schritt 1b — Totcode-Vorlauf fuer den J-Kern (laeuft IMMER, nur ueber Scope/Diff)
+
+Laeuft vor der Ueberbau-Bewertung, nur ueber die geaenderten Dateien bzw. Hunks (`<range>` aus Phase 1A). Werkzeug zuerst, sonst Grep-Fallback. **Nichts installieren** — fehlt ein Werkzeug, Fallback nehmen und im Report vermerken („ruff fehlt, Grep-Fallback").
+
+| Sprache | Werkzeug (wenn `command -v` es findet) | Ohne Werkzeug |
+|---|---|---|
+| Python | `ruff check --isolated --no-cache --select F401,F841 --output-format concise <files.py>` · `vulture <root> --exclude ".venv,venv,node_modules,site-packages,__pycache__" --min-confidence 60`, Ausgabe auf die Scope-Dateien filtern | Grep (a), (b), (c) unten; F841 (ungenutzte lokale Variable) faellt dann aus |
+| Shell | `shellcheck -i SC2034 -f gcc <files.sh>` (SC2034 = ungenutzte Variable) | Grep (d), (c) |
+| JS/TS | nur projekt-lokales eslint (`<root>/node_modules/.bin/eslint` existiert, `command -v` findet es nicht): `npx --no -- eslint <files>` (`--no` verhindert die Nachinstallation, geprueft 01.12.2026) | Grep analog (d) mit `function NAME`, `(const\|let\|var) NAME =`; exportierte Namen projektweit zaehlen wie (a) |
+| Markdown, JSON, YAML, PowerShell | n.a. (kein Totcode-Vorlauf) | — der Abgleich Diff ↔ Auftrag gilt trotzdem, auch fuer ungefragte Abschnitte in Doku und Skills |
+
+vulture-Konfidenz: 90 % (Importe) und 100 % (unerreichbarer Code, Argumente) sind belastbare Kandidaten; 60 % (Funktion, Klasse, Attribut, Variable) nur Kandidaten, weil vulture `getattr`, Decorator- und Framework-Registrierung nicht sieht.
+
+Stand netcup 01.12.2026 (`command -v`): **ruff, vulture, shellcheck und eslint fehlen**, also laeuft dort der Grep-Fallback. Getestet an zwei Beispiel-Repos (auch unter einem Pfad mit `&` und Leerzeichen) und zwei echten Commits: (a) bis (d) fanden alle eingebauten Leichen ausser einem mehrzeiligen `from x import (…)` und der ungenutzten lokalen Variable; auf den echten Commits 0 Kandidaten, plausibel.
+
+```bash
+R="<root>"; RANGE="<range>"   # Pfad immer in Anfuehrungszeichen (Skills_&_Co, Leerzeichen)
+EXD="--exclude-dir=.git --exclude-dir=.venv --exclude-dir=venv --exclude-dir=node_modules --exclude-dir=site-packages --exclude-dir=__pycache__"
+D() { git -C "$R" diff $RANGE --unified=0 -- "$@"; }
+F() { git -C "$R" -c core.quotePath=false diff $RANGE --name-only --diff-filter=AM -- "$@"; }
+# Kein Git oder keine Range: D = `grep -h '' <files> | sed 's/^/+/'` (ganze Datei = Pseudo-Hunk, Phase 1C), F = Scope-Dateien.
+# Exit-Code 1 ohne Kandidaten ist kein Fehler (letzter Test in der Schleife), also nicht unter `set -e` fahren.
+
+# (a) Python: im Diff neu definierte def/class; projektweit 1 Treffer = ohne Aufrufer, 2 = genau ein Aufrufer
+D '*.py' | grep -oE '^\+[[:space:]]*(async[[:space:]]+)?(def|class)[[:space:]]+[A-Za-z_][A-Za-z0-9_]*' \
+  | awk '{print $NF}' | grep -vE '^__.+__$' | sort -u | while read -r n; do   # Dunder-Methoden ruft Python selbst
+      c=$(grep -rwF $EXD --include='*.py' -- "$n" "$R" | wc -l)
+      [ "$c" -le 1 ] && echo "KANDIDAT ohne Aufrufer: $n"; [ "$c" -eq 2 ] && echo "KANDIDAT ein Aufrufer: $n"; done
+# (b) Python: im Diff neu importierte Namen, die in ihrer Datei nur 1x vorkommen (Ersatz F401; mehrzeilige Klammer-Importe nicht erfasst)
+F '*.py' | while IFS= read -r f; do
+  D "$f" | grep -oE '^\+(from[[:space:]]+[A-Za-z0-9_.]+[[:space:]]+)?import[[:space:]]+[^#(]+' \
+  | sed -E 's/^.*import[[:space:]]+//' | tr ',' '\n' | awk 'NF{print $NF}' | sort -u \
+  | while read -r n; do [ "$(grep -cwF -- "$n" "$R/$f")" -le 1 ] && echo "KANDIDAT ungenutzter Import: $f: $n"; done; done
+# (c) auskommentierter Code (#- und //-Kommentare, die wie Code aussehen), Ausgabe datei:zeile:inhalt
+D | awk '/^\+\+\+ /{f=substr($0,7);next} /^@@/{split($3,a,/[+,]/);n=a[2];next} /^\+/{print f":"n":"$0;n++}' \
+  | grep -E '^[^:]+:[0-9]+:\+[[:space:]]*(#|//)[[:space:]]*(def |class |import |from [A-Za-z_.]+ import|return([[:space:]]|$)|(if|for|while) .*:$|[A-Za-z_][A-Za-z0-9_.]*\(.*\)[[:space:]]*;?$|[A-Za-z_][A-Za-z0-9_.]*[[:space:]]*=[[:space:]]*[A-Za-z0-9_"'\''(\[{.-][^ ]*$)'
+# (d) Shell: im Diff neu gesetzte Variablen/Funktionen (nur am Zeilenanfang), die in ihrer Datei nur 1x vorkommen (Ersatz SC2034)
+F '*.sh' '*.bash' | while IFS= read -r f; do
+  D "$f" | grep -oE '^\+[[:space:]]*(local[[:space:]]+|export[[:space:]]+|readonly[[:space:]]+)?([A-Za-z_][A-Za-z0-9_]*=|(function[[:space:]]+)?[A-Za-z_][A-Za-z0-9_]*[[:space:]]*\(\))' \
+  | grep -oE '[A-Za-z_][A-Za-z0-9_]*(=|[[:space:]]*\(\))$' | grep -oE '^[A-Za-z_][A-Za-z0-9_]*' | sort -u \
+  | while read -r n; do [ "$(grep -cwF -- "$n" "$R/$f")" -le 1 ] && echo "KANDIDAT ungenutzt: $f: $n"; done; done
+```
+
+**Kandidat ist nicht Befund.** Vor jeder Meldung je Kandidat pruefen und das Ergebnis nennen: Decorator- oder Framework-Registrierung (`@app.route`, `@bot.command`, pytest-`test_*`/Fixtures), dynamischer Aufruf (`getattr`, Name als String), externer Aufrufer (`settings.json`, crontab, systemd, CLI-Einstieg, `__all__`, Re-Export), Hook-Protokoll. Faellt einer davon, ist der Kandidat erledigt. „Ein Aufrufer" ist nur der Einstieg fuer die Klasse `ein-aufrufer`, das Urteil bleibt beim Modell. Plausibilitaets-Gate wie oben: viele Kandidaten auf kleinem Diff → zuerst das Rezept verdaechtigen.
+
+Grenzen des Fallbacks (bekannt, im Report nennen statt verschweigen): `grep -w` zaehlt Kommentare und Strings als Nutzung; eine Funktion, die erst durch den Diff ihren letzten Aufrufer verliert (Aufruf nur in `-`-Zeilen), findet (a) nicht — entfernte Aufrufe im Diff deshalb von Hand nachgreppen (verwaist eine vorbestehende Funktion durch den verlangten Umbau: `ueberbau:totcode`, LOW, `rechtfertigen:`); (d) sieht keine Zuweisung hinter `;`, `read`, `for` oder `local a b`.
+
 ### Schritt 2 — Delegieren statt neu bauen (Reuse-first)
 
 Fuer drei Achsen existieren gepflegte Spezial-Skills. Diese **aufrufen**, nicht nachbauen; ihr Ergebnis als Findings uebernehmen (Severity nach K2p neu kalibrieren — fremde Skala nicht blind uebernehmen):
@@ -111,7 +159,33 @@ Die Frage ist nicht „ist der Code richtig" sondern **„merkt jemand, wenn es 
 
 ### Achse J — Ziel-/Anforderungs-Abgleich
 
-Der Abgleich, den kein Linter macht: **tut das Projekt, was es zu tun behauptet?** Quelle in dieser Reihenfolge: Plan/Spec der Session · `PROGRESS.md` · `CLAUDE.md` „Stack/Workflow" · README-Feature-Liste.
+Der Abgleich, den kein Linter macht: **tut das Projekt, was es zu tun behauptet, und nicht mehr?** Zwei Teile: der **J-Kern „Ueberbau"** laeuft bei jedem Review, **J voll** nur nach Gating (Plan/Spec/PROGRESS oder Feature-Diff).
+
+#### J-Kern „Ueberbau" (bei jedem Review, auch INKREMENTELL)
+
+1. **Auftrag festhalten**, Quelle in dieser Reihenfolge: des Nutzers Auftrags-Saetze dieser Session (Transcript, Rolle user, woertlich und gekuerzt auf Auftraege und Festlegungen) bzw. der Auftrag einer anderen Session, der die Arbeit ausgeloest hat · Plan/Spec · ein `PROGRESS.md`-Punkt, der **vor** dem Bau als offene Aufgabe stand und auf der Nutzer, eine andere Session oder einen Plan zurueckgeht (ein Vermerk der bauenden Session selbst ist Selbstbeauftragung, siehe unten). Die Auftragsquelle steht im Report, bei gemischten Commits je Hunk.
+   - **Selbstauskunft ist kein Auftrag:** Commit-Nachricht, Erledigt-Eintrag oder Changelog der bauenden Session beschreiben das Ergebnis. Sie ordnen Hunks einem Zweck zu, machen aber nichts zu „verlangt" — sonst waere alles verlangt, was der Autor erwaehnt. Bleibt nach der Suche nur Selbstauskunft (typisch beim Review fremder Commits, `--since`, `<glob>`), meldet die Klasse `ungefragt` nur Teile, die ueber den genannten **Anlass** (Fehler, Ausfall, Befund) hinausgehen, mit `confidence` hoechstens 0,6 und Fix `rechtfertigen:`.
+   - **Delegation mit Ermessen** (Arbeitsblock „naechster Schritt aus dem Projektstand", Rollenauftrag, „sofort erledigen"): ein selbst gewaehlter Schritt ist kein Befund, steht aber im Trace als `selbst beauftragt: <was>, Grundlage <Delegation + Fundstelle>`, damit der Nutzer ihn sieht.
+   - Die vier Klassen ausser `ungefragt` brauchen keinen Auftrag und gelten immer. Gibt es weder Auftrag noch Selbstauskunft, entfaellt nur `ungefragt` (Coverage-Luecke „Auftrag unbekannt").
+2. **Diff gegen Auftrag:** jeden Hunk einordnen als „verlangt" (Auftrag oder Rule) oder als eine dieser Klassen (Severity K2p):
+
+| Klasse | Erkennungsmerkmal | `category` |
+|---|---|---|
+| Ungefragte Funktion/Option/Flag | Verhalten, das weder Auftrag noch Rule nennt | `ueberbau:ungefragt` |
+| Abstraktion mit genau einem Aufrufer | Wrapper/Klasse/Helper/Factory, `grep -rwn` findet genau eine Nutzung, kein Test- oder Regelgrund | `ueberbau:ein-aufrufer` |
+| Absicherung fuer unmoegliche Faelle | Guard/Fallback/`try` gegen einen Zustand, den Typ, Aufrufer oder Vertrag ausschliessen (Ausschluss mit file:line oder dem Sprach-/Bibliotheksvertrag belegen) | `ueberbau:unmoeglicher-fall` |
+| Konfigurierbarkeit ohne Bedarf | Parameter/ENV/Flag, von dem im Projekt nur ein Wert genutzt wird | `ueberbau:konfig-ohne-bedarf` |
+| Toter bzw. auskommentierter Code | Kandidat aus Schritt 1b, der die Gegenpruefung uebersteht | `ueberbau:totcode` |
+
+   Passt ein Hunk auf zwei Klassen, gilt die spezifischere (ein Hunk, ein Befund); „nur ein Wert genutzt" schliesst „nur der Default, nie uebergeben" ein. Bringt ein ungefragter Teil ein konkretes Risiko mit (Dienst/Timer/Hook, Netz-, Schreib- oder Loeschpfad, Kosten, Angriffsflaeche), gilt der HIGH-Anker aus K2p. Die Schutz-Begruendung (Phase 3) heisst hier: warum kein vorhandener Schutz (Rueckweg-Flag, Drossel, Test, Guard beim Aufrufer) das Risiko dieses Pfads begrenzt; begrenzt ihn einer, bleibt es MEDIUM.
+
+3. **Kein Ueberbau** ist, was eine Rule, `CLAUDE.md` oder Projekt-Konvention verlangt (Backup vor Edit, Rueckweg-Flag nach `session-disziplin.md`, Report- und BRAUCHT-Pflicht, Notify ueber `rc-notify.sh`, Tests, Secret-Handling, Changelog/Version) — Beleg ist die Regel-Datei. Fehlerbehandlung an echten Grenzen (Netz, Datei, Subprocess, Fremdeingabe, Laufzeitumgebung) ist keine Absicherung fuer unmoegliche Faelle.
+4. **Melden, nicht entfernen:** jeder Ueberbau ist ein Finding im Format von Phase 3 (inkl. Aufwand) mit `file:line`, `axis: goal`, `category` aus der Tabelle und einem Fix in genau einer der zwei Formen: `entfernen: <was>`, wenn Mechanik oder Auftrag es klar belegen, sonst `rechtfertigen: <Frage an der Nutzer bzw. den Autor>`. Code, der erst durch diesen Fix tot wird (z. B. ein Import nur fuer den entfernten Pfad), gehoert in denselben Fix, nicht in einen eigenen Befund. Meldet ein anderer Reviewer denselben Hunk (z. B. Security), fuehrt Phase 5.5 beide zu einem Befund mit der hoeheren Severity zusammen. Nichts wird still entfernt, auch nicht im Fix-Schritt (Phase 7).
+5. Trace-Zeile, mit und ohne Befund: `J-Kern: <N Befunde | keine Befunde>. Auftrag: <Quelle, ggf. „nur Selbstauskunft">. Geprueft: <Hunks/Dateien>. Totcode-Vorlauf je Sprache <Werkzeug | Grep-Fallback | n.a.>: <N Kandidaten, Ergebnis der Gegenpruefung>. Selbst beauftragt: <… | nichts>`.
+
+#### J voll (nach Gating)
+
+Quelle in dieser Reihenfolge: Plan/Spec der Session · `PROGRESS.md` · `CLAUDE.md` „Stack/Workflow" · README-Feature-Liste.
 
 1. Dokumentiertes Kern-Feature ohne Code = HIGH (die Doku verspricht etwas Nicht-Existentes).
 2. Code ohne Aufrufer (YAGNI-Leiche) = LOW, MEDIUM wenn er laufend Ressourcen verbraucht. **Vor „ausbauen" immer erst greppen ob es genutzt wird** — sonst Entfernen vorschlagen.

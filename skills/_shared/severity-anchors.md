@@ -86,6 +86,13 @@ Kalibrier-Pflicht wie oben: jedes HIGH/CRITICAL dagegen pruefen.
 | Dokumentiertes Kern-Feature existiert im Code nicht | HIGH |
 | Feature gebaut, aber von nichts aufgerufen (YAGNI-Leiche) | LOW (MEDIUM wenn es Ressourcen verbraucht) |
 | Implementierung weicht vom zugrundeliegenden Plan ab, ohne dass die Abweichung begruendet ist | MEDIUM |
+| *J-Kern „Ueberbau" (ab review v4.7, laeuft bei jedem Review)* | |
+| Ungefragte Funktion/Option/Flag (weder im Auftrag noch von einer Rule/CLAUDE.md verlangt) | MEDIUM |
+| Ueberbau mit konkretem Risiko (der ungefragte Teil bringt Dienst/Timer/Hook, Netz-, Schreib- oder Loeschpfad, Kosten oder Angriffsflaeche mit, und kein vorhandener Schutz wie Rueckweg-Flag, Drossel oder Test begrenzt es) | HIGH (mit Schutz: MEDIUM) |
+| Abstraktion mit genau einem Aufrufer (Wrapper/Klasse/Helper/Factory ohne zweiten Nutzer, Test- oder Regelgrund) | LOW |
+| Konfigurierbarkeit ohne Bedarf (Parameter/ENV/Flag, von dem nur ein Wert genutzt wird; Rueckweg-Flag nach Rule ausgenommen) | LOW |
+| Absicherung fuer einen unmoeglichen Fall (Typ, Aufrufer oder Vertrag schliessen den Zustand aus, Beleg file:line oder Sprach-/Bibliotheksvertrag) | LOW (verschluckt sie Fehler: K2 Silent-Swallow) |
+| Toter Code: ungenutzter Import/Variable, auskommentierter Code-Block | LOW |
 
 ## K3 — Anti-Patterns (in JEDEM Review-Output verboten — Confirmation-Bias-Schutz)
 

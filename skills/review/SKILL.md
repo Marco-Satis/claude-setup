@@ -1,7 +1,7 @@
 ---
 name: review
-version: 4.6.1
-last-reviewed: 2026-11-20
+version: 4.7.0
+last-reviewed: 2026-12-01
 description: Multi-Agent Projekt- und Code-Review-Orchestrator. Prueft NICHT nur Bugs, sondern das Projekt als Ganzes — Code-Achsen A-D (Correctness, Control-Flow, Data-Flow, Blast-Radius) PLUS Projekt-Achsen E-J (Architektur/Duplikate, Doku- und Instruktions-Drift, Config/Env/Deploy, Repo-Hygiene, Betrieb/Beobachtbarkeit, Ziel-Abgleich) mit mechanischem Vorlauf vor jeder Modell-Bewertung. Weiter mit Session-Gate-Scope (erstes Review der Session = alles zum Session-Thema, NICHT ganzes Repo; danach inkrementell seit letztem Review + Re-Check der Vorbefunde), Git-Hunk-genau mit mtime-Fallback, echtem Sub-Agent-Dispatch + Inline-Fallback, sprach-bewusstem SAST-Routing (Python/PowerShell/JS/Shell), Regression-Tagging via mcp-memory-service, kritisch-ehrlichem Findings-Format ohne Whitewashing, strukturierter findings.json als Single-Source-of-Truth, Pflicht-Self-Review-Loop (Phase 5.5) + Adversarial False-Negative-Pass (Phase 5.6) gegen Uebersehene, Functional-Logic-Flow-Audit (Phase 4.5, Achsen A-D), Fix-Verification-Loop (Phase 7) UND einer Selbstlern-Schleife (Phase 0 Recall + Phase 6.5D Outcome-Ledger + woechentliche Meta-Evolution) die aus verifizierten Outcomes lernt — wiederkehrende False-Positives runterstuft, chronische Hotspots priorisiert, frueher uebersehene Bug-Klassen gezielt prueft.
 when_to_use: projekt review / komplettes projekt untersuchen (Scope `projekt` = ganzes Repo, Code-Achsen A-D + Projekt-Achsen E-J), code review (session-bewusst — ERSTES Review der Session scannt alles was zum Session-Thema gehoert (angefasste/besprochene Files, NICHT das ganze Repo — dafuer `all`), jedes weitere nur die Aenderungen seit dem letzten Review + Re-Check ob die Vorbefunde noch existieren), pr review, pre-commit review, session-diff-review, regression check, kritischer review der letzten Aenderungen, /review (fuer Quartals-Audit der gesamten Codebase nutze full-audit)
 argument-hint: Optional Scope-Override ("projekt"/"all" = ganzes Projekt inkl. Achsen E-J | "setup" | "discord" | "footstep" | "--since YYYY-MM-DD" | "<pfad-glob>") oder Flags "--projekt" (Achsen E-J auch bei kleinem Scope erzwingen) / "--no-projekt" / "--no-council" (Council-Trigger C1-C5 abschalten; Default ist AN) / "--council" (zusaetzlich die teure Deliberation erlauben) / "--no-loop" / "--no-memory" / "--no-graph" / "--no-problems" / "--no-learn" / "--verify-fixes"
@@ -10,9 +10,9 @@ user-invocable: true
 model: opus
 ---
 
-# Review — Multi-Agent Projekt- & Code-Review-Orchestrator v4.6.1
+# Review — Multi-Agent Projekt- & Code-Review-Orchestrator v4.7.0
 
-> **Zwei Achsen-Familien (v4.5):** **A-D** fragen „ist dieser Code kaputt?" (Phase 4.5) · **E-J** fragen „ist dieses Projekt in Ordnung?" (Phase 4.6 — Architektur, Doku-Wahrheit, Config/Deploy, Hygiene, Betrieb, Ziel-Treue). Ein Projekt kann bugfrei und trotzdem verrottet sein. Welche E-J laufen, entscheidet das Gating in Phase 1E; `/review projekt` fahrt alle.
+> **Zwei Achsen-Familien (v4.5):** **A-D** fragen „ist dieser Code kaputt?" (Phase 4.5) · **E-J** fragen „ist dieses Projekt in Ordnung?" (Phase 4.6 — Architektur, Doku-Wahrheit, Config/Deploy, Hygiene, Betrieb, Ziel-Treue). Ein Projekt kann bugfrei und trotzdem verrottet sein. Welche E-J laufen, entscheidet das Gating in Phase 1E (H und der J-Kern „Ueberbau" laufen immer); `/review projekt` fahrt alle.
 
 > **Was diesen Skill anders macht:** Git-Hunk-genauer Scope, Confirmation-Bias-Schutz durch verbotene Anti-Patterns, Regression-Tracking ueber Sessions, **zwei gegenlaeufige Skeptiker-Paesse** — Phase 5.5 widerlegt Falsch-Positive, Phase 5.6 jagt Uebersehene (False-Negative) — plus sichtbarer Iteration-Trace, `findings.json` als eine Wahrheitsquelle, ein Fix-Verification-Loop der angewendete Fixes funktional gegenprueft, und eine **Selbstlern-Schleife** (Phase 0 Recall ← verifizierte Outcomes) die den Skill mit jedem Review schaerfer macht ohne den Kern aufzublaehen.
 
@@ -74,7 +74,7 @@ Jede Zeile ist eine **harte Bedingung auf einem bereits vorliegenden Befund** �
 | # | Feuert wenn | Mitglied | Auftrag |
 |---|---|---|---|
 | C1 | Achse E fand ein **divergiertes Duplikat** ODER einen God-File-Kandidaten >1000 LoC mit ≥5 Verantwortlichkeiten | `council:council-feynman` | „Ist das ein Defekt oder eine bewusste Vereinfachung? Belege mit file:line." |
-| C2 | Achse J fand ein **dokumentiertes Feature ohne Code** ODER Code ohne jeden Aufrufer | `council:council-torvalds` | „Ausbauen, entfernen oder Doku korrigieren — was ist billiger?" |
+| C2 | Achse J fand ein **dokumentiertes Feature ohne Code** ODER eine Funktion/Klasse/ein Modul ohne jeden Aufrufer (ungenutzte Importe/Variablen aus dem Totcode-Vorlauf feuern nicht) ODER einen Ueberbau-Befund HIGH | `council:council-torvalds` | „Ausbauen, entfernen oder Doku korrigieren — was ist billiger?" |
 | C3 | Achse I fand einen Dienst/Timer **ohne Log, Notify und Watchdog** | `council:council-taleb` | „Welcher Ausfall dieses Dienstes ist der teure Tail?" |
 | C4 | Phase 5.5 machte **≥3 Severity-Adjustments** ODER hat ≥2 HIGH mit `confidence` < 0,7 | `council:council-kahneman` | Auf die **Findings-Tabelle**, nicht auf den Code: „Wo hat der Review sich selbst getaeuscht — Anchoring, Availability, Confirmation?" |
 | C5 | Phase 5.6 meldet `clean` **bei Diff > 200 geaenderten Zeilen** | `council:council-socrates` | „Ein sauberer FN-Pass auf einem grossen Diff ist verdaechtig — finde die Annahme, die alle Reviewer geteilt haben." |
@@ -229,9 +229,9 @@ Der Skill hat zwei Achsen-Familien: **A-D = Code** (Phase 4.5, laufen immer) und
 | Scope-Modus | Projekt-Achsen E-J |
 |---|---|
 | `projekt` / `all` / `--projekt` | **alle E-J voll** (das ist der „komplettes Projekt untersuchen"-Fall) |
-| THEMA (erstes Review der Session) | **H mechanisch immer** (kostet Sekunden, kein Modell) · E/F/G/I/J **nur wenn der Scope sie beruehrt** (Trigger-Tabelle unten) |
-| INKREMENTELL (Folge-Review) | nur die Achsen deren Trigger im Delta vorkommen |
-| `--no-projekt` | keine (Notfall/Token-Druck) — Master vermerkt „Projekt-Achsen uebersprungen (--no-projekt)" |
+| THEMA (erstes Review der Session) | **H mechanisch immer** (kostet Sekunden, kein Modell) · **J-Kern „Ueberbau" immer** (v4.7) · E/F/G/I/J voll **nur wenn der Scope sie beruehrt** (Trigger-Tabelle unten) |
+| INKREMENTELL (Folge-Review) | **J-Kern „Ueberbau" immer** auf dem Delta · sonst nur die Achsen deren Trigger im Delta vorkommen |
+| `--no-projekt` | keine, auch kein J-Kern (Notfall/Token-Druck) — Master vermerkt „Projekt-Achsen inkl. Ueberbau-Pruefung uebersprungen (--no-projekt)" |
 
 **Trigger-Tabelle** (Achse laeuft, wenn im Scope vorkommt):
 
@@ -242,7 +242,8 @@ Der Skill hat zwei Achsen-Familien: **A-D = Code** (Phase 4.5, laufen immer) und
 | G Config/Env/Deploy | `.env*` · `*.service`/`*.timer`/crontab · `nginx`/`docker`/`compose` · `settings.json` · neue `os.environ`/`getenv`-Stelle |
 | H Repo-Hygiene | **immer** (mechanisch, ohne Modell) |
 | I Betrieb | Hook · Cron/Timer · Service · Watchdog · Logging-/Notify-Pfad · Backup-Script |
-| J Ziel-Abgleich | Plan/Spec/`PROGRESS.md` vorhanden ODER Feature-Arbeit im Diff |
+| J-Kern „Ueberbau" | **immer** (v4.7, der Nutzer 01.12.2026): Totcode-Vorlauf + Diff gegen Auftrag, jeder Scope-Modus |
+| J voll (Feature ohne Code, Plan-Abweichung) | Plan/Spec/`PROGRESS.md` vorhanden ODER Feature-Arbeit im Diff |
 
 ### Phase 1F — `--dry-scope` (v4.5.1, Trockenlauf statt Fehllauf)
 
@@ -255,8 +256,9 @@ Scope-Modus : THEMA | INKREMENTELL | Override:<name>
 Files       : <N> (Top-10 + „… und M weitere")
 Hunks       : <N> in <M> Files            (nur INKREMENTELL)
 Code-Achsen : A-D (immer)
-Projekt-Achsen : E,F,H aktiv · G,I,J n.a. (Trigger: <welcher>)
-Reviewer    : security, quality, +projekt-reviewer   (Slot 7 ab 2 Achsen)
+Projekt-Achsen : H, J-Kern immer · E,F aktiv · G,I,J-voll n.a. (Trigger: <welcher>)
+Auftrag     : <Quelle fuer den J-Kern: Session-Nachricht | andere Session | Plan | PROGRESS | Delegation | nur Selbstauskunft | unbekannt>
+Reviewer    : security, quality, +projekt-reviewer   (Slot 7 ab 2 Achsen neben H/J-Kern)
 Council     : <Einzel-Agent verfuegbar (C1-C5 scharf) | nur Skill | nicht verfuegbar: <grund> | aus (--no-council)>
 Budget-Schaetzung : ~<X>k Token · Modell <Opus high|medium|Sonnet-Split>
 Recall      : <keine Historie | N Outcomes; fp_downrank:A hotspots:B blindspots:C>
@@ -264,7 +266,7 @@ Recall      : <keine Historie | N Outcomes; fp_downrank:A hotspots:B blindspots:
 
 **Kein Lockfile, kein Marker, kein Report, kein findings.json** — ein Trockenlauf darf keinen Zustand hinterlassen, sonst waere der naechste echte Run faelschlich INKREMENTELL. Kombinierbar mit jedem Scope-Override (`/review projekt --dry-scope`).
 
-Gating-Entscheid **Pflicht-Trace** im Master („Projekt-Achsen: E,F,H aktiv (Trigger: …) · G,I,J n.a. (kein Trigger)") — sonst ist nicht unterscheidbar, ob eine Achse sauber war oder nie lief.
+Gating-Entscheid **Pflicht-Trace** im Master („Projekt-Achsen: H, J-Kern immer · E,F aktiv (Trigger: …) · G,I,J-voll n.a. (kein Trigger)") — sonst ist nicht unterscheidbar, ob eine Achse sauber war oder nie lief.
 
 | Diff | Modell | Sub-Agents |
 |------|--------|-----------|
@@ -287,9 +289,9 @@ Gating-Entscheid **Pflicht-Trace** im Master („Projekt-Achsen: E,F,H aktiv (Tr
 | 4 | `async-reviewer` | 1 | Opus | Discord_Bots/FastAPI im Diff | `REVIEW_REPORT_ASYNC.md` |
 | 5 | `audio-pipeline-reviewer` | 1 | Opus | FootstepPro im Diff | `REVIEW_REPORT_AUDIO.md` |
 | 6 | `perf-agent` | **2 (nach Phase 1)** | Opus | `--perf` oder >2k LoC | `REVIEW_REPORT_PERF.md` |
-| 7 | `general-purpose` als **projekt-reviewer** | **2 (nach Phase 1)** | Opus | Phase 4.6 aktiv mit ≥2 Achsen (Gating 1E) | `REVIEW_REPORT_PROJEKT.md` |
+| 7 | `general-purpose` als **projekt-reviewer** | **2 (nach Phase 1)** | Opus | Phase 4.6 aktiv mit ≥2 Achsen neben den Immer-Teilen H und J-Kern (Gating 1E) | `REVIEW_REPORT_PROJEKT.md` |
 
-**Slot 7 (v4.5):** kein neuer Spezial-Agent — `general-purpose` mit dem Achsen-Prompt aus Phase 4.6. Bekommt die **Ergebnisse des mechanischen Vorlaufs** (4.6 Schritt 1) mit in den Prompt und bewertet nur noch, was die Mechanik gefunden hat plus die urteilsbeduerftigen Achsen (E/J). Bei 1 aktiver Achse oder `all`-Scope-Budgetdruck (K5): inline statt Sub-Agent.
+**Slot 7 (v4.5):** kein neuer Spezial-Agent — `general-purpose` mit dem Achsen-Prompt aus Phase 4.6. Bekommt die **Ergebnisse des mechanischen Vorlaufs** (4.6 Schritt 1 und 1b) mit in den Prompt und bewertet nur noch, was die Mechanik gefunden hat plus die urteilsbeduerftigen Achsen (E/J). Bei hoechstens 1 weiteren Achse oder `all`-Scope-Budgetdruck (K5): inline statt Sub-Agent — H und der J-Kern laufen dann im Hauptloop.
 
 `security-reviewer` darf NICHT in einem nicht-Git-Worktree scheitern: **wenn Sub-Agent-Dispatch wegen "not in a git repository" failt, Security-Review INLINE mit echten SAST-Tools fahren** (bandit/semgrep/detect-secrets direkt via Bash), Notiz im Report. Max 5 Phase-1-Slots; `perf-agent` sequenziell danach.
 
@@ -320,6 +322,7 @@ Nie beides mischen und nie mehrere schreibende Agents ohne Isolation im selben D
 - **Kuratierter Kontext, NIE Session-History:** Reviewer-Sub-Agents bekommen genau das Template oben (Files, Hunks, Anforderungen) — niemals das Session-Transcript oder den eigenen Gedankengang. Haelt den Reviewer auf dem Werkstueck statt auf meinen Hypothesen (Anti-Anchoring) und schont den Orchestrator-Kontext.
 - **Git-Read-Only fuer Reviewer:** Sub-Agents duerfen Working-Tree, Index, HEAD und Branch-State NICHT mutieren — Historie nur via `git show`/`git diff`/`git log` inspizieren. Wird eine andere Revision als Arbeitskopie gebraucht: `git worktree add /tmp/review-<sha> <sha>` statt HEAD bewegen. Bei des Nutzers Syncthing-Sync des Working-Trees (git pro Seite, `.git` excluded) waere ein mutierender Reviewer doppelt toxisch (`.sync-conflict`-Risiko). In jeden Reviewer-Prompt aufnehmen.
 - **Plan-Abgleich wenn Plan existiert:** liegt der Session ein Plan/Task-Text zugrunde, Implementierung dagegen pruefen — Abweichung entweder explizit als „begruendete Verbesserung" markieren oder als Finding; liegt das Problem im PLAN statt im Code, genau das sagen.
+- **Auftragstext fuer den J-Kern (v4.7):** Wer den Ueberbau prueft (Slot 7 oder Hauptloop), bekommt des Nutzers Auftrags-Saetze woertlich plus Quelle (Session-Nachricht, Auftrag einer anderen Session, Plan, PROGRESS; sonst ausdruecklich „nur Selbstauskunft") als Teil des kuratierten Kontexts — den Rest des Verlaufs nicht.
 
 **Zukunft:** bei kuenftigen subagent-driven/Plan-Execution-Flows (task-weise Implementierung, Worktree-Flows) nach JEDEM Task ein Mini-Review ueber die Task-Range (`BASE_SHA..HEAD_SHA` des Tasks) statt Big-Bang-Review am Ende — Fehler kaskadieren sonst in Folge-Tasks. (geerntet aus superpowers:requesting-code-review v6.1.1)
 
@@ -364,9 +367,12 @@ Report-Markdown, Problem-Tracker-Feed (6.5C), Memory-Write (6.5A) werden ALLE au
   "council": { "available": "agents|skill-only|no:<grund>|off",
                "fired": [ { "trigger": "C4", "member": "kahneman", "outcome": "2 HIGH->MEDIUM" } ],
                "hit_but_capped": ["C2"], "not_hit": ["C3","C5"] },
-  "projekt_axes": { "active": ["E","F","H"], "na": {"G": "kein Trigger", "I": "kein Trigger", "J": "kein Plan/Spec"},
+  "projekt_axes": { "active": ["E","F","H","J-Kern"], "na": {"G": "kein Trigger", "I": "kein Trigger", "J-voll": "kein Plan/Spec"},
                     "delegated": {"code-doc-sync": "ok|failed:<grund>|n.a."},
-                    "prepass": { "sync_conflicts": 0, "bak_files": 0, "tracked_artifacts": 0, "dup_files": 0 } },
+                    "auftrag": { "quelle": "session|andere-session|plan|progress|delegation|nur-selbstauskunft|unbekannt (bei gemischten Commits je Hunk)",
+                                 "text": "<Auftrags-Saetze, gekuerzt>", "selbst_beauftragt": ["<was, Grundlage>"] },
+                    "prepass": { "sync_conflicts": 0, "bak_files": 0, "tracked_artifacts": 0, "dup_files": 0,
+                                 "dead_code_tool": "ruff|vulture|shellcheck|grep-fallback|n.a.", "dead_code_candidates": 0 } },
   "coverage": { "axes_x_modules": "...", "gaps": ["..."] }
 }
 ```
@@ -445,6 +451,14 @@ wie `review_learned.json` vs. Kern und K2/K2p vs. Phasen.
    heissen die Duplikate nach Paketnamen, ist der `$PRUNE` kaputt — **Befehle korrigieren,
    nicht die Ergebnisse melden.** Fremde Dependencies zu reviewen ist ein Messfehler,
    kein Finding (real passiert beim Verifikationslauf 2026-08-02: `.venv` fehlte im Prune).
+### J-Kern „Ueberbau" (v4.7, laeuft bei jedem Review)
+
+der Nutzer 01.12.2026: Der Review prueft immer, ob unnoetiger Code da ist und ob ueber das Ziel hinaus gebaut wurde. Ablauf in `_shared/projekt-achsen.md` (Schritt 1b Totcode-Vorlauf, Abschnitt „J-Kern"), Severity in K2p. Im Kern bleibt:
+
+1. **Reihenfolge:** erst der Totcode-Vorlauf nach Sprache (Werkzeug oder Grep-Fallback, nie nachinstallieren), dann die Gegenpruefung der Kandidaten, dann der Abgleich Diff ↔ Auftrag.
+2. **Auftrag zuerst festhalten** (des Nutzers Session-Nachricht, Auftrag einer anderen Session, Plan, offener PROGRESS-Punkt von vor dem Bau). Selbstauskunft der bauenden Session (Commit-Nachricht, Erledigt-Eintrag) ist kein Auftrag; selbst gewaehlte Schritte unter einer Delegation stehen im Trace. Was eine Rule verlangt, ist Auftrag, kein Ueberbau.
+3. **Melden, nicht entfernen:** Befund mit `file:line` und Fix `entfernen: …` oder `rechtfertigen: …`. Der Review entfernt nichts still, Phase 7 ebenso wenig.
+
 ### Council an den Urteils-Gabelungen (K6, feuert selbst)
 
 Achsen E, I und J sind die drei, bei denen die Mechanik ausgeht und ein Urteil beginnt: *God-File oder bewusste Vereinfachung? Fehlende Rueckkopplung oder akzeptiertes Restrisiko? Totes Feature oder Reserve?* Dort feuern die Trigger **C1 (E)**, **C3 (I)** und **C2 (J)** aus K6 automatisch — Einzel-Mitglied, ~1,5k, kein Nachfragen. Achsen F, G und H haben bewusst keinen Trigger: dort entscheidet ein Abgleich, keine Meinung.
@@ -464,7 +478,7 @@ Jede **aktive** Achse endet mit Befund ODER explizitem `keine Befunde >LOW. Gepr
 4. Regressions-Section (falls Memory aktiv)
 5. Coverage-Luecken explizit + **Hunk-Coverage-Tabelle** (Phase 1C)
 6. Funktion-Logik-Datenfluss (Phase 4.5 Achsen A-D, Diagramme) — auch bei clean: gepruefte Funktionen + Eingangspunkte + Pfade listen
-6b. **Projekt-Achsen (E-J)** (Phase 4.6, wenn aktiv): Gating-Trace (welche Achse aktiv/n.a. + Trigger), Zaehlwerte des mechanischen Vorlaufs, Befunde je Achse, delegierte Skills + deren Ergebnis. Nicht-aktive Achsen als `n.a.` ausweisen.
+6b. **Projekt-Achsen (E-J)** (Phase 4.6, wenn aktiv): Gating-Trace (welche Achse aktiv/n.a. + Trigger), Zaehlwerte des mechanischen Vorlaufs, Befunde je Achse, delegierte Skills + deren Ergebnis. Nicht-aktive Achsen als `n.a.` ausweisen. **Ueberbau (J-Kern)** immer mit Auftragsquelle, Totcode-Werkzeug bzw. Grep-Fallback, Zahl der Kandidaten und Ergebnis der Gegenpruefung.
 6c. **Council (K6)** — Pflicht-Section sobald der Council verfuegbar ist, auch wenn kein Trigger feuerte:
    ```markdown
    | Trigger | Zustand | Mitglied | Ergebnis |
@@ -580,7 +594,7 @@ Bei `clean`: Negative-Evidence-Liste ist PFLICHT (≥3 konkrete Checks) — sons
 > Scope-Modus: <THEMA (erstes Review der Session) | INKREMENTELL (Delta seit letztem + Re-Verify) | Override:<name>>
 > Scope: <auto-diff | all | <override>>  ·  Session-ID: <uuid>
 > Self-Review: <N> (convergence: <...>)  ·  False-Negative-Pass: <clean|found:N>
-> Projekt-Achsen (4.6): <E,F,H aktiv · G,I,J n.a. (kein Trigger) | uebersprungen (--no-projekt)>
+> Projekt-Achsen (4.6): <H, J-Kern immer · E,F aktiv · G,I,J-voll n.a. (kein Trigger) | uebersprungen (--no-projekt)>
 > Council (K6): <C1,C4 gefeuert (feynman, kahneman) · C2,C3,C5 nicht getroffen | nicht verfuegbar: <grund> | aus (--no-council)>
 > Recall (gelernt): <keine Historie | N Outcomes; fp_downrank:A hotspots:B blindspots:C aktiv>
 ```
@@ -673,6 +687,7 @@ Schliesst Find → Fix → **Verify** → (Re-Review). Ein Fix wird nicht „Edi
    - Hook/Script mit realem Input (Mini-Transcript-Fixture; Hook-Protokoll: genau 1 JSON, kein Block);
    - **Tests ausfuehren** (`pytest <pfad>`/Smoke-Import) — nicht nur Existenz.
    - Drei Checks: (a) Original-Fehlverhalten weg, (b) keine Regression (Nachbar + **Caller** des Symbols intakt — greppen), (c) Fix deckt ALLE Branches/Edge-Cases (nicht nur Happy-Case).
+   - **J-Kern auf dem Fix-Delta (v4.7):** Fix-Diff gegen das Original-Finding legen. Was darueber hinausgeht (neue Option, Nebenbei-Umbau, „Aufraeumen"), ist ein Ueberbau-Befund nach K2p; toter Code, den der Fix nebenbei sichtbar macht, wird gemeldet, nicht still mitentfernt.
    - Delegierbar an `verify`-Skill / `test-agent`.
 3. **Ergebnis je Fix:** verifiziert → Tracker bleibt `fixed`, Note `[VERIFIED: <wie>]`. Unvollstaendig/Regression/neuer Defekt → **NEUES Finding** (Tracker add, MEDIUM+).
 
@@ -736,7 +751,7 @@ Rueckkanal-Disziplin, wenn Feedback ZU einem Review/Fix hereinkommt — von der 
 - **K3-Anti-Patterns** verpflichtend · **Pyramid-Test** Pflicht vor 5.5.
 - **Phase 5.5 (FP) + 5.6 (FN) + Phase 7 (Fix-Verify)** alle PFLICHT, sichtbarer Trace im Master — kein heimliches Skippen.
 - **Council (K6) ist verdrahtet, nicht optional:** die Trigger C1-C5 feuern **selbst** auf dem Einzel-Mitglied-Pfad (~1,5k), Deckel 3 pro Run, Kill-Switch `--no-council`. Die teure `/council`-Deliberation feuert **nie automatisch**. Vor jedem Schritt das Verfuegbarkeits-Gate; nicht verfuegbar → Trace-Notiz, Review laeuft unveraendert weiter. Council setzt keine Severity, liefert nur mit `file:line`, gespaltener Vote bleibt Split, Befunde `[council:<panel>]` durch den 5.5-FP-Filter. **Master-Section „Council" ist Pflicht, auch wenn nichts feuerte.**
-- **Phase 4.6 (Projekt-Achsen E-J):** Gating nach 1E, aber **Achse H und der mechanische Vorlauf laufen immer** (kosten kein Modell). Reihenfolge ist bindend: **erst messen (grep/find/Delegation), dann bewerten** — nie ein Modell allein ueber Slop/Duplikate/Hygiene urteilen lassen. Gating-Trace + „geprueft: <konkret>" je aktiver Achse sind Pflicht; fehlt beides, gilt die Achse als nicht gelaufen (Coverage-Finding). Delegieren statt nachbauen (`code-doc-sync`, `instructions-drift-check`, `python-env-audit`, `deploy-preflight`) — nie beides fuer dieselbe Sache.
+- **Phase 4.6 (Projekt-Achsen E-J):** Gating nach 1E, aber **Achse H, der J-Kern „Ueberbau" und der mechanische Vorlauf laufen immer** (Ausnahme `--no-projekt`). Ueberbau und toter Code werden gemeldet (`entfernen: …` oder `rechtfertigen: …`), nie still entfernt. Reihenfolge ist bindend: **erst messen (grep/find/Delegation), dann bewerten** — nie ein Modell allein ueber Slop/Duplikate/Hygiene urteilen lassen. Gating-Trace + „geprueft: <konkret>" je aktiver Achse sind Pflicht; fehlt beides, gilt die Achse als nicht gelaufen (Coverage-Finding). Delegieren statt nachbauen (`code-doc-sync`, `instructions-drift-check`, `python-env-audit`, `deploy-preflight`) — nie beides fuer dieselbe Sache.
 - **Sub-Agents lesen nur mit Read-Tool** (kein PowerShell-Get-Content).
 - **security-reviewer Inline-Fallback** wenn nicht-Git-Worktree den Sub-Agent-Dispatch bricht.
 - **Sprach-bewusstes Tool-Routing (K4)** — PowerShell/JS/Shell nicht ungeprueft lassen.
@@ -764,6 +779,7 @@ Zusaetzlich: quartalsweise Anthropic-Best-Practice-Check (analog lyra-weekly-che
 
 ## Changelog
 
+- **v4.7.0 (2026-12-01):** **J-Kern „Ueberbau" bei jedem Review (der Nutzer 01.12.2026, 00:38: „Review ja").** Anlass: der Nutzer will, dass der Review prueft, ob unnoetiger Code vorhanden ist und ob ueber das eigentliche Ziel hinaus gebaut wurde. Achse J lief bisher nur mit Plan/Spec/PROGRESS oder Feature-Diff und fehlte damit in den meisten Session-Reviews. Neu: (1) Gating 1E — J-Kern laeuft in jedem Scope-Modus, auch INKREMENTELL; J voll (Feature ohne Code, Plan-Abweichung) bleibt gegatet; `--no-projekt` schaltet beides ab. Slot 7 zaehlt nur Achsen neben H/J-Kern, sonst laeuft beides im Hauptloop. (2) Mechanischer Totcode-Vorlauf nach Sprache vor der Bewertung (`_shared/projekt-achsen.md` Schritt 1b): ruff F401/F841, vulture, shellcheck SC2034, projekt-lokales eslint; auf netcup fehlen alle vier (`command -v`, 01.12.), deshalb ein getesteter Grep-Fallback, nichts nachinstalliert. (3) Abgleich Diff ↔ Auftrag mit fuenf Befundklassen (ungefragte Funktion, Abstraktion mit einem Aufrufer, Absicherung fuer unmoegliche Faelle, Konfigurierbarkeit ohne Bedarf, toter/auskommentierter Code); was eine Rule verlangt, zaehlt als Auftrag; Commit-Nachricht und Erledigt-Eintrag der bauenden Session sind Selbstauskunft, kein Auftrag. K2p-Anker: ungefragtes Feature MEDIUM, toter Code LOW, Ueberbau mit konkretem Risiko ohne vorhandenen Schutz HIGH. Getestet an einer Positivkontrolle (7 von 7 eingebauten Ueberbau-Stellen gefunden) und an zwei echten Commits im Setup-Repo (keine Befunde, belegt); die Testlaeufe deckten den Zirkelschluss „Commit-Nachricht = Auftrag", einen zu breiten HIGH-Anker und Rezeptfehler (Diff- statt Dateizeilen, ungequotete Pfade) auf, alles nachgeschaerft. (4) Gemeldet wird mit `file:line` und `entfernen: …`/`rechtfertigen: …`, nie still entfernt, auch in Phase 7 (J-Kern auf dem Fix-Delta). (5) C2 feuert nicht auf ungenutzte Importe/Variablen, dafuer auf Ueberbau HIGH. findings.json `projekt_axes` um `auftrag` und Totcode-Zaehler erweitert. Backups `*.bak.ueberbau.<ts>`.
 - **v4.6.1 (2026-11-20):** Phase 6.5B Graphify entfallen (graphify entfernt, der Nutzer MB310); Zusammenhaenge ueber `wz nachbarn`. K5-Budget-Reihenfolge ohne Graph-Schritt. Backup `SKILL.md.bak.mb310.<ts>`.
 - **v4.6.0 (2026-08-13):** **Schreib-Disziplin bei Parallel-Dispatch + Regressionstests statt Regressions-Notizen.** Beides aus der TikTok-Findings-Triage 2026-08-12 (Records `#60`/`#96` Worktree-Parallelisierung, `#77` generierte Regressionstests), auf des Nutzers Setup uebertragen statt uebernommen. (1) **Parallel-Dispatch:** vier der Reviewer haben `Write`/`Edit` in ihrer Agent-Definition — solange sie nur Reports schreiben harmlos, aber zwei gleichzeitige Edits an derselben Quelldatei ueberschreiben sich, ohne dass der Verlierer es merkt. Ab jetzt pro Reviewer genau eine Betriebsart, explizit im Prompt: read-only (Default, Fixes als Diff im Report, Hauptloop wendet nach Phase 6 gebuendelt an) ODER `isolation: "worktree"` fuer echte Edits auf einer eigenen Repo-Kopie. Nie mehrere schreibende Agents ohne Isolation. Besonders relevant fuer `~/n8n_stack` (systemd-Timer) und `Games/` (Bot-Loops) — dort kollidiert ein unisolierter Edit nicht nur mit dem anderen Agenten. (2) **Phase 7 Schritt 3b:** der Edge-Case, mit dem ein Fix verifiziert wurde, wird als Test **persistiert** statt mit der Session zu verfallen — Pflicht bei HIGH+ und bei Verdict `regression`. Mit Red-Green-Absicherung (Fix revertieren, Test muss failen), Report-Vermerk `[REGRESSION-TEST: <pfad>::<name>]`, Fallback auf eine maschinell pruefbare Assertion nach dem Muster `regression_assertions.json` aus `loopmode`, und bei Unmoeglichkeit ein offener Punkt im Report statt Schweigen. Begruendung: das bisherige Memory-Regression-Tagging ist eine Notiz, kein Test — es meldet den Rueckfall erst beim naechsten Review. Backup: `SKILL.md.bak.pre-worktree.<ts>`.
 - **v4.5.4 (2026-08-03):** **Cross-Model-Skeptiker bekommt `--repo`.** Ohne Projekt-Root sieht der externe Skeptiker nur den Diff auf stdin — bei Codex fehlte damit `-C`, der Agent hatte keinen Dateizugriff und konnte ausschliesslich Diff-Zeilen bewerten. Ursache-Analyse zum AudioSetup-Nacht-Review (Codex fand ~10 % dessen was Fable 5 fand): nachgemessen lag es am Aufruf, nicht am Modell — die Codex-CLI laeuft im Default mit `reasoning effort: none` (am Banner verifiziert), und der Wrapper setzte weder Effort noch Arbeitsverzeichnis. `codex_call.py` v2 setzt beides jetzt modusabhaengig, kennt `--mode review` (nutzt `codex exec review`) und loggt `effort`/`repo`/`model` mit, damit ein schwacher Lauf im Nachhinein erklaerbar ist. `cross_model_skeptic.py`: Codex-Zweig setzte gar kein `--mode` (lief als `other`) — gefixt, plus `--repo`-Durchreichung.
