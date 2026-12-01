@@ -32,7 +32,7 @@ Zweck: des Nutzers Produkte (Agent OS + Voice-Agent für Handwerk, FootstepPro, 
 ## Modus `audit <url|datei>` — technischer + inhaltlicher Check
 
 1. Mechanik zuerst: `python3 -I ~/.claude/skills/seo/scripts/seo_check.py <url|datei> [--max-seiten 20]` (stdlib, nur lesend; folgt der Sitemap bis zur Grenze). Ausgabe lesen, nicht nacherzählen.
-2. JavaScript-gerenderte Seiten oder fehlendes JSON-LD im Rohtext: mit `mcp__playwright__browser_navigate` + `browser_snapshot` gegenprüfen (Regeln aus `rules/browser-nutzung.md`).
+2. JavaScript-gerenderte Seiten oder fehlendes JSON-LD im Rohtext: mit `mcp__playwright__browser_navigate` + `browser_snapshot` gegenprüfen (Regeln im Abschnitt „Browser“ der netcup-`~/.claude/CLAUDE.md`).
 3. Geschwindigkeit: `lighthouse <url> --only-categories=performance,seo,accessibility --output=json --quiet --chrome-flags="--headless"`, falls installiert; sonst PageSpeed-API (`https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=<url>&strategy=mobile`). Zielwerte: LCP ≤ 2,5 s, INP ≤ 200 ms, CLS ≤ 0,1.
 4. Inhalt gegen `references/google-2026.md` prüfen: Who/How/Why sichtbar? Eigener Mehrwert je Seitentyp (Scaled-Content-Gate)? Titel/H1 treffen die Suchintention?
 5. Recht gegen `references/recht-de.md`: Impressum, Datenschutz, Cookie-Einwilligung, Bewertungsangaben.

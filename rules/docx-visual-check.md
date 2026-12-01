@@ -1,40 +1,20 @@
 # Office-Dokumente vor der Übergabe selbst ansehen (Global Rule)
 
-> Erarbeitet 2026-08-25 in der NTE-Session (PC), auf netcup verifiziert am selben Tag.
+> Erarbeitet 2026-08-25 (NTE-Session, auf netcup verifiziert): Der erste gerenderte Blick zeigte drei Layoutfehler, die
+> jede XML-Prüfung passiert hätten (umbrechende Tabellenköpfe „Slot/s“ und „Ran/g“, Fußzeile mit gemischten Schriftgrößen).
 
 ## Kernregel
 
-**Wer ein Office-Dokument baut, prüft es vor der Übergabe optisch selbst.** Nicht die
-XML-Struktur zählen, sondern die gerenderte Seite ansehen.
-
-Das ist kein Stil-Anspruch, sondern deckt eine Fehlerklasse ab, die strukturell unsichtbar
-ist. Beim ersten selbst gerenderten Blick fielen sofort drei Layoutfehler auf, die jede
-XML-Prüfung passiert hätten: zwei umbrechende Tabellenköpfe („Slots" wurde zu „Slot/s",
-„Rang" zu „Ran/g") und eine Fußzeile mit gemischten Schriftgrößen. Tabellen zählen und
-Felder kontrollieren beantwortet die Frage „ist es drin", nie die Frage „sitzt es".
-
-## Der Weg
-
-Ein Aufruf, auf beiden Maschinen identisch:
+**Wer ein Office-Dokument (`.docx`, `.odt`, `.pptx`, `.xlsx`) baut oder umbaut, prüft es vor der Übergabe optisch
+selbst.** Tabellen zählen und Felder kontrollieren beantwortet „ist es drin“, nie „sitzt es“.
 
 ```bash
-python ~/.claude/scripts/docx_render.py bericht.docx
+python ~/.claude/scripts/docx_render.py bericht.docx    # beide Maschinen; Schalter --pages, --dpi, --clip: --help
 ```
 
-Das Skript konvertiert per LibreOffice nach PDF, rendert die Seiten mit `pymupdf` als PNG
-und gibt die Pfade aus. **Danach die PNGs mit dem Read-Tool ansehen** — erst dann ist die
-Prüfung erfolgt.
-
-Nützliche Schalter:
-
-| Schalter | Zweck |
-|---|---|
-| `--pages 1,3` | nur bestimmte Seiten (spart Zeit bei langen Dokumenten) |
-| `--dpi 150` | höhere Auflösung für Detailfragen |
-| `--clip 0,0.85,1,1` | Ausschnitt als Anteile `x0,y0,x1,y1` — hier: nur die Fußzeile, groß |
-
-Der Ausschnitt ist der Weg, um einen einzelnen Tabellenkopf oder eine Fußzeile genau zu
-prüfen, statt eine 110-dpi-Vollseite zu deuten.
+Das Skript rendert über LibreOffice und `pymupdf` PNG-Seiten und gibt die Pfade aus. **Danach die PNGs mit dem
+Read-Tool ansehen** — erst dann ist die Prüfung erfolgt. Einen Tabellenkopf oder eine Fußzeile als Ausschnitt groß
+rendern (`--clip 0,0.85,1,1` = nur die Fußzeile), statt eine 110-dpi-Vollseite zu deuten.
 
 ## Voraussetzungen und Fallstricke
 
@@ -45,11 +25,10 @@ Offen bleiben zwei:
 - **HTML → DOCX braucht einen expliziten Filternamen** (`--convert-to 'docx:MS Word 2007 XML'`), sonst schlägt die
   Konvertierung still fehl.
 
-## Zwei Erkenntnisse für docx-js
+## docx-js
 
-- **Seitenzahl-Feldwerte erben die Schriftgröße vom `TextRun` nicht.**
-  `new TextRun({ children: [PageNumber.CURRENT], size: 17 })` ergibt gemischte Größen.
-  Lösung: eigene `paragraphStyles`-Formatvorlage mit `run: { size }` anlegen und den Absatz
-  per `style:` daran hängen.
-- **Schmale Tabellenspalten brauchen kleinere Zellränder**, sonst brechen kurze Köpfe wie
-  „Rang" um. Bewährt: `< 800 DXA → 60`, `< 1100 → 90`, sonst `130`.
+- **Seitenzahl-Feldwerte erben die Schriftgröße vom `TextRun` nicht** (`new TextRun({ children: [PageNumber.CURRENT],
+  size: 17 })` ergibt gemischte Größen): eigene `paragraphStyles`-Formatvorlage mit `run: { size }` anlegen und den
+  Absatz per `style:` daran hängen.
+- **Schmale Tabellenspalten brauchen kleinere Zellränder**, sonst brechen kurze Köpfe wie „Rang“ um. Bewährt:
+  `< 800 DXA → 60`, `< 1100 → 90`, sonst `130`.

@@ -1,6 +1,7 @@
 # Gamebot Reuse-first (Global Rule)
 
-Auto-applied in den Gamebot-Projekten (cellsurvivor / survivorio / idleslayer) und beim loopmode-Betrieb.
+> Umzug beschlossen (der Nutzer 01.12.2026, Regel-Audit): Inhalt wandert nach `C:\Users\<user>\Games\CLAUDE.md`, Auftrag an Setup PC
+> `~/projects/Skills_&_Co/SETUP_SPIEGEL/AUFTRAG_GAMEBOT_REGEL_NACH_GAMES_2026-12-01.md`. Bis zur Rückmeldung gilt diese Datei.
 
 ## Das geteilte Grundgerüst heißt `_botcore/`
 
@@ -77,6 +78,14 @@ Survivor.io_Bot) startet ihren **eigenen** Bot ohne der Nutzer neu, wenn alles d
    gerade belegt). Betrifft der Neustart Startsteuerung, Watchdog-Kette, `_botcore` oder mehr als einen Bot, muss
    zusätzlich **Bot_Core** mit OK antworten.
 3. **Ohne alle OKs kein Neustart:** Fehlt eine Antwort nach 10 min oder kommt ein NEIN, MB-Zeile an „Bot_Core“ (leitet an „Setup Server“ weiter).
+3a. **Ersatz-OK bei hängender Session (der Nutzer 2026-12-01, 07:41, MB246c):** Fehlt nach 10 min nur das OK einer Bot-Session,
+   darf **Bot_Core** an ihrer Stelle zustimmen, wenn alles gilt: (1) Sie antwortet nicht, ihr Bot läuft aber: LOOP_TICK.md
+   seit ≥ 20 min unverändert und Bot-Log jünger als 5 min (beide Uhrzeiten im OK nennen). (2) Der Neustart berührt ihren
+   Bot nicht: kein gemeinsamer Emulator und keine gemeinsame ADB-Instanz, die neu verbunden oder beendet wird, kein
+   `adb kill-server`, nichts an `_botcore`, Watchdog-Kette oder Startsteuerung. (3) Dort läuft kein angekündigter eigener
+   Deploy oder Neustart (letzte LOOP_TICK- und Snapshot-Zeile). (4) Das andere Bot-OK liegt vor. (5) Höchstens ein Ersatz-OK
+   je schweigender Session und Nacht; Ergebnis mit Beleg als Zeile an die schweigende Session und an „Setup Server“.
+   Sonst bleibt es bei der MB-Zeile aus Punkt 3.
 4. **Nur der Standardweg** (Bot-Prozess beenden, Watchdog startet neu, bzw. `BOTS_RESTART_DETACHED.ps1`), **Fixes
    bündeln** (der Nutzer 16.11.2026, 19:02: „lieber gesammelt mehrere Fixe einspielen und dann 4-mal neu starten, anstatt 10-mal
    neu starten für jeden einzelnen Fix“). Keine feste Obergrenze mehr, auch nachts nicht; Richtwert etwa 4 Neustarts je Bot

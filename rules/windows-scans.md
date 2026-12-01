@@ -2,6 +2,8 @@
 
 > System Diagnose 17.11.2026 (Bericht `projects-sync/System_Diagnose/WINDOWS_LEAK_BERICHT_2026-11-17.md`,
 > wz `pc-system/windows-handle-spruenge-im-system-prozess-ursache-c661`). Gilt am PC für alle Sessions.
+> Umzug beschlossen (der Nutzer 01.12.2026, Regel-Audit): Kern in die PC-`CLAUDE.md`, Beispiele in wz `…-1ed3`; Auftrag
+> `~/projects/Skills_&_Co/SETUP_SPIEGEL/AUFTRAG_WINDOWS_SCANS_NACH_PC_CLAUDE_MD_2026-12-01.md`. Bis zur Rückmeldung gilt diese Datei.
 
 ## Kernregel
 

@@ -7,7 +7,8 @@
 
 ## Kernregel
 
-1. **Backup vor Edit bleibt Pflicht**, aber immer mit Unix-Zeitstempel im Namen:
+1. **Backup vor Edit:** Edit/Write sichert der Hook `auto_backup.py` (`<datei>.bak.auto.<ts>`); manuell nur bei
+   Bash-Edits (`sed -i`, Skripte) oder für einen benannten Rückweg, dann immer mit Unix-Zeitstempel im Namen:
    `cp -a <datei> <datei>.bak.<tag>.$(date +%s)`. Ohne Zeitstempel kann die Aufräum-Routine das Alter nicht
    bestimmen (`cp -a` übernimmt die mtime des Originals) und lässt die Datei liegen.
 2. **Aufbewahrung:** je Datei höchstens **2** Backups, keines älter als **14 Tage**. Für länger Wichtiges gibt es

@@ -1,7 +1,13 @@
+---
+paths:
+  - "**/docker-compose*"
+  - "**/compose.y*ml"
+  - "**/Dockerfile*"
+---
 # Docker-Port-Publishing (Global Rule)
 
-Auto-applied bei Edits an `docker-compose.yml`, `Dockerfile`, `docker run`-Befehlen und bei
-Firewall-Arbeit auf dem netcup-Server.
+> Lädt seit 01.12.2026 nur, wenn eine Compose-Datei oder ein Dockerfile im Arbeitsordner gelesen oder bearbeitet wird
+> (`paths:`, Regel-Audit Stufe 2). Gilt ebenso für `docker run -p` und Firewall-Arbeit auf netcup.
 
 ## Kernregel
 
@@ -18,11 +24,8 @@ ports:
 
 Docker schreibt seine Regeln **direkt in die DOCKER-iptables-Chain**, die vor den UFW-Ketten
 ausgewertet wird. Ein `-p 8080:80` ist damit aus dem Internet erreichbar, **auch wenn `ufw status`
-den Port als geschlossen ausweist**. Die Firewall lügt einen dabei nicht an — sie wird schlicht
-nicht gefragt. Das betrifft jedes `-p`-Flag und jeden `ports:`-Eintrag ohne Interface-Prefix.
-
-Stand 2026-08-12 auf netcup geprüft: nur `n8n` publisht, und zwar korrekt auf `127.0.0.1:5678`.
-Die Regel hält den Zustand, sie repariert ihn nicht.
+den Port als geschlossen ausweist**. Das betrifft jedes `-p`-Flag und jeden `ports:`-Eintrag ohne
+Interface-Prefix. Stand 2026-08-12 auf netcup: nur `n8n` publisht, korrekt auf `127.0.0.1:5678`.
 
 ## Gegenprobe (30 Sekunden)
 
@@ -31,8 +34,7 @@ docker ps --format '{{.Names}}\t{{.Ports}}'   # alles ohne 127.0.0.1: ist offen
 sudo ufw status verbose                        # und weiß nichts davon
 ```
 
-Beides gehört zusammen gelesen. Die Prüfung läuft zusätzlich als mechanischer Vorlauf in
-`/cso` Phase 5 ("Host hardening baseline").
+Beides gehört zusammen gelesen; mechanisch läuft die Prüfung in `/cso` Phase 5 ("Host hardening baseline").
 
 ## Wenn ein Dienst wirklich nach außen soll
 
