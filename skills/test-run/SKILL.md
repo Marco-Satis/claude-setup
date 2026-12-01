@@ -1,6 +1,7 @@
 ---
 name: test-run
-version: 1.1.0
+version: 1.2.0
+last-reviewed: 2026-12-01
 description: |
   Test-Generierung + -Ausführung + Coverage-Analyse via test-agent-Subagent.
   Schlanker userInvocable Slash-Wrapper um den test-agent (analog /security-audit
@@ -29,6 +30,11 @@ Tests inline — du dispatchst und rahmst das Ergebnis.
 ## TDD-Modus (optional) *(geerntet aus superpowers:test-driven-development v6.1.1, 2026-07-21)*
 Auf Wunsch („TDD", „test-first") — bei Bugfixes empfohlen. Kernprinzip: **wer den Test nie
 fehlschlagen sah, weiß nicht ob er das Richtige testet.**
+0. **Nähte festlegen** *(geerntet aus mattpocock/skills fe3b143, MIT, 2026-12-01)*: vor dem ersten
+   Test aufschreiben, an welcher öffentlichen Schnittstelle getestet wird und was jede Naht fängt
+   und was nicht; vorhandene Nähte vor neuen, möglichst hohe Ebene, möglichst wenige. Steht im
+   Design-Doc oder Plan ein Abschnitt „Test Seams“, gilt der; sonst bei mehr als einer Naht der Nutzer
+   kurz bestätigen lassen. Die Nähte gehen in den Dispatch an den test-agent.
 1. **RED:** einen minimalen Test fürs *gewünschte* Verhalten schreiben (ein Behavior, klarer
    Name, echte Aufrufe statt Mocks wo möglich). Ausführen und Fehlschlag SEHEN — er muss aus
    dem richtigen Grund fehlschlagen (Feature fehlt, nicht Typo/Import-Error). Test passt
@@ -62,6 +68,12 @@ Generierte wie bestehende Tests dagegen prüfen — Treffer = Finding im Ergebni
   Silent-Fails downstream. Komplette echte Struktur spiegeln.
 - **Test-only-Methoden in Produktion:** Cleanup/Reset-Helper nur für Tests gehören in
   test-utils, nicht in die Produktionsklasse.
+- **Selbstbestätigender Test** *(dieser und der nächste Punkt geerntet aus mattpocock/skills
+  fe3b143, MIT, 2026-12-01)*: der Erwartungswert wird genauso berechnet wie im Code
+  (`assert summe(xs) == sum(xs)`), der Test kann nie widersprechen. Erwartungswerte aus
+  unabhängiger Quelle: festes Literal, von Hand durchgerechnetes Beispiel, Spezifikation.
+- **Erst alle Tests, dann alle Implementierung:** prüft ausgedachtes statt beobachtetes
+  Verhalten. Ein Test, minimale Implementierung, dann der nächste.
 
 ## Constraints
 - Test-Generierung NICHT überengineeren — Behavior + Edges + Error-Pfade, keine trivialen Getter-Tests.
@@ -72,5 +84,6 @@ Generierte wie bestehende Tests dagegen prüfen — Treffer = Finding im Ergebni
 `/test-run` · „schreib Tests für rbac.py" · „lauf die Tests + zeig Coverage-Lücken"
 
 ## Changelog
+- v1.2.0 (2026-12-01): Ernte aus mattpocock/skills fe3b143 (MIT), der Nutzer-Ja MB362 01.12. 08:19 — TDD-Schritt 0 „Nähte festlegen“ (Bezug Design-Doc „Test Seams“), Anti-Patterns „Selbstbestätigender Test“ und „Erst alle Tests, dann alle Implementierung“. REFACTOR bleibt bewusst in der Schleife.
 - v1.1.0 (2026-07-21): TDD-Modus (Red-Green-Refactor, Test-nicht-an-Impl-anpassen-Regel, Repro-Test-Pflicht bei Bugfix) + Test-Anti-Pattern-Checkliste geerntet aus superpowers:test-driven-development v6.1.1 (Plugin wird deaktiviert).
 - v1.0.0 (2026-06-05): Initial — Inventar-Audit G4 (test-agent ohne Slash-Skill).

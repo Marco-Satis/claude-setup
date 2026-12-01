@@ -1,7 +1,8 @@
 ---
 name: plan-ceo-review
 interactive: true
-version: 1.1.0
+version: 1.2.0
+last-reviewed: 2026-12-01
 description: |
   CEO/founder-mode plan review. Rethink the problem, find the 10-star product,
   challenge premises, expand scope when it creates a better product. Four modes:
@@ -33,6 +34,7 @@ triggers:
 ---
 <!-- Standalone-Port 2026-07-07: tote Framework-Infrastruktur entfernt, Prompt-Methodik unveraendert -->
 <!-- v1.1.0 2026-07-21: neuer Modus PLAN SCHREIBEN (Autorenschaft: Zero-Context-Posture, File-Structure-First, Task-Right-Sizing, bite-sized Steps, exakte Files+Verifikation, No-Placeholders, Authoring-Self-Review, Plan-File-Ablage) + Checkpoint-Disziplin fuer Execution (Batch-Checkpoints, Abbruch-Kriterien, Plan-Drift) — geerntet aus superpowers:writing-plans + executing-plans v6.1.1, 2026-07-21 -->
+<!-- v1.2.0 2026-12-01: Ernte aus mattpocock/skills fe3b143 (MIT), der Nutzer-Ja MB362 01.12. 08:19 — Fragen in Runden (bis 4 unabhaengige Issues je AskUserQuestion, nie zwei Issues in einer Frage; ersetzt "once per issue, do NOT batch"), Plan-Kopf mit Test seams + Out of scope, Aufgabenschnitt in PLAN SCHREIBEN (Durchstich-Prueffrage, Umbau zuerst, breite Umbenennung in drei Schritten mit Zwei-Maschinen-Klausel, Blocked by, Kriterien-Gegenprobe im Self-Review) -->
 
 ## Preamble (run first)
 
@@ -601,7 +603,7 @@ Rules:
 
 Present these approach options via AskUserQuestion using the preamble's AskUserQuestion Format section: include RECOMMENDATION and `Completeness: N/10` on every option. These approaches differ in coverage (minimal viable vs ideal architecture), so completeness scoring applies directly.
 
-**STOP.** AskUserQuestion once per issue. Do NOT batch. Recommend + WHY. Do NOT proceed to Step 0D or 0F until the user responds to 0C-bis. A "clearly winning approach" is still an approach decision and still needs explicit user approval before it lands in the plan.
+**STOP.** One question per issue, never two issues in one question (up to 4 independent issues per AskUserQuestion call, see "How to ask questions"). Recommend + WHY. Do NOT proceed to Step 0D or 0F until the user responds to 0C-bis. A "clearly winning approach" is still an approach decision and still needs explicit user approval before it lands in the plan.
 **Reminder: Do NOT make any code changes. Review only.**
 
 ### 0D-prelude. Expansion Framing (shared by EXPANSION and SELECTIVE EXPANSION)
@@ -776,7 +778,7 @@ Once selected, commit fully. Do not silently drift.
 
 Present these mode options via AskUserQuestion using the preamble's AskUserQuestion Format section: include RECOMMENDATION. These options differ in kind (review posture), not coverage — do NOT emit `Completeness: N/10` per option. Include the one-line note from step 4 of the preamble format rule instead: `Note: options differ in kind, not coverage — no completeness score.`
 
-**STOP.** AskUserQuestion once per issue. Do NOT batch. Recommend + WHY. If this section turned up zero findings, state "No issues, moving on" and proceed. If the section has findings, you MUST call AskUserQuestion as a tool_use — a finding with an "obvious fix" is still a finding and still needs user approval before any change lands in the plan. Do NOT proceed until the user responds.
+**STOP.** One question per issue, never two issues in one question (up to 4 independent issues per AskUserQuestion call, see "How to ask questions"). Recommend + WHY. If this section turned up zero findings, state "No issues, moving on" and proceed. If the section has findings, you MUST call AskUserQuestion as a tool_use — a finding with an "obvious fix" is still a finding and still needs user approval before any change lands in the plan. Do NOT proceed until the user responds.
 **Reminder: Do NOT make any code changes. Review only.**
 
 ## Review Sections (11 sections, after scope and mode are agreed)
@@ -808,7 +810,7 @@ Evaluate and diagram:
 **SELECTIVE EXPANSION:** If any accepted cherry-picks from Step 0D affect the architecture, evaluate their architectural fit here. Flag any that create coupling concerns or don't integrate cleanly — this is a chance to revisit the decision with new information.
 
 Required ASCII diagram: full system architecture showing new components and their relationships to existing ones.
-**STOP.** AskUserQuestion once per issue. Do NOT batch. Recommend + WHY. If this section turned up zero findings, state "No issues, moving on" and proceed. If the section has findings, you MUST call AskUserQuestion as a tool_use — a finding with an "obvious fix" is still a finding and still needs user approval before any change lands in the plan. Do NOT proceed until the user responds.
+**STOP.** One question per issue, never two issues in one question (up to 4 independent issues per AskUserQuestion call, see "How to ask questions"). Recommend + WHY. If this section turned up zero findings, state "No issues, moving on" and proceed. If the section has findings, you MUST call AskUserQuestion as a tool_use — a finding with an "obvious fix" is still a finding and still needs user approval before any change lands in the plan. Do NOT proceed until the user responds.
 **Reminder: Do NOT make any code changes. Review only.**
 
 ### Section 2: Error & Rescue Map
@@ -838,7 +840,7 @@ Rules for this section:
 * Every rescued error must either: retry with backoff, degrade gracefully with a user-visible message, or re-raise with added context. "Swallow and continue" is almost never acceptable.
 * For each GAP (unrescued error that should be rescued): specify the rescue action and what the user should see.
 * For LLM/AI service calls specifically: what happens when the response is malformed? When it's empty? When it hallucinates invalid JSON? When the model returns a refusal? Each of these is a distinct failure mode.
-**STOP.** AskUserQuestion once per issue. Do NOT batch. Recommend + WHY. If this section turned up zero findings, state "No issues, moving on" and proceed. If the section has findings, you MUST call AskUserQuestion as a tool_use — a finding with an "obvious fix" is still a finding and still needs user approval before any change lands in the plan. Do NOT proceed until the user responds.
+**STOP.** One question per issue, never two issues in one question (up to 4 independent issues per AskUserQuestion call, see "How to ask questions"). Recommend + WHY. If this section turned up zero findings, state "No issues, moving on" and proceed. If the section has findings, you MUST call AskUserQuestion as a tool_use — a finding with an "obvious fix" is still a finding and still needs user approval before any change lands in the plan. Do NOT proceed until the user responds.
 **Reminder: Do NOT make any code changes. Review only.**
 
 ### Section 3: Security & Threat Model
@@ -854,7 +856,7 @@ Evaluate:
 * Audit logging. For sensitive operations: is there an audit trail?
 
 For each finding: threat, likelihood (High/Med/Low), impact (High/Med/Low), and whether the plan mitigates it.
-**STOP.** AskUserQuestion once per issue. Do NOT batch. Recommend + WHY. If this section turned up zero findings, state "No issues, moving on" and proceed. If the section has findings, you MUST call AskUserQuestion as a tool_use — a finding with an "obvious fix" is still a finding and still needs user approval before any change lands in the plan. Do NOT proceed until the user responds.
+**STOP.** One question per issue, never two issues in one question (up to 4 independent issues per AskUserQuestion call, see "How to ask questions"). Recommend + WHY. If this section turned up zero findings, state "No issues, moving on" and proceed. If the section has findings, you MUST call AskUserQuestion as a tool_use — a finding with an "obvious fix" is still a finding and still needs user approval before any change lands in the plan. Do NOT proceed until the user responds.
 **Reminder: Do NOT make any code changes. Review only.**
 
 ### Section 4: Data Flow & Interaction Edge Cases
@@ -891,7 +893,7 @@ For each node: what happens on each shadow path? Is it tested?
                        | Queue backs up 2 hours | ?        |
 ```
 Flag any unhandled edge case as a gap. For each gap, specify the fix.
-**STOP.** AskUserQuestion once per issue. Do NOT batch. Recommend + WHY. If this section turned up zero findings, state "No issues, moving on" and proceed. If the section has findings, you MUST call AskUserQuestion as a tool_use — a finding with an "obvious fix" is still a finding and still needs user approval before any change lands in the plan. Do NOT proceed until the user responds.
+**STOP.** One question per issue, never two issues in one question (up to 4 independent issues per AskUserQuestion call, see "How to ask questions"). Recommend + WHY. If this section turned up zero findings, state "No issues, moving on" and proceed. If the section has findings, you MUST call AskUserQuestion as a tool_use — a finding with an "obvious fix" is still a finding and still needs user approval before any change lands in the plan. Do NOT proceed until the user responds.
 **Reminder: Do NOT make any code changes. Review only.**
 
 ### Section 5: Code Quality Review
@@ -904,7 +906,7 @@ Evaluate:
 * Over-engineering check. Any new abstraction solving a problem that doesn't exist yet?
 * Under-engineering check. Anything fragile, assuming happy path only, or missing obvious defensive checks?
 * Cyclomatic complexity. Flag any new method that branches more than 5 times. Propose a refactor.
-**STOP.** AskUserQuestion once per issue. Do NOT batch. Recommend + WHY. If this section turned up zero findings, state "No issues, moving on" and proceed. If the section has findings, you MUST call AskUserQuestion as a tool_use — a finding with an "obvious fix" is still a finding and still needs user approval before any change lands in the plan. Do NOT proceed until the user responds.
+**STOP.** One question per issue, never two issues in one question (up to 4 independent issues per AskUserQuestion call, see "How to ask questions"). Recommend + WHY. If this section turned up zero findings, state "No issues, moving on" and proceed. If the section has findings, you MUST call AskUserQuestion as a tool_use — a finding with an "obvious fix" is still a finding and still needs user approval before any change lands in the plan. Do NOT proceed until the user responds.
 **Reminder: Do NOT make any code changes. Review only.**
 
 ### Section 6: Test Review
@@ -945,7 +947,7 @@ Flakiness risk: Flag any test depending on time, randomness, external services, 
 Load/stress test requirements: For any new codepath called frequently or processing significant data.
 
 For LLM/prompt changes: Check CLAUDE.md for the "Prompt/LLM changes" file patterns. If this plan touches ANY of those patterns, state which eval suites must be run, which cases should be added, and what baselines to compare against.
-**STOP.** AskUserQuestion once per issue. Do NOT batch. Recommend + WHY. If this section turned up zero findings, state "No issues, moving on" and proceed. If the section has findings, you MUST call AskUserQuestion as a tool_use — a finding with an "obvious fix" is still a finding and still needs user approval before any change lands in the plan. Do NOT proceed until the user responds.
+**STOP.** One question per issue, never two issues in one question (up to 4 independent issues per AskUserQuestion call, see "How to ask questions"). Recommend + WHY. If this section turned up zero findings, state "No issues, moving on" and proceed. If the section has findings, you MUST call AskUserQuestion as a tool_use — a finding with an "obvious fix" is still a finding and still needs user approval before any change lands in the plan. Do NOT proceed until the user responds.
 **Reminder: Do NOT make any code changes. Review only.**
 
 ### Section 7: Performance Review
@@ -957,7 +959,7 @@ Evaluate:
 * Background job sizing. For every new job: worst-case payload, runtime, retry behavior?
 * Slow paths. Top 3 slowest new codepaths and estimated p99 latency.
 * Connection pool pressure. New DB connections, Redis connections, HTTP connections?
-**STOP.** AskUserQuestion once per issue. Do NOT batch. Recommend + WHY. If this section turned up zero findings, state "No issues, moving on" and proceed. If the section has findings, you MUST call AskUserQuestion as a tool_use — a finding with an "obvious fix" is still a finding and still needs user approval before any change lands in the plan. Do NOT proceed until the user responds.
+**STOP.** One question per issue, never two issues in one question (up to 4 independent issues per AskUserQuestion call, see "How to ask questions"). Recommend + WHY. If this section turned up zero findings, state "No issues, moving on" and proceed. If the section has findings, you MUST call AskUserQuestion as a tool_use — a finding with an "obvious fix" is still a finding and still needs user approval before any change lands in the plan. Do NOT proceed until the user responds.
 **Reminder: Do NOT make any code changes. Review only.**
 
 ### Section 8: Observability & Debuggability Review
@@ -974,7 +976,7 @@ Evaluate:
 
 **EXPANSION and SELECTIVE EXPANSION addition:**
 * What observability would make this feature a joy to operate? (For SELECTIVE EXPANSION, include observability for any accepted cherry-picks.)
-**STOP.** AskUserQuestion once per issue. Do NOT batch. Recommend + WHY. If this section turned up zero findings, state "No issues, moving on" and proceed. If the section has findings, you MUST call AskUserQuestion as a tool_use — a finding with an "obvious fix" is still a finding and still needs user approval before any change lands in the plan. Do NOT proceed until the user responds.
+**STOP.** One question per issue, never two issues in one question (up to 4 independent issues per AskUserQuestion call, see "How to ask questions"). Recommend + WHY. If this section turned up zero findings, state "No issues, moving on" and proceed. If the section has findings, you MUST call AskUserQuestion as a tool_use — a finding with an "obvious fix" is still a finding and still needs user approval before any change lands in the plan. Do NOT proceed until the user responds.
 **Reminder: Do NOT make any code changes. Review only.**
 
 ### Section 9: Deployment & Rollout Review
@@ -990,7 +992,7 @@ Evaluate:
 
 **EXPANSION and SELECTIVE EXPANSION addition:**
 * What deploy infrastructure would make shipping this feature routine? (For SELECTIVE EXPANSION, assess whether accepted cherry-picks change the deployment risk profile.)
-**STOP.** AskUserQuestion once per issue. Do NOT batch. Recommend + WHY. If this section turned up zero findings, state "No issues, moving on" and proceed. If the section has findings, you MUST call AskUserQuestion as a tool_use — a finding with an "obvious fix" is still a finding and still needs user approval before any change lands in the plan. Do NOT proceed until the user responds.
+**STOP.** One question per issue, never two issues in one question (up to 4 independent issues per AskUserQuestion call, see "How to ask questions"). Recommend + WHY. If this section turned up zero findings, state "No issues, moving on" and proceed. If the section has findings, you MUST call AskUserQuestion as a tool_use — a finding with an "obvious fix" is still a finding and still needs user approval before any change lands in the plan. Do NOT proceed until the user responds.
 **Reminder: Do NOT make any code changes. Review only.**
 
 ### Section 10: Long-Term Trajectory Review
@@ -1006,7 +1008,7 @@ Evaluate:
 * What comes after this ships? Phase 2? Phase 3? Does the architecture support that trajectory?
 * Platform potential. Does this create capabilities other features can leverage?
 * (SELECTIVE EXPANSION only) Retrospective: Were the right cherry-picks accepted? Did any rejected expansions turn out to be load-bearing for the accepted ones?
-**STOP.** AskUserQuestion once per issue. Do NOT batch. Recommend + WHY. If this section turned up zero findings, state "No issues, moving on" and proceed. If the section has findings, you MUST call AskUserQuestion as a tool_use — a finding with an "obvious fix" is still a finding and still needs user approval before any change lands in the plan. Do NOT proceed until the user responds.
+**STOP.** One question per issue, never two issues in one question (up to 4 independent issues per AskUserQuestion call, see "How to ask questions"). Recommend + WHY. If this section turned up zero findings, state "No issues, moving on" and proceed. If the section has findings, you MUST call AskUserQuestion as a tool_use — a finding with an "obvious fix" is still a finding and still needs user approval before any change lands in the plan. Do NOT proceed until the user responds.
 **Reminder: Do NOT make any code changes. Review only.**
 
 ### Section 11: Design & UX Review (skip if no UI scope detected)
@@ -1029,7 +1031,7 @@ Evaluate:
 Required ASCII diagram: user flow showing screens/states and transitions.
 
 If this plan has significant UI scope, recommend a dedicated design review (e.g. /design-shotgun for visual exploration) before implementation.
-**STOP.** AskUserQuestion once per issue. Do NOT batch. Recommend + WHY. If this section turned up zero findings, state "No issues, moving on" and proceed. If the section has findings, you MUST call AskUserQuestion as a tool_use — a finding with an "obvious fix" is still a finding and still needs user approval before any change lands in the plan. Do NOT proceed until the user responds.
+**STOP.** One question per issue, never two issues in one question (up to 4 independent issues per AskUserQuestion call, see "How to ask questions"). Recommend + WHY. If this section turned up zero findings, state "No issues, moving on" and proceed. If the section has findings, you MUST call AskUserQuestion as a tool_use — a finding with an "obvious fix" is still a finding and still needs user approval before any change lands in the plan. Do NOT proceed until the user responds.
 **Reminder: Do NOT make any code changes. Review only.**
 
 ## Outside Voice — Independent Plan Challenge (optional, recommended)
@@ -1173,7 +1175,7 @@ After implementation, review the rendered UI (e.g. via /ui-critique or /a11y-che
 
 ## CRITICAL RULE — How to ask questions
 Follow the AskUserQuestion format from the Preamble above. Additional rules for plan reviews:
-* **One issue = one AskUserQuestion call.** Never combine multiple issues into one question.
+* **One issue = one question, asked in rounds.** Never combine multiple issues into one question. Issues whose decisions don't depend on each other go into the same AskUserQuestion call as separate questions (max 4 per call); an issue whose options depend on another issue's answer waits for the next round. Don't ask what code, config, logs or `wz find` can answer — look it up. *(Runden geerntet aus mattpocock/skills fe3b143, MIT, 2026-12-01)*
 * Describe the problem concretely, with file and line references.
 * Present 2-3 options, including "do nothing" where reasonable.
 * For each option: effort, risk, and maintenance burden in one line.
@@ -1203,7 +1205,7 @@ Complete table of every method that can fail, every exception class, rescued sta
 Any row with RESCUED=N, TEST=N, USER SEES=Silent → **CRITICAL GAP**.
 
 ### TODOS.md updates
-Present each potential TODO as its own individual AskUserQuestion. Never batch TODOs — one per question. Never silently skip this step.
+Present each potential TODO as its own question (up to 4 independent TODOs per AskUserQuestion call). Never merge TODOs — one per question. Never silently skip this step.
 
 For each TODO, describe:
 * **What:** One-line description of the work.
@@ -1429,6 +1431,17 @@ the task whose deliverable needs them; split only where a reviewer could meaning
 reject one task while approving its neighbor. Each task ends with an independently
 testable deliverable.
 
+*(Die drei folgenden Punkte geerntet aus mattpocock/skills fe3b143, MIT, 2026-12-01)*
+- **Vertical slice, not layer:** each task runs one narrow path through every affected
+  layer (data, logic, UI or CLI, test) and can be demonstrated on its own. Check per task:
+  "What can the user see or run after this task?" No answer → it is a layer task; re-cut.
+- **Refactor first, then build:** a preparatory refactor that makes the real change easy
+  is its own task, placed first.
+- **Broad rename (path, name, field with many users) in three steps:** add the new next to
+  the old, move users over in batches, remove the old only when no user is left. In
+  der Nutzer's setup the non-synced `settings.json`, cron and Windows tasks of the other machine
+  count as users: the old stays until "Setup PC" or netcup has confirmed the switch.
+
 **Bite-sized steps — one action per step (2-5 minutes):** "Write the failing test" /
 "Run it, confirm it fails" / "Implement the minimal code" / "Run tests, confirm pass" /
 "Commit" — that is five steps, not one.
@@ -1444,6 +1457,8 @@ location overrides). Header:
 **Goal:** [one sentence]
 **Architecture:** [2-3 sentences — the approved 0C-bis approach]
 **Tech Stack:** [key technologies/libraries]
+**Test seams:** [from the office-hours design doc, if one exists — otherwise agree them with the user before Task 1]
+**Out of scope:** [from the design doc or the "NOT in scope" list — one line each]
 
 ## Global Constraints
 [Project-wide requirements — version floors, dependency limits, naming rules,
@@ -1465,6 +1480,8 @@ Task structure — every task, no exceptions:
 - Consumes: [what this task uses from earlier tasks — exact signatures]
 - Produces: [what later tasks rely on — exact function names, parameter and
   return types]
+
+**Blocked by:** Task N, … | none
 
 - [ ] **Step 1: Write the failing test** — actual test code block
 - [ ] **Step 2: Run it** — exact command, expected: FAIL with "[message]"
@@ -1491,6 +1508,11 @@ checklist you run yourself, no subagent needed:
 2. **Placeholder scan:** search the plan for the patterns above. Fix them.
 3. **Type consistency:** do signatures and names in later tasks match earlier
    definitions? `clearLayers()` in Task 3 but `clearFullLayers()` in Task 7 is a bug.
+4. **Criteria counter-check** *(geerntet aus mattpocock/skills fe3b143, MIT, 2026-12-01)*:
+   for every acceptance criterion name the observation that would refute it, and check
+   that it is not already met at the starting state. A criterion that already holds
+   before the work, can only be met by another task, or just restates the request
+   checks nothing — rewrite it.
 
 Fix issues inline and move on — no re-review loop. Optionally run the Spec Review Loop
 (defined in Step 0D-POST, subagent + max 3 iterations) on the plan file. Calibrate that

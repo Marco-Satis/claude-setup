@@ -1,6 +1,7 @@
 ---
 name: investigate
-version: 1.2.0
+version: 1.3.0
+last-reviewed: 2026-12-01
 description: |
   Systematic debugging with root cause investigation. Four phases: investigate,
   analyze, hypothesize, implement. Iron Law: no fixes without root cause.
@@ -288,13 +289,15 @@ Escalate after 3 failed attempts, uncertain security-sensitive changes, or scope
 
 Fixing symptoms creates whack-a-mole debugging. Every fix that doesn't address root cause makes the next bug harder to find. Find the root cause, then fix it.
 
+**Pure knowledge question, no failure** ("how does X work?", "what does this flag do?"): answer directly, without this workflow. *(geerntet aus mattpocock/skills fe3b143, MIT, 2026-12-01)*
+
 ---
 
 ## Phase 1: Root Cause Investigation
 
 Gather context before forming any hypothesis.
 
-1. **Collect symptoms:** Read the error messages, stack traces, and reproduction steps. If the user hasn't provided enough context, ask ONE question at a time via AskUserQuestion.
+1. **Collect symptoms:** Read the error messages, stack traces, and reproduction steps. If the user hasn't provided enough context, ask only what you cannot look up yourself (logs, code, config, `wz find`). Independent questions go into one AskUserQuestion call (max 4, each with its own recommendation); a question whose answer depends on another waits for the next round. *(geerntet aus mattpocock/skills fe3b143, MIT, 2026-12-01)*
 
 2. **Read the code:** Trace the code path from the symptom back to potential causes. Use Grep to find all references, Read to understand the logic.
 
@@ -304,7 +307,9 @@ Gather context before forming any hypothesis.
    ```
    Was this working before? What changed? A regression means the root cause is in the diff.
 
-4. **Reproduce:** Can you trigger the bug deterministically? If not, gather more evidence before proceeding. Reproduce first, THEN theorize — a hypothesis without a reproduction is a guess.
+4. **Reproduce with a feedback loop** *(Schritte 4 und 4b geerntet aus mattpocock/skills fe3b143, MIT, 2026-12-01)*: done only when there is exactly ONE command (test, script, curl, CLI with fixture) that you have already run (show the call and its output, secrets redacted), that checks the user's exact symptom (not "runs without error"), gives the same result on every run, takes seconds, and needs no human. For intermittent bugs a high reproduction rate counts (loop it, add load, narrow the time window), not a clean single repro. No loop possible: say what you tried and ask the user for access, a capture, or temporary instrumentation. No loop, no hypotheses — a hypothesis without a reproduction is a guess.
+
+4b. **Minimize:** remove inputs, callers, config and steps one at a time, rerun the loop after each cut, until every remaining part is necessary.
 
 5. **Instrument component boundaries** *(geerntet aus superpowers:systematic-debugging v6.1.1, 2026-07-21)*: when the system spans multiple components (bot → API → DB, n8n → webhook → service, script → env → external CLI), do NOT guess which layer fails. For each boundary, log what data enters and what exits (including env/config propagation), run the reproduction ONCE, and read the evidence to see WHERE it breaks. Then investigate only that component.
 
@@ -315,7 +320,7 @@ Gather context before forming any hypothesis.
 
 8. **Check investigation history:** Look for prior investigations on the same files — earlier debug reports in the project, `TODOS.md`, `git log` for prior fixes. Recurring bugs in the same area are an architectural smell. If prior investigations exist, note patterns and check if the root cause was structural.
 
-Output: **"Root cause hypothesis: ..."** — a specific, testable claim about what is wrong and why.
+Output: **"Root cause hypotheses (ranked):"** — 3-5 specific, testable claims about what is wrong and why, ordered by likelihood, each with a prediction ("If X is the cause, the failure disappears when Y is changed"). No prediction, no hypothesis; candidates the loop or the minimizing already refuted don't count toward the 3-5. Show the list to the user before testing; if they are not around, continue in your own order. As soon as a tested hypothesis is refuted and another one is up next, trigger 6 of `rules/stuck-research.md` applies unchanged: research before testing the next one. *(Rangliste geerntet aus mattpocock/skills fe3b143, MIT, 2026-12-01)*
 
 ---
 
@@ -350,9 +355,9 @@ If WebSearch is unavailable, skip this search and proceed with hypothesis testin
 
 Before writing ANY fix, verify your hypothesis.
 
-1. **Confirm the hypothesis:** Add a temporary log statement, assertion, or debug output at the suspected root cause. Run the reproduction. Does the evidence match?
+1. **Confirm the hypothesis:** Add a temporary log statement, assertion, or debug output at the suspected root cause. Run the reproduction. Does the evidence match? Design each probe for one prediction (it may refute others on the side); change one variable per run. Every temporary log line carries a unique marker, e.g. `[DEBUG-a4f2]`. *(geerntet aus mattpocock/skills fe3b143, MIT, 2026-12-01)*
 
-2. **If the hypothesis is wrong:** Before forming the next hypothesis, consider searching for the error. **Sanitize first** — strip hostnames, IPs, file paths, SQL fragments, customer identifiers, and any internal/proprietary data from the error message. Search only the generic error type and framework context: "{component} {sanitized error type} {framework version}". If the error message is too specific to sanitize safely, skip the search. If WebSearch is unavailable, skip and proceed. Then return to Phase 1. Gather more evidence. Do not guess.
+2. **If the hypothesis is wrong:** Before forming the next hypothesis, consider searching for the error. **Sanitize first** — strip hostnames, IPs, file paths, SQL fragments, customer identifiers, and any internal/proprietary data from the error message. Search only the generic error type and framework context: "{component} {sanitized error type} {framework version}". If the error message is too specific to sanitize safely, skip the search. If WebSearch is unavailable, skip and proceed. Then return to Phase 1. Gather more evidence and re-rank the remaining hypotheses with it. Do not guess.
 
 3. **3-strike rule:** If 3 hypotheses fail, **STOP**. Use AskUserQuestion:
    ```
@@ -403,6 +408,8 @@ Once root cause is confirmed:
    - **Fails** without the fix (proves the test is meaningful)
    - **Passes** with the fix (proves the fix works)
 
+   **No seam:** if there is no place where a test can reproduce the real failure pattern, do not write a pseudo-test. Record the missing seam as a finding in the DEBUG REPORT and finish as DONE_WITH_CONCERNS. *(geerntet aus mattpocock/skills fe3b143, MIT, 2026-12-01)*
+
 4. **Run the full test suite.** Paste the output. No regressions allowed.
 
 5. **If the fix touches >5 files:** Use AskUserQuestion to flag the blast radius:
@@ -436,15 +443,18 @@ Once root cause is confirmed:
 
 Run the test suite and paste the output.
 
+**Cleanup before DONE** *(geerntet aus mattpocock/skills fe3b143, MIT, 2026-12-01)*: `grep -rn "DEBUG-<marker>"` over the touched files returns nothing, and the confirmed hypothesis is in the report.
+
 Output a structured debug report:
 ```
 DEBUG REPORT
 ════════════════════════════════════════
 Symptom:         [what the user observed]
 Root cause:      [what was actually wrong]
+Hypotheses:      [ranked list; which was confirmed, which refuted by what]
 Fix:             [what was changed, with file:line references]
 Evidence:        [test output, reproduction attempt showing fix works]
-Regression test: [file:line of the new test]
+Regression test: [file:line of the new test | "no seam: <why>"]
 Related:         [TODOS.md items, prior bugs in same area, architectural notes]
 Status:          DONE | DONE_WITH_CONCERNS | BLOCKED
 ════════════════════════════════════════
@@ -471,5 +481,6 @@ Persistenz: den DEBUG REPORT zusätzlich als Datei ins Projekt schreiben (z.B. `
 
 ## Changelog
 
+- **1.3.0** (2026-12-01): Ernte aus mattpocock/skills fe3b143 (MIT), der Nutzer-Ja MB362 01.12. 08:19 — Rückfragen in Runden (bis 4 unabhängige je AskUserQuestion, Nachschlagbares nicht fragen; ersetzt „ONE question at a time“), Prüfschleife mit Abschlusskriterium (Schritt 4) + Verkleinern (4b), 3–5 geordnete Hypothesen mit Vorhersage (Bezug stuck-research Auslöser 6), Messpunkte mit `[DEBUG-xxxx]`-Kennzeichen + Aufräumprüfung, kein Schein-Test ohne Naht, Ausnahme für reine Wissensfragen (direkt unter Iron Law); DEBUG REPORT um Hypothesen-Zeile ergänzt. Nach Skill-Test nachgeschärft: Auslöser 6 greift bei jeder widerlegten Hypothese vor der nächsten, vorab widerlegte Kandidaten zählen nicht, Probe für eine Vorhersage statt „gehört zu genau einer“.
 - **1.2.0** (2026-07-21): Ernte aus superpowers:systematic-debugging v6.1.1 (Plugin wird deaktiviert) — Boundary-Instrumentation, Backward-Tracing zur Quelle, Bisection-Taktiken (Phase 1); Working-Example-Diff (Phase 2); erweiterte Red Flags + Rationalisierungs-Tabelle + der Nutzer-Signale (Phase 3); Condition-Based-Waiting statt sleep + Defense-in-Depth-Guards (Phase 4); "No Root Cause"-Exit (Phase 5).
 - **1.1.1**: vorheriger Stand (gstack-Port, standalone, Fix-Sweep 2026-07-21).

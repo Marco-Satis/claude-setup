@@ -1,7 +1,7 @@
 ---
 name: skill-create
-version: 2.3.1
-last-reviewed: 2026-11-13
+version: 2.4.0
+last-reviewed: 2026-12-01
 description: Erstellt einen neuen Skill nach des Nutzers Standard-Pattern — vollständiges Frontmatter, Phasen-Struktur, Constraints, Beispiel-Triggers, Versions-Header. Verifiziert YAML-Validität + Schema-Konformität nach Write.
 when_to_use: neuen skill erstellen, claude code skill anlegen, skill scaffold, neuen slash-command bauen, SKILL.md erstellen, skill template, command erstellen
 argument-hint: Optional Skill-Name + kurze Beschreibung — bei fehlend interaktive Fragen
@@ -209,6 +209,11 @@ Bei jedem späteren Edit an einem existierenden Skill:
 3. `last-reviewed` auf aktuelles Datum
 4. Changelog-Sektion am Ende des Skills ergänzen mit Eintrag
 5. **Re-Test bei MINOR/MAJOR:** geänderte/neue Sektionen zählen wie Neuerstellung — Phase 3.5 kompakt wiederholen (frischer Subagent, mindestens Trigger- + Compliance-Test der geänderten Stelle); ein ungetesteter Edit ist derselbe Verstoß wie ein ungetesteter neuer Skill (geerntet aus superpowers:writing-skills v6.1.1, 2026-07-21)
+6. **Leerlauf-Sätze streichen:** die berührten Abschnitte Satz für Satz prüfen: Ändert der Satz das Verhalten gegenüber dem, was das Modell ohnehin tut? Wenn nein, den ganzen Satz löschen, nicht kürzen. Im Zweifel mit einem Lauf mit und ohne Satz entscheiden (Phase 3.6), nicht durch Abwägen. In gstack-Ports (`office-hours`, `plan-ceo-review`, `investigate` u. a.) nur in des Nutzers eigenen Abschnitten (erkennbar am Herkunftsvermerk) streichen, damit der Abgleich mit dem Original möglich bleibt.
+7. **Ablagerungen abtragen:** Zeilen, die überholtes Verhalten beschreiben, werden ersetzt statt ergänzt. Ein Changelog-Eintrag ersetzt keine Bereinigung des Texts.
+8. **Abschlusskriterium je Schritt:** jeder neue oder geänderte Schritt endet mit einer prüfbaren Bedingung („jede geänderte Datei steht im Bericht“), nicht mit einer weichen („verstanden“).
+
+(Punkte 6–8 geerntet aus mattpocock/skills fe3b143, MIT, 2026-12-01)
 
 ## Constraints
 
@@ -228,6 +233,7 @@ Bei jedem späteren Edit an einem existierenden Skill:
 
 ## Changelog
 
+- **v2.4.0** (2026-12-01): Ernte aus mattpocock/skills fe3b143 (MIT, writing-for-agents), der Nutzer-Ja MB362 01.12. 08:19 — Versions-Pflege Punkte 6–8: Leerlauf-Sätze streichen (Grenze gstack-Ports), Ablagerungen ersetzen statt ergänzen, prüfbares Abschlusskriterium je Schritt.
 - **v2.3.1** (2026-11-13): Korrekturen nach Skill-Drift-Audit — Template-Feld `user-invocable` statt `userInvocable` (wurde ignoriert), Phase 4 ohne `plugin_hash_snapshot.py --update` (erfasst nur Plugins), `allowed-tools`-Semantik richtiggestellt, Doku-URL code.claude.com, netcup-CLAUDE.md-Hinweis; dazu die Edits vom 13.11. (keine Terminal-CLI am PC, Agent-Tool).
 - **v2.3.0** (2026-10-18): Phase 3.6 Eval (TikTok-Auswertung A3.7, der Nutzer-Ja): Ausgabe-Eval mit/ohne Skill per parallelen Subagenten + Assertions; Trigger-Eval der Description über `scripts/skill_trigger_eval.sh` (Anthropics `run_eval.py`, abgeschirmt: keine Hooks, keine Transkripte, Aufräumen); Evals bleiben als Regressionstest beim Skill.
 - **v2.2.0** (2026-07-21): Fidelity-Nachernte (Verifier-Befund): Gestaltungs-Prinzipien-Sektion — Degrees of Freedom, Feedback-Loop/Plan-Validate-Execute, Script-Guidance (solve-don't-punt, Voodoo-Konstanten, Execute-vs-Read-Intent), @-Link-Verbot, Persuasions-Prinzipien (Negativ-Regeln Liking/Reciprocity).

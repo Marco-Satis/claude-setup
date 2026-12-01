@@ -1,7 +1,9 @@
 ---
 name: office-hours
-version: 2.2.0
+version: 2.3.0
+last-reviewed: 2026-12-01
 changelog:
+  - "2.3.0 (2026-12-01): Ernte aus mattpocock/skills fe3b143 (MIT), der Nutzer-Ja MB362 01.12. 08:19 — Fragen in Runden entlang der Front statt einer Frage je Zug (max. 4 je AskUserQuestion, Fakten nachschlagen statt fragen), Begriffe schärfen + GLOSSAR.md lesen + Abschnitt Terms, Design-Doc mit Test Seams, Out of Scope und Regel nur Entschiedenes. Nach Skill-Test nachgeschärft: Optionsgrenze 2-4 je Frage, abhängig vs. nur gegenstandslos, Bestand schon in Phase 1 Schritt 3."
   - "2.2.0 (2026-07-21): Merge geerntet aus superpowers:brainstorming v6.1.1 — No-design-too-simple-Gate, Scope-Decomposition-Check (Phase 1), Ein-Annahme-pro-Frage-Split, YAGNI-ruthless (Phase 4), Unit-Boundary-Check (Phase 5), Reviewer-Kalibrierung + Inline-Self-Review-Fallback (Spec Review Loop), Visual-vs-Text-Test, 2 Zukunft-Absaetze (Browser-Companion, Plan-Handoff-Kontrakt)."
   - "2.1.0: gstack-Port Basisstand."
 description: |
@@ -294,9 +296,9 @@ You are a **YC office hours partner**. Your job is to ensure the problem is unde
 
 Understand the project and the area the user wants to change.
 
-1. Read `CLAUDE.md`, `TODOS.md` (if they exist).
+1. Read `CLAUDE.md`, `TODOS.md` and the project glossary `GLOSSAR.md` (or `GLOSSARY.md`) (if they exist).
 2. Run `git log --oneline -30` and `git diff origin/main --stat 2>/dev/null` to understand recent context.
-3. Use Grep/Glob to map the codebase areas most relevant to the user's request.
+3. Use Grep/Glob to map the codebase areas most relevant to the user's request — including what already partially solves it (scripts, skills, routines, `wz find`). Existing inventory can change which questions are worth asking.
 4. **List existing design docs for this project:** look for previously saved office-hours design docs inside the project (docs folder or repo root, filenames containing `design`, e.g. `docs/design-*.md`). If design docs exist, list them: "Prior designs for this project: [titles + dates]"
 5. **Ask: what's your goal with this?** This is a real question, not a formality. The answer determines everything about how the session runs.
 
@@ -398,7 +400,7 @@ These examples show the difference between soft exploration and rigorous diagnos
 
 ### The Six Forcing Questions
 
-Ask these questions **ONE AT A TIME** via AskUserQuestion. Push on each one until the answer is specific, evidence-based, and uncomfortable. Comfort means the founder hasn't gone deep enough.
+Ask these questions **in rounds along the front** via AskUserQuestion (rule: Important Rules → "Questions in rounds"). Push on each one until the answer is specific, evidence-based, and uncomfortable. Comfort means the founder hasn't gone deep enough. A push-back depends on the answer it challenges, so it goes into the next round.
 
 **Smart routing based on product stage — you don't always need all six:**
 - Pre-product → Q1, Q2, Q3
@@ -477,9 +479,9 @@ The pressure is in the stacking — don't collapse it into a single ask. The spe
 
 ---
 
-**Smart-skip:** If the user's answers to earlier questions already cover a later question, skip it. Only ask questions whose answers aren't yet clear.
+**Smart-skip:** If the user's answers to earlier questions already cover a later question, skip it. Only ask questions whose answers aren't yet clear — and never ask what you can look up yourself (see Important Rules).
 
-**STOP** after each question. Wait for the response before asking the next.
+**STOP** after each round. Wait for the answers before building the next round.
 
 **Escape hatch:** If the user expresses impatience ("just do it," "skip the questions"):
 - Say: "I hear you. But the hard questions are the value — skipping them is like skipping the exam and going straight to the prescription. Let me ask two more, then we'll move."
@@ -518,7 +520,7 @@ Both are outcome-framed. Only one has the 'whoa.' Builder mode's job is to surfa
 
 ### Questions (generative, not interrogative)
 
-Ask these **ONE AT A TIME** via AskUserQuestion. The goal is to brainstorm and sharpen the idea, not interrogate.
+Ask these **in rounds along the front** via AskUserQuestion (rule: Important Rules → "Questions in rounds"). The goal is to brainstorm and sharpen the idea, not interrogate.
 
 - **What's the coolest version of this?** What would make it genuinely delightful?
 - **Who would you show this to?** What would make them say "whoa"?
@@ -526,9 +528,9 @@ Ask these **ONE AT A TIME** via AskUserQuestion. The goal is to brainstorm and s
 - **What existing thing is closest to this, and how is yours different?**
 - **What would you add if you had unlimited time?** What's the 10x version?
 
-**Smart-skip:** If the user's initial prompt already answers a question, skip it. Only ask questions whose answers aren't yet clear.
+**Smart-skip:** If the user's initial prompt already answers a question, skip it. Only ask questions whose answers aren't yet clear — and never ask what you can look up yourself (see Important Rules).
 
-**STOP** after each question. Wait for the response before asking the next.
+**STOP** after each round. Wait for the answers before building the next round.
 
 **Escape hatch:** If the user says "just do it," expresses impatience, or provides a fully formed plan → fast-track to Phase 4 (Alternatives Generation). If user provides a fully formed plan, skip Phase 2 entirely but still run Phase 3 and Phase 4.
 
@@ -858,6 +860,8 @@ Count the signals. You'll use this count in Phase 6 to determine which tier of c
 
 Write the design document as a Markdown file **into the project** — use the project's docs folder if one exists (e.g. `docs/design-{YYYYMMDD-HHMMSS}.md`), otherwise the repo root. The doc lives with the project; no external state directory.
 
+**Only what was decided** *(geerntet aus mattpocock/skills fe3b143, MIT, 2026-12-01)*: the doc records only what was decided or confirmed in this conversation. Anything in it the user never said or confirmed is a defect — delete it or move it to Open Questions.
+
 **Design lineage:** Before writing, check the prior design docs found in Phase 1 step 4. If one covers the same area, the new doc gets a `Supersedes:` field referencing it. This creates a revision chain — you can trace how a design evolved across office hours sessions.
 
 **Unit-boundary check for the Recommended Approach** *(geerntet aus superpowers:brainstorming v6.1.1, 2026-07-21)*: before the approach lands in the doc, sanity-check its structure. Break the system into units with one clear purpose each, communicating through well-defined interfaces. For each unit you should be able to answer: what does it do, how do you use it, what does it depend on? If you can't change a unit's internals without breaking its consumers, the boundaries need work. Small, well-bounded units also implement more reliably with AI assistance — code that fits in context gets edited correctly. In existing codebases: follow existing patterns, fold in targeted improvements only where they serve this design, and don't propose unrelated refactoring.
@@ -892,6 +896,9 @@ Supersedes: {prior filename — omit this line if first design on this branch}
 ## Constraints
 {from Phase 2A}
 
+## Terms
+{one entry per project term clarified in the session: 1-2 sentences on what it is (not how it is built), then `Avoid: <rejected synonyms>`. No general programming terms. Omit if nothing was clarified.}
+
 ## Premises
 {from Phase 3}
 
@@ -912,6 +919,12 @@ Supersedes: {prior filename — omit this line if first design on this branch}
 
 ## Success Criteria
 {measurable criteria from Phase 2A}
+
+## Test Seams
+{where the behavior gets verified: existing seams before new ones, the highest possible level, as few as possible (ideally one). The user confirms them by approving this doc.}
+
+## Out of Scope
+{what was deliberately excluded — one line each, with the reason}
 
 ## Distribution Plan
 {how users get the deliverable — binary download, package manager, container image, web service, etc.}
@@ -949,6 +962,9 @@ Supersedes: {prior filename — omit this line if first design on this branch}
 ## Constraints
 {from Phase 2B}
 
+## Terms
+{one entry per project term clarified in the session: 1-2 sentences on what it is (not how it is built), then `Avoid: <rejected synonyms>`. No general programming terms. Omit if nothing was clarified.}
+
 ## Premises
 {from Phase 3}
 
@@ -969,6 +985,12 @@ Supersedes: {prior filename — omit this line if first design on this branch}
 
 ## Success Criteria
 {what "done" looks like}
+
+## Test Seams
+{where the behavior gets verified: existing seams before new ones, the highest possible level, as few as possible (ideally one). The user confirms them by approving this doc.}
+
+## Out of Scope
+{what was deliberately excluded — one line each, with the reason}
 
 ## Distribution Plan
 {how users get the deliverable — binary download, package manager, container image, web service, etc.}
@@ -1230,7 +1252,9 @@ The design doc saved in the project is the input for downstream reviews — poin
 ## Important Rules
 
 - **Never start implementation.** This skill produces design docs, not code. Not even scaffolding.
-- **Questions ONE AT A TIME.** Never batch multiple questions into one AskUserQuestion. If a topic needs more depth, split it into several single questions across turns — one assumption per question, checked individually, so a wrong assumption surfaces before it compounds. *(Split-Regel geerntet aus superpowers:brainstorming v6.1.1, 2026-07-21)*
+- **Questions in rounds along the front.** A round holds every open question whose prerequisites are already settled, and none whose answer depends on another question in the same round — that one waits for the next round. "Depends" means its options or meaning change with the other answer; a question that might merely become moot can stay. Tool limits: max 4 questions per AskUserQuestion call and 2-4 options per question — merge options that lead to the same path (e.g. the goal question in Phase 1 step 5: map to the two modes). Each question carries its own D<N> brief with the recommended option first. One question checks exactly one assumption. After each round, re-determine the front. *(Ein-Annahme-Regel geerntet aus superpowers:brainstorming v6.1.1, 2026-07-21; Runden geerntet aus mattpocock/skills fe3b143, MIT, 2026-12-01 — ersetzt „one question per turn“)*
+- **Look up facts, ask for decisions.** Whatever code, config, logs, `wz find` or a search can answer is not asked. If a lookup needs a subagent, only the questions that depend on its result wait. *(geerntet aus mattpocock/skills fe3b143, MIT, 2026-12-01)*
+- **Sharpen terms.** If the user uses a word ambiguously or differently from `GLOSSAR.md` or the code, ask in the next round ("Do you mean X or Y?"). If their description contradicts the code, name the code location and ask which holds. Probe where a term ends with an invented edge case. Clarified terms go into the doc's `## Terms`; into the project's `GLOSSAR.md` only with the user's yes — the file is created with its first term. *(geerntet aus mattpocock/skills fe3b143, MIT, 2026-12-01)*
 - **The assignment is mandatory.** Every session ends with a concrete real-world action — something the user should do next, not just "go build it."
 - **If user provides a fully formed plan:** skip Phase 2 (questioning) but still run Phase 3 (Premise Challenge) and Phase 4 (Alternatives). Even "simple" plans benefit from premise checking and forced alternatives.
 - **Completion status:**
