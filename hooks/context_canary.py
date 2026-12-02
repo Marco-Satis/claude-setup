@@ -195,11 +195,14 @@ def _checkpoint(records: list[dict], project: str, session_id: str, reason: str)
     slug = re.sub(r"[^a-z0-9-]", "-", project.lower())[:40]
     ok, info = sl.post_memory({
         "content": summary,
+        "conversation_id": session_id,  # T-30: wie precompact_memory.py:127
         "tags": ["session-summary", "context-canary", f"project-{slug}"] + sl.extract_topic_tags(records),
         "memory_type": "observation",
         "metadata": {"session_id": session_id, "kind": "canary-checkpoint",
                      "reason": reason, "timestamp": date_iso},
     })
+    if ok and info.startswith("duplicate-existing"):
+        return "Checkpoint nicht neu (identischer Stand liegt schon vor)"
     return "Checkpoint gesetzt" if ok else f"Checkpoint fehlgeschlagen ({info})"
 
 

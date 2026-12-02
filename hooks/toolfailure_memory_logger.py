@@ -39,9 +39,11 @@ def main():
             k in tool for k in ("store", "update", "session"))
         if is_mem:
             _log("memory_write_failures.jsonl", rec)
-            print(json.dumps({"systemMessage":
-                f"[MEMORY-WRITE-FAIL] {tool} fehlgeschlagen: {err[:160]} — Write NICHT "
-                "persistiert. Service pruefen (memory_health) + erneut speichern."}))
+            msg = (f"[MEMORY-WRITE-FAIL] {tool} fehlgeschlagen: {err[:160]} — Write NICHT "
+                   "persistiert. Service pruefen (memory_health) + erneut speichern.")
+            # T-33: systemMessage sieht nur der Nutzer; additionalContext erreicht das Modell
+            print(json.dumps({"systemMessage": msg, "hookSpecificOutput": {
+                "hookEventName": "PostToolUseFailure", "additionalContext": msg}}))
         else:
             _log("tool_failures.jsonl", rec)
     except Exception:

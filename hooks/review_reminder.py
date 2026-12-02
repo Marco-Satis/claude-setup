@@ -62,7 +62,9 @@ def main() -> None:
                 f"Functional-Correctness + Data-Flow-Coverage + Error&Rescue-Map. "
                 f"Soft-Reminder, kein Gate — bei Trivial-Edit ignorieren."
             )
-            print(json.dumps({"systemMessage": msg}))
+            # T-33: additionalContext erreicht das Modell
+            print(json.dumps({"systemMessage": msg, "hookSpecificOutput": {
+                "hookEventName": "PostToolUse", "additionalContext": msg}}))
             break
 
 

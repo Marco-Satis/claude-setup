@@ -731,6 +731,7 @@ def main():
                     tags.append("marco-trigger")
                 ok, info = post_memory({
                     "content": summary, "tags": tags, "memory_type": "observation",
+                    "conversation_id": session_id,  # T-30: wie precompact_memory.py:127
                     "metadata": {
                         "session_id": session_id, "kind": "checkpoint",
                         "user_turns": user_turns, "tool_count": tool_count,

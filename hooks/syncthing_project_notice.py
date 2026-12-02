@@ -57,7 +57,9 @@ def main() -> None:
         "find . -name '*.sync-conflict-*'."
     )
     try:
-        print(json.dumps({"systemMessage": msg}))
+        # T-33: additionalContext erreicht das Modell
+        print(json.dumps({"systemMessage": msg, "hookSpecificOutput": {
+            "hookEventName": "SessionStart", "additionalContext": msg}}))
     except Exception:
         pass
     sys.exit(0)

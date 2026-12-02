@@ -8,8 +8,9 @@ Token in URL-Parameter) war komplett unbewacht. Dieser Hook ist der zweite
 Consumer der Single-Source ~/.claude/scripts/secret_patterns.json.
 
 Verhalten:
-  - Matcher: Write | Edit | MultiEdit | Bash (PreToolUse)
-  - Scannt tool_input.content / new_string (auch MultiEdit-edits) / command
+  - Matcher: Write | Edit | MultiEdit | Bash | Monitor | NotebookEdit (PreToolUse)
+  - Scannt tool_input.content / new_string (auch MultiEdit-edits) / command /
+    new_source (NotebookEdit) / alle String-Felder (Monitor, Schema unbelegt)
   - Bei Treffer: permissionDecision=deny (Claude soll den Wert NIE persistieren)
     + Append-Log nach ~/.claude/lessons/leaks.jsonl (Pattern-Name + SHA256-
     Hash-Prefix — NIEMALS der Wert selbst)
@@ -64,7 +65,11 @@ _FALLBACK_PATTERNS_NEU: list[tuple[str, str, str]] = [
 ]
 
 # Tool-Namen die dieser Hook bewacht (alles andere -> sofort allow)
-_GUARDED_TOOLS = {"Write", "Edit", "MultiEdit", "Bash"}
+_GUARDED_TOOLS = {"Write", "Edit", "MultiEdit", "Bash", "Monitor", "NotebookEdit"}
+_FILE_TOOLS = ("Write", "Edit", "MultiEdit", "NotebookEdit")
+# T-07: nur die echte Backup-Konvention <file>.bak bzw. <file>.bak.pre-<tag>[.<ts>...]
+# (ts-Segmente beginnen mit Ziffer); 'notiz.bak.md' ist KEIN Backup.
+_BAK_RE = re.compile(r"\.bak(?:\.pre-[A-Za-z0-9_\-]+(?:\.[0-9][0-9A-Za-z_\-]*)*)?$")
 
 
 def _neu_aktiv() -> bool:
@@ -121,8 +126,8 @@ def _is_exempt_path(file_path: str) -> bool:
         if str(resolved).startswith(str(lessons_dir) + "/") or resolved == lessons_dir:
             return True
         name = p.name
-        # des Nutzers Backup-Konvention: <file>.bak ODER <file>.bak.pre-<tag>.<ts>
-        if name.endswith(".bak") or ".bak." in name:
+        # des Nutzers Backup-Konvention: <file>.bak ODER <file>.bak.pre-<tag>.<ts> (T-07: exakt)
+        if _BAK_RE.search(name):
             return True
     except (ValueError, OSError):
         pass
@@ -174,6 +179,13 @@ def _collect_scan_texts(tool_name: str, tool_input: dict) -> tuple[list[str], st
     elif tool_name == "Bash":
         target = "bash_command"
         texts.append(str(tool_input.get("command", "") or ""))
+    elif tool_name == "NotebookEdit":
+        target = str(tool_input.get("notebook_path", "") or "")
+        texts.append(str(tool_input.get("new_source", "") or ""))
+    elif tool_name == "Monitor":
+        # T-02: Monitor fuehrt Shell aus; Eingabeschema nicht belegt -> alle Strings
+        target = "monitor_command"
+        texts.extend(v for v in tool_input.values() if isinstance(v, str))
     return texts, target
 
 
@@ -196,7 +208,7 @@ def main() -> None:
     texts, target = _collect_scan_texts(tool_name, tool_input)
 
     # Ausnahme-Pfade nur fuer File-Tools (Bash hat kein file_path-Ziel)
-    if tool_name in ("Write", "Edit", "MultiEdit") and _is_exempt_path(target):
+    if tool_name in _FILE_TOOLS and _is_exempt_path(target):
         sys.exit(0)
 
     scan_text = "\n".join(t for t in texts if t)

@@ -98,8 +98,10 @@ def main() -> None:
 
     slug = re.sub(r"[^a-z0-9-]", "-", project.lower())[:40]
     tags = ["session-summary", "session-final", f"project-{slug}"] + sl.extract_topic_tags(records)
+    # T-30: conversation_id auf oberster Ebene wie precompact_memory.py:127 (sonst Semantik-Dedupe)
     ok, info = sl.post_memory({
         "content": summary,
+        "conversation_id": session_id,
         "tags": tags,
         "memory_type": "observation",
         "metadata": {
@@ -108,9 +110,12 @@ def main() -> None:
             "code_edits": edits, "timestamp": date_iso,
         },
     })
+    if ok and info.startswith("duplicate-existing"):
+        status = "nicht neu gespeichert: duplicate-existing, identischer Stand liegt schon vor"
+    else:
+        status = ("ok " + info) if ok else ("fail " + info)
     print(json.dumps({"systemMessage":
-                      f"[session_end] Abschluss-Rollup (reason={reason or '?'}): "
-                      f"{'ok ' + info if ok else 'fail ' + info}"}))
+                      f"[session_end] Abschluss-Rollup (reason={reason or '?'}): {status}"}))
 
 
 if __name__ == "__main__":

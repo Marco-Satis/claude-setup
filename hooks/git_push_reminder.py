@@ -14,6 +14,16 @@ import json
 import re
 import sys
 
+# T-06: git-Global-Optionen vor dem Subkommando zulassen (git -C <dir> push,
+# git -c k=v push, git --git-dir=<d> push, git --no-pager push ...), Argumente
+# auch in Anfuehrungszeichen.
+_ARG = r"(?:\"[^\"]*\"|'[^']*'|[^\s;&|]+)"
+_GLOBAL_OPT = (r"(?:-[Cc]\s+" + _ARG
+               + r"|--(?:git-dir|work-tree|namespace|exec-path|config-env|super-prefix)\s+" + _ARG
+               + r"|--[\w-]+(?:=" + _ARG + r")?"
+               + r"|-[pP])")
+_GIT_PUSH = re.compile(r"\bgit(?:\s+" + _GLOBAL_OPT + r")*\s+push\b")
+
 
 def main():
     try:
@@ -22,16 +32,19 @@ def main():
         sys.exit(0)
 
     tool_name = data.get("tool_name", "")
-    if tool_name != "Bash":
+    if tool_name not in ("Bash", "Monitor"):
         sys.exit(0)
 
-    cmd = data.get("tool_input", {}).get("command", "") or ""
-
-    # Match git push (Variants: 'git push', 'git push origin', etc.)
-    # Aber NICHT git push --force (wird bereits geblockt) und nicht git push --dry-run
-    if not re.search(r"\bgit\s+push\b", cmd):
+    ti = data.get("tool_input") or {}
+    if not isinstance(ti, dict):
         sys.exit(0)
-    if "--force" in cmd or re.search(r"(^|\s)-f\b", cmd) or "--dry-run" in cmd:
+    # Monitor: Schema unbelegt -> alle String-Felder pruefen
+    cmd = str(ti.get("command") or "") or " ".join(v for v in ti.values() if isinstance(v, str))
+
+    # T-06: JEDER Push fragt nach, auch mit -f/--force/--dry-run. Die alten Ausnahmen
+    # galten fuer den ganzen Befehl ('rm -f x && git push' blieb stumm). Ein deny aus
+    # settings.json/anderem Hook bleibt staerker als dieses ask.
+    if not _GIT_PUSH.search(cmd):
         sys.exit(0)
 
     msg = (
@@ -44,7 +57,10 @@ def main():
         " 3. `detect-secrets-hook` gelaufen (kein hardcoded Token im Diff)?\n"
         "Falls alles geklaert: der Nutzer im Chat explizit bestaetigen und Push wiederholen."
     )
-    print(json.dumps({"systemMessage": msg}))
+    # T-06: Rueckfrage statt Hinweis; T-33: additionalContext erreicht das Modell
+    print(json.dumps({"systemMessage": msg, "hookSpecificOutput": {
+        "hookEventName": "PreToolUse", "permissionDecision": "ask",
+        "permissionDecisionReason": msg, "additionalContext": msg}}))
 
 
 if __name__ == "__main__":
