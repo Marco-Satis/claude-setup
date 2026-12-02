@@ -255,6 +255,11 @@ CRON_ROUTINES = [
      "since": "2026-12-02",
      "note": "~/projects/Trading/scripts/cron_run.sh backup --tag nightly --keep 14 --report: ledger.db + candles.db "
              "nach ~/.local/share/trading-bot/backups/nightly (gleiche Platte; Kopie ausser Haus offen)"},
+    # 2026-12-02 auf Meldung der DiscordBots-Session (der Nutzer 08:14: Waechter weckt die Session nur bei Fehlern)
+    {"name": "discordbots_journal_waechter", "plan": "Dienst (taeglicher Report)", "kind": "report_status",
+     "max_h": 30, "since": "2026-12-02",
+     "note": "User-Unit discordbots-journal-waechter.service (journalctl -f auf Bots und Spielserver, 2 min buendeln, "
+             "hoechstens 1 Weckruf je 15 min ueber session_anstoss.sh discordbots --alarm <datei>)"},
     # 2026-12-02 auf Meldung der N8N-Session (MB421, crontab von der Nutzer 01:08 gesetzt)
     {"name": "tiktok_unsave", "plan": "taeglich 14:17", "kind": "append",
      "path": HOME / "n8n_stack/logs/unsave.log", "max_h": 30, "since": "2026-12-02",
