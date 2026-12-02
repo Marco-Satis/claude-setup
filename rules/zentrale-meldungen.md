@@ -18,9 +18,13 @@ Keine eigenen Webhooks, Bot-Token oder direkten ntfy-Aufrufe in neuen Skripten.
 
 | Klasse | Weg | Beispiele |
 |---|---|---|
-| ALARM | sofort aufs Handy (ntfy Prio 4), danach Eingang | RC-Hosts down, Auth tot, Login ≤ 1 Tag, Speicher kritisch, mcp-memory hängt |
+| ALARM | sofort aufs Handy (ntfy Prio 4), auch nachts, danach Eingang; mit eigenem ntfy-Server echter Titel + erste Textzeile | RC-Hosts down, Auth tot, Login ≤ 1 Tag, Speicher kritisch, mcp-memory hängt, Ausfälle (Heimnetz/FritzBox, Personal Agent, Chat-Connector, Codex-Daemon, Wochen-Update, Datenausfall) |
 | UNKLASSIFIZIERT | wie ALARM, Titel „neu: …“ | Titel ohne Eintrag in `meldungs_klassen.json` |
-| ENTSCHEIDUNG | Eingang + gebündelter Push, erst wenn der Nutzer ≥ 20 min nicht in der Zentrale schrieb, 23–7 Uhr keiner | Session wartet (Freigabe/Frage/Eingabe), Routine WARN/FAIL mit BRAUCHT, CVE, Reboot nötig |
+| ENTSCHEIDUNG (Warnung) | Eingang + gebündelter Push nach höchstens 5 min, 7–23 Uhr auch während der Nutzer in der Zentrale schreibt; 23–7 Uhr keiner, nur Digest | Session wartet (Freigabe/Frage/Eingabe), Routine WARN/FAIL mit BRAUCHT, CVE, Reboot nötig |
+
+der Nutzer 02.12.2026 10:40: „alle solche wichtigen, kritischen Meldungen, das müssen immer durchkommen … auch Warnings,
+aber dann halt vielleicht nicht nachts, aber ansonsten auch tagsüber durchkommen“. Damit ist die Anwesenheitsregel vom
+24.11. (Push erst nach 20 min Ruhe in der Zentrale) aufgehoben; Rückweg `ZENTRALE_ABWESEND_MIN=20`.
 | INFO | nur Eingang, Zähler im Digest | Trading OK, Repo-Beobachtung, Speicher-Warnung |
 | RAUSCHEN | nur Eingang | „Wochen-Update erledigt“ |
 
