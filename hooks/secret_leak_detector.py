@@ -186,7 +186,9 @@ def main() -> None:
     )
 
     msg = "\n".join(lines)
-    print(json.dumps({"systemMessage": msg}))
+    # S02 (02.12.2026): die Anweisung muss das Modell erreichen, nicht nur der Nutzer
+    print(json.dumps({"systemMessage": msg, "hookSpecificOutput": {
+        "hookEventName": "UserPromptSubmit", "additionalContext": msg}}))
 
 
 if __name__ == "__main__":

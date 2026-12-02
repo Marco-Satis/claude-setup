@@ -304,7 +304,35 @@ def is_protected_path(t):
     return False
 
 
-def check_rm(tokens):
+def _expand_home(t):
+    """~ / $HOME am Anfang -> HOME_POSIX; C:\\x -> /c/x."""
+    m = re.match(r"(~|\$\{?HOME\}?)(?=/|$)", t, re.IGNORECASE)
+    if m and HOME_COMPS:
+        return HOME_POSIX + t[m.end():]
+    return _to_posix(t)
+
+
+def _cd_target(tokens, cwd):
+    """T-03 (02.12.2026): Verzeichnis nach 'cd …'; None = unbekannt."""
+    args = [t for t in tokens[1:] if not (t.startswith("-") and t != "-")]
+    t = _expand_home(args[0]) if args else HOME_POSIX
+    if not t or t == "-" or "$" in t or "`" in t:
+        return None
+    if not t.startswith("/"):
+        if not cwd:
+            return None
+        t = posixpath.join(cwd, t)
+    return posixpath.normpath(t)
+
+
+def _abs(t, cwd):
+    """Relatives Ziel gegen das per cd bekannte Verzeichnis aufloesen."""
+    if not cwd or not t or t.startswith(("/", "~", "$")) or re.match(r"[A-Za-z]:", t):
+        return None
+    return posixpath.normpath(posixpath.join(cwd, t))
+
+
+def check_rm(tokens, cwd=None):
     recursive = force = False
     targets = []
     after_ddash = False
@@ -330,7 +358,9 @@ def check_rm(tokens):
         targets.append(t)
     # Rekursiv genuegt: ohne TTY fragt rm auch ohne -f nicht nach.
     if recursive:
-        for t in targets:
+        # T-03: relative Ziele zusaetzlich gegen das per cd bekannte Verzeichnis
+        cands = targets + [r for r in (_abs(x, cwd) for x in targets) if r]
+        for t in cands:
             if is_danger_rm_target(t):
                 return f"rm -rf auf gefaehrlichem Ziel '{t}' (Root/Home/CWD)"
             if is_protected_path(t):
@@ -369,7 +399,7 @@ def _find_exec_rm(tokens):
     return False
 
 
-def check_find(tokens):
+def check_find(tokens, cwd=None):
     has_delete = "-delete" in tokens
     if not has_delete and not _find_exec_rm(tokens):
         return None
@@ -389,6 +419,10 @@ def check_find(tokens):
         if is_danger_find_path(p):
             return (f"find {action} auf '{p}' (nur /tmp oder rein relative "
                     f"Pfade in cwd erlaubt)")
+        r = _abs(p, cwd)
+        if r and (is_danger_rm_target(r) or is_protected_path(r)):
+            return (f"find {action} auf '{p}' = '{r}' (nach cd: Home, "
+                    f"Systemwurzel oder geschuetzter Ordner)")
     return None
 
 
@@ -453,6 +487,28 @@ def check_misc(tokens):
         return "mkfs"
     if name == "dd" and any(t.startswith("if=") for t in tokens[1:]):
         return "dd if="
+    # T-05 (02.12.2026): lokale Gegenstuecke zu ssh_netcup_guard DENY_PATTERNS
+    if name == "crontab" and any(re.fullmatch(r"-[a-z]*r[a-z]*", t)
+                                 for t in rest):
+        return "crontab -r (loescht die komplette crontab)"
+    if name in ("chmod", "chown", "chgrp") and any(
+            t == "--recursive" or re.fullmatch(r"-[A-Za-z]*R[A-Za-z]*", t)
+            for t in tokens[1:]):
+        for t in tokens[1:]:
+            if t.startswith("-") or re.fullmatch(r"\.\.?/?", t):
+                continue
+            if is_danger_rm_target(t) or (re.fullmatch(r"/+[^/]+/*", t)
+                                          and is_protected_path(t)):
+                return f"{name} -R auf Root/Home/Systemwurzel '{t}'"
+    if name in ("shutdown", "poweroff", "reboot", "halt") or (
+            name == "systemctl" and any(t in ("poweroff", "reboot", "halt")
+                                        for t in rest)):
+        return f"{name} (Herunterfahren/Neustart)"
+    if name == "ufw" and any(t in ("disable", "reset") for t in rest):
+        return "ufw disable/reset"
+    if name in ("iptables", "ip6tables") and any(
+            t in ("-F", "--flush") for t in tokens[1:]):
+        return "iptables -F (Firewall-Regeln leeren)"
     return None
 
 
@@ -806,9 +862,17 @@ def split_segments(text):
     cur = []
     q = None  # aktives Quote-Zeichen oder None
     escape = False
+    comment = False  # T-01 (02.12.2026): '#' am Wortanfang bis Zeilenende = Kommentar
     for ch in text:
+        if comment:
+            if ch != "\n":
+                continue
+            comment = False          # das Newline trennt weiter das Segment
         if escape:
-            cur.append(ch)
+            if ch == "\n":
+                cur.pop()            # T-08: Backslash+Newline = Zeilenfortsetzung
+            else:
+                cur.append(ch)
             escape = False
             continue
         if ch == "\\" and q != "'":
@@ -819,6 +883,9 @@ def split_segments(text):
             cur.append(ch)
             if ch == q:
                 q = None
+            continue
+        if ch == "#" and (not cur or cur[-1] in " \t"):
+            comment = True
             continue
         if ch in ("'", '"'):
             q = ch
@@ -1024,8 +1091,9 @@ def analyze_text(text, depth, blocks, warns):
     for inner in inners:
         analyze_text(inner, depth + 1, blocks, warns)
     text = strip_doc_heredocs(text)
+    ctx = {"cwd": None}          # T-03: per cd bekanntes Verzeichnis
     for segment in split_segments(text):
-        analyze_segment(segment, depth, blocks, warns)
+        analyze_segment(segment, depth, blocks, warns, ctx)
 
 
 def _shell_c(tokens, depth, blocks, warns):
@@ -1042,7 +1110,7 @@ def _shell_c(tokens, depth, blocks, warns):
             break
 
 
-def analyze_segment(segment, depth, blocks, warns):
+def analyze_segment(segment, depth, blocks, warns, ctx=None):
     try:
         tokens = shlex.split(segment)
     except ValueError:
@@ -1056,6 +1124,11 @@ def analyze_segment(segment, depth, blocks, warns):
     if not tokens:
         return
     name = cmd_name(tokens[0])
+    if name == "cd":
+        if ctx is not None:
+            ctx["cwd"] = _cd_target(tokens, ctx.get("cwd"))
+        return
+    cwd = (ctx or {}).get("cwd")
 
     # Windows-Shells (Git-Bash am PC): Befehlstext rekursiv pruefen.
     if name.lower() in ("powershell", "pwsh"):
@@ -1074,12 +1147,12 @@ def analyze_segment(segment, depth, blocks, warns):
         return
 
     if name == "rm":
-        hit = check_rm(tokens)
+        hit = check_rm(tokens, cwd)
         if hit:
             blocks.append(hit)
         return
     if name == "find":
-        hit = check_find(tokens)
+        hit = check_find(tokens, cwd)
         if hit:
             blocks.append(hit)
         return

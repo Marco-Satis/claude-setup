@@ -255,6 +255,12 @@ CRON_ROUTINES = [
      "since": "2026-12-02",
      "note": "~/projects/Trading/scripts/cron_run.sh backup --tag nightly --keep 14 --report: ledger.db + candles.db "
              "nach ~/.local/share/trading-bot/backups/nightly (gleiche Platte; Kopie ausser Haus offen)"},
+    # 2026-12-02 der Nutzer 09:30: guenstige Server-Angebote beobachten, Push sofort, der Nutzer bestellt selbst
+    {"name": "server_angebot_watch", "plan": "stuendlich :23", "kind": "report_status", "max_h": 3,
+     "since": "2026-12-02",
+     "note": "~/.claude/scripts/server_angebot_watch.py: Hetzner-Serverboerse (live_data_sb.json), Treffer "
+             "<= 56 EUR brutto, >= 32 GB, SSD >= 480 GB, Einzelkern >= 3840 -> ALARM-Push 'Server-Angebot:'; "
+             "State ~/.claude/state/server_angebot_watch.json"},
     # 2026-12-02 auf Meldung der DiscordBots-Session (der Nutzer 08:14: Waechter weckt die Session nur bei Fehlern)
     {"name": "discordbots_journal_waechter", "plan": "Dienst (taeglicher Report)", "kind": "report_status",
      "max_h": 30, "since": "2026-12-02",

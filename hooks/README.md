@@ -45,6 +45,7 @@ Eintrag mit `type: "command"` und dem Aufruf steht. Rückgabe über stdout als J
 | `destructive_command_blocker.py` | `Bash` | 5 | PreToolUse-Hook (Bash): blockt destruktive Kommandos via exit 2. |
 | `grep_complexity_guard.py` | `Bash` | 5 | grep_complexity_guard.py — blockt das grep-Muster, das den Server lahmgelegt hat. |
 | `wiederholungssperre.py` | `Bash` | 5 | Wiederholungssperre nach Ablehnung (der Nutzer 2026-11-14 10:46, „1 bis 5 ja“, Punkt 2). |
+| `destructive_command_blocker.py` | `Monitor` | 5 | PreToolUse-Hook (Bash): blockt destruktive Kommandos via exit 2. |
 | `important_edit_reminder.py` | `Edit|Write` | 5 | PreToolUse Hook (Edit/Write): Backup-Reminder bei wichtigen Files. |
 | `secret_write_guard.py` | `Write|Edit|MultiEdit|Bash` | 5 | PreToolUse Hook: blockt Secrets die CLAUDE in Dateien/Commands schreiben will. |
 | `git_push_reminder.py` | `Bash` | 5 | PreToolUse Hook (Bash): Reminder bei git push wegen Token-Push-Verbot. |

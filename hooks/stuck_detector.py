@@ -105,7 +105,7 @@ def main():
                    if trigger_a else
                    f"{distinct} verschiedene Fehlschlaege im Fenster — das Problem "
                    f"laesst sich so nicht loesen")
-            print(json.dumps({"systemMessage":
+            msg = (
                 f"[FESTGEFAHREN] {why}. Zuletzt: {err[:180]}\n"
                 "STOP: keinen weiteren Loesungsversuch aus dem Bauch. Wiederholtes "
                 "Scheitern an derselben Signatur heisst, dass Wissen fehlt — nicht, "
@@ -115,7 +115,10 @@ def main():
                 "eingesetzte Tool/Version, was schon probiert wurde und warum es "
                 "scheiterte. Erst nach dem Report weiterarbeiten — und die dortige "
                 "Erkenntnis explizit gegen die eigene bisherige These pruefen.\n"
-                "Regel: ~/.claude/rules/stuck-research.md"}))
+                "Regel: ~/.claude/rules/stuck-research.md")
+            # S01 (02.12.2026): systemMessage sieht nur der Nutzer; additionalContext erreicht das Modell
+            print(json.dumps({"systemMessage": msg, "hookSpecificOutput": {
+                "hookEventName": "PostToolUseFailure", "additionalContext": msg}}))
     except Exception:
         pass
     sys.exit(0)
