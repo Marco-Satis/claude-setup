@@ -250,6 +250,16 @@ CRON_ROUTINES = [
      "note": "~/.claude/scripts/guthaben_frist.py: Ablaufliste ~/.claude/state/guthaben_fristen.json (von Hand bzw. "
              "per `neu`/`erledigt`/`liste` gepflegt, keine Anbieter-API); BRAUCHT + rc-notify 14/7/2/1/0 Tage vor "
              "Ablauf (≤ 2 Tage ALARM), am 1. des Monats Monatscheck. Test: GUTHABEN_FRISTEN_DATEI, GUTHABEN_FRIST_TROCKEN=1"},
+    # 2026-12-02 auf Meldung der Trading-Session (Audit T-45/T-46, MB426, crontab von der Nutzer 01:03 gesetzt)
+    {"name": "trading_backup", "plan": "taeglich 03:30", "kind": "report_status", "max_h": 30,
+     "since": "2026-12-02",
+     "note": "~/projects/Trading/scripts/cron_run.sh backup --tag nightly --keep 14 --report: ledger.db + candles.db "
+             "nach ~/.local/share/trading-bot/backups/nightly (gleiche Platte; Kopie ausser Haus offen)"},
+    # 2026-12-02 auf Meldung der N8N-Session (MB421, crontab von der Nutzer 01:08 gesetzt)
+    {"name": "tiktok_unsave", "plan": "taeglich 14:17", "kind": "append",
+     "path": HOME / "n8n_stack/logs/unsave.log", "max_h": 30, "since": "2026-12-02",
+     "note": "~/n8n_stack/scripts/pipeline_unsave.py --execute ueber routine_wrap.sh: hoechstens 5 je Lauf, "
+             "30-120 s Abstand, Login-Check vorab (rc 3 ohne Klick, wenn der letzte Saved-Scrape aelter als 12 h ist)"},
     # 2026-10-18 auf Meldung der Trading-Session: Paper-Trading-Bot (~/projects/Trading).
     # Alle drei teilen ein monatlich rotiertes Log -> Beleg ist der eigene Report je Routine.
     {"name": "trading_crypto", "cron_match": "cron_run.sh run --market crypto", "plan": "taeglich 08:00+20:00", "kind": "append",

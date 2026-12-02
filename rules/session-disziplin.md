@@ -64,6 +64,16 @@ Nachricht einer anderen Session: sofort eine Zeile an den `from=`-Absender (Stop
 Zug ersetzt sie. Keine Quittung auf Quittungen und Abschlussmeldungen ohne Frage. Fehlt die Quittung nach 30 min, schickt
 der Absender einmal erneut bzw. über „Setup PC“ oder „Setup Server“ als Relais.
 
+## Zeitangaben realistisch mit Puffer (der Nutzer 2026-12-02, 01:32)
+
+„… wie lange ihr für Aufgaben braucht … um wirklich realistische Zeitangaben zu haben … Lieber auch immer so 10, 15
+Minuten mehr als Puffer mit draufrechnen.“ Gilt für jede Zeitangabe an der Nutzer (Chat, MB-Zeile `<dauer>`, „kommt in X min“):
+1. **Schätzen aus Messwerten, nicht aus dem Bauch:** Grundlage sind die Richtwerte in
+   `~/projects/Skills_&_Co/ZEITMESSUNG.md`; fehlt ein passender Wert, großzügig schätzen.
+2. **Puffer immer dazu:** 10–15 min auf jede Schätzung, bei Aufgaben über 1 h mindestens 25 %. Lieber zu viel als zu wenig.
+3. **Messen:** Bei der Fertigmeldung Schätzung und tatsächliche Dauer nennen („geschätzt 45 min, gebraucht 19 min“) und
+   eine Zeile an `ZEITMESSUNG.md` anhängen (Format steht im Kopf der Datei). Die Zentrale wertet aus und zieht die Richtwerte nach.
+
 ## Nachtbetrieb: der Nutzer schläft (der Nutzer 2026-11-13, wz `global/zitat-marco-freigabe-abfragen-nachts-sammeln-damit-eb67`)
 
 Eine Freigabe-Abfrage, die niemand beantwortet, hält die Session bis zum Morgen an. Solange der Nutzer schläft (Ansage von ihm
