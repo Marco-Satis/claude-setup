@@ -255,6 +255,11 @@ CRON_ROUTINES = [
      "since": "2026-12-02",
      "note": "~/projects/Trading/scripts/cron_run.sh backup --tag nightly --keep 14 --report: ledger.db + candles.db "
              "nach ~/.local/share/trading-bot/backups/nightly (gleiche Platte; Kopie ausser Haus offen)"},
+    # 2026-12-02 auf Meldung der DiscordBots-Session (#97, der Nutzer 10:40: Mails auf ntfy): Report nur bei Ereignis
+    {"name": "discordbots_meldungen", "plan": "User-Units .path + .timer (jede Minute)", "kind": "report_status",
+     "max_h": 24 * 30, "since": "2026-12-02",
+     "note": "~/projects/Discord_Bots/systemd/user/discordbots-meldungen.*: /home/botuser/meldungen -> rc-notify "
+             "('Discord-Bots: ...'); Report nur bei Ereignis, daher grosses max_h"},
     # 2026-12-02 der Nutzer 09:30: guenstige Server-Angebote beobachten, Push sofort, der Nutzer bestellt selbst
     {"name": "server_angebot_watch", "plan": "stuendlich :23", "kind": "report_status", "max_h": 3,
      "since": "2026-12-02",

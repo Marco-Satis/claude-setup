@@ -21,7 +21,7 @@ Eskalierende Schwellen (2026-07-13 aufs 1M-Window kalibriert):
     75%  STRONG    -- Aktion: Sub-Step abschliessen, sichern, der Nutzer /compact vorschlagen
     85%  CRITICAL  -- Priority-Override: nichts Neues starten, finalisieren + /compact
     90%  HARDSTOP  -- nur noch sichern + /compact-Aufforderung, KEINE anderen Tool-Calls
-    MB353 (2026-11-24): Ist "autoCompactWindow" gesetzt (netcup 800000), sagen WARN/STRONG nur noch
+    MB353 (2026-11-24): Ist "autoCompactWindow" gesetzt (seit 03.12.2026 400000, vorher 800000), sagen WARN/STRONG nur noch
     "selbst sichern"; Claude Code compactet am Fenster von allein, der Nutzer tippt kein /compact mehr.
 
 Stateful Nag (state/compact_nag.json, pro session_id): zaehlt wie oft schon bei
@@ -66,7 +66,7 @@ WARN_THRESHOLD     = 0.68
 STRONG_THRESHOLD   = 0.75   # Aktions-Tier (Universal Rule 7)
 CRITICAL_THRESHOLD = 0.85
 HARDSTOP_THRESHOLD = 0.90
-# MB353: mit gesetztem autoCompactWindow gelten diese Anteile VOM FENSTER (800K -> 560K / 640K / 704K)
+# MB353: mit gesetztem autoCompactWindow gelten diese Anteile VOM FENSTER (400K -> 280K / 320K / 352K)
 AUTO_HINT = 0.70
 AUTO_WARN = 0.80
 AUTO_STRONG = 0.88
