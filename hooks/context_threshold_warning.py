@@ -349,8 +349,39 @@ COMPACT_READY_CHECKLIST = _CHECKLIST_KERN + _CHECKLIST_MANUELL
 SETTINGS_PATH = Path.home() / ".claude" / "settings.json"
 
 
-def auto_compact_fenster():
+# Fensterwechsel (der Nutzer 03.12.2026 22:53 „400k alles“): autoCompactWindow wirkt erst ab Session-Start bzw. Resume.
+# Sessions, deren Transkript VOR dem Wechsel begann, compacten weiter beim alten Fenster; der Hook rechnet für sie mit
+# dem alten Wert, sonst stehen sie (Gamebot-Loops!) ab ~220K auf monitor-only, obwohl der echte Compact erst bei
+# ~770K kommt (Befund Setup PC/Bot_Core 03.12.2026 23:10). Grenze: ein nach dem Wechsel fortgesetztes altes
+# Transkript zählt weiter als alt (Warnung dann eher zu spät; der Auto-Compact selbst greift trotzdem).
+# Eintrag: (Wechsel UTC-Epoch, Fenster vorher, Fenster nachher). Übergangsregel; kann weg, wenn keine alten Sessions mehr laufen.
+FENSTER_WECHSEL = [(1796334900, 800_000, 400_000)]   # 2026-12-03T21:55:00Z = 22:55 lokal (netcup-Umstellung)
+_SESSION_FENSTER = None   # in main() je Session gesetzt; build_message nutzt denselben Wert
+
+
+def _transkript_start(p) -> float | None:
+    """Zeitpunkt des ersten Eintrags mit 'timestamp' im Transkript (UTC-Epoch), sonst None."""
+    from datetime import datetime
+    try:
+        with open(p, encoding="utf-8", errors="replace") as fh:
+            for i, zeile in enumerate(fh):
+                if i > 200:
+                    break
+                try:
+                    ts = json.loads(zeile).get("timestamp")
+                except Exception:
+                    continue
+                if isinstance(ts, str) and ts:
+                    return datetime.fromisoformat(ts.replace("Z", "+00:00")).timestamp()
+    except OSError:
+        return None
+    return None
+
+
+def auto_compact_fenster(transcript=None):
     """Gesetztes Auto-Compact-Fenster in Tokens, sonst None (dann alter Ablauf mit /compact-Bitte)."""
+    if transcript is None and _SESSION_FENSTER is not None:
+        return _SESSION_FENSTER
     if os.environ.get("DISABLE_AUTO_COMPACT"):
         return None
     try:
@@ -366,7 +397,15 @@ def auto_compact_fenster():
         w = int(float(s.rstrip("mk")) * mult)
     except (TypeError, ValueError):
         return None
-    return w if w >= 100_000 else None
+    if w < 100_000:
+        return None
+    if transcript is not None:
+        start = _transkript_start(transcript)
+        if start is not None:
+            for wechsel_ts, vorher, nachher in FENSTER_WECHSEL:
+                if w == nachher and start < wechsel_ts:
+                    return vorher
+    return w
 
 
 def checkliste_auto(fenster_k: int) -> str:
@@ -482,7 +521,9 @@ def main():
     # MB353-Folge (der Nutzer 24.11.2026 16:06 im Survivor.io-Chat: „Die Sessions dürfen sich auch gerne früher compacten …
     # damit mehr Kontext erhalten bleibt“): Ist ein Auto-Compact-Fenster gesetzt, beziehen sich ALLE Schwellen darauf.
     # Sonst kommt der Auto-Compact (~Fenster minus ~30K) vor LOOP-PRECOMPACT bzw. STRONG, und die Sicherung fällt aus.
-    fenster = auto_compact_fenster()
+    global _SESSION_FENSTER
+    fenster = auto_compact_fenster(p)
+    _SESSION_FENSTER = fenster
     if fenster and fenster < context_limit:
         usage = context_tokens / fenster
         context_limit = fenster
