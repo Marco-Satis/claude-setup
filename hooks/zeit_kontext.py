@@ -51,14 +51,18 @@ def limit_hinweis():
         r = reset.astimezone() if reset else None
         r_txt = f"{TAGE[r.weekday()]} {r:%d.%m. %H:%M}" if r else "unbekannt"
         pct = float(d.get("pct") or 0)
+        # der Nutzer 04.12. 21:26: Volumen muss reichen für Setup Server, UYM Setup, discord-bots und Audio_Setup.
+        vorrang = (" Vorrang haben Setup Server, UYM Setup, discord-bots und Audio_Setup; alle anderen Sessions "
+                   "arbeiten besonders knapp.")
         if d.get("stufe") == "reserve":
             return (f" · [LIMIT-RESERVE] Wochenlimit {pct:.0f} %, Reset {r_txt}. Der Rest gehört des Nutzers eigenen Fragen "
                     "(der Nutzer 04.12.). Nachrichten anderer Sessions, Routinen und Weckrufe nur mit einer Zeile quittieren "
                     "bzw. als MB-Zeile parken, keine eigenständige Arbeit, keine Subagents oder Workflows. des Nutzers eigene "
-                    "Nachrichten normal, aber knapp beantworten.")
+                    "Nachrichten normal, aber knapp beantworten." + vorrang)
         if d.get("stufe") == "spar":
             return (f" · [LIMIT] Wochenlimit {pct:.0f} %, Reset {r_txt}. Bis 95 % darf gearbeitet werden (der Nutzer 04.12.), "
-                    "aber sparsam: Laufendes fertig machen, nichts Großes neu anfangen, keine Workflows oder Subagent-Schwärme.")
+                    "aber sparsam: Laufendes fertig machen, nichts Großes neu anfangen, keine Workflows oder Subagent-Schwärme."
+                    + vorrang)
     except (OSError, ValueError, KeyError, TypeError):
         pass
     return ""
