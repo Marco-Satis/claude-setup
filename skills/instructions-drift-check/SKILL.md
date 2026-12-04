@@ -13,7 +13,7 @@ model: inherit
 
 Der Spiegel gibt wieder, was der Nutzer in die claude.ai-App eingetragen hat (erste Zeile „Stand: …“). Er hat
 keine AUTO-FACTS-Regionen und enthält absichtlich keine Ports, Pfade, Versionen oder Modellnamen; die stehen
-im Wissensspeicher. `~/.claude/CUSTOM_INSTRUCTIONS.md` (nur PC) ist Altbestand: nicht mehr prüfen, nicht
+im Nexus-Speicher. `~/.claude/CUSTOM_INSTRUCTIONS.md` (nur PC) ist Altbestand: nicht mehr prüfen, nicht
 patchen, nicht löschen. Bis v1.3.0 hat dieser Skill dort AUTO-FACTS gepatcht (Backups `*.bak.pre-mb170.*`).
 
 ## Harte Grenzen
@@ -31,7 +31,7 @@ patchen, nicht löschen. Bis v1.3.0 hat dieser Skill dort AUTO-FACTS gepatcht (B
    `wissen_merken`) muss in DIESER Session als Connector-Werkzeug vorkommen (eigenes Tool-Listing inklusive
    deferred; der Name endet auf `__<werkzeug>`). Fehlt einer → drift.
 4. **Harte Fakten:** Stehen Ports, IP-Adressen, Pfade, Versionsnummern, Modell-IDs oder URLs im Spiegel → drift
-   („gehört in den Wissensspeicher“).
+   („gehört in den Nexus-Speicher“).
 5. **Regel-Abgleich:** Kernaussagen des Spiegels gegen `~/.claude/rules/` (vor allem `mitdenken.md`,
    `session-disziplin.md` „Sofort erledigen statt vertagen“, `secret-handling.md`) und die globale `CLAUDE.md`
    halten. Nur echte Widersprüche melden (beide Stellen mit Zeile), keine Stilfragen.

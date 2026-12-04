@@ -43,7 +43,7 @@ Gilt für alle Sessions, Subagents und Aufträge bei Analysen, Scans, Reviews, D
    X“), wird sie im selben Zug geschlossen: zuständige Stelle und Primärquelle suchen und lesen (AGB/Terms, Richtlinien,
    offizielle Statements, Normen, Hersteller-Doku; Spiele: Publisher-Regeln, Recht: Gesetzestext und Urteile, Technik:
    Spezifikation und Changelog, Produkte: Datenblatt und unabhängige Messung). Alle erreichbaren Quellen (Web, Repos, Doku,
-   Wissensspeicher, lokale Dateien, andere Sessions) vor der Antwort, nicht häppchenweise nach Rückfragen. Was danach
+   Nexus-Speicher, lokale Dateien, andere Sessions) vor der Antwort, nicht häppchenweise nach Rückfragen. Was danach
    wirklich offen bleibt, steht am Ende als Liste: Quelle, was gesucht und nicht gefunden wurde bzw. Grund (Login,
    Paywall, Abruffehler, fehlende Berechtigung), was der Nutzer tun kann.
 5. **Nicht gefunden heißt nicht „gibt es nicht“ (der Nutzer 01.12.2026, MB344, wz `global/nicht-gefunden-ist-nicht-nicht-vorhanden-6aad`):**
