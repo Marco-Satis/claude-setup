@@ -185,7 +185,7 @@ PY
 ```bash
 args=(); for f in "$Z"/bilder/bild_*.png; do args+=(-i "$f"); done
 timeout 300 codex exec "${args[@]}" --json --ignore-user-config --skip-git-repo-check --sandbox read-only --ephemeral \
-  -C "$Z/bilder" -m "${ZWEITBLICK_MODELL:-gpt-5.6-sol}" -c "model_reasoning_effort=\"${ZWEITBLICK_EFFORT:-medium}\"" \
+  -C "$Z/bilder" ${ZWEITBLICK_MODELL:+-m "$ZWEITBLICK_MODELL"} -c "model_reasoning_effort=\"${ZWEITBLICK_EFFORT:-medium}\"" \
   --output-schema "$HOME/.claude/templates/design_zweitblick.schema.json" -o "$Z/codex.json" \
   - < "$Z/auftrag.txt" > "$Z/codex.jsonl" 2> "$Z/codex.err"
 echo "rc=$?"
@@ -216,8 +216,11 @@ PY
 - **Bekanntes Rauschen im stderr, Exit trotzdem 0:** „bubblewrap not on PATH“ (Codex nimmt die mitgelieferte Fassung)
   und `rmcp::transport::worker … HTTP 403` (CloudFront). Der 403 kommt von einem HTTP-Transport außerhalb von
   `config.toml` und bleibt auch mit `--ignore-user-config` (beide Läufe am 13.11.).
-- **Modell, Denkstufe und Sandbox stehen explizit da**, weil die Config fehlt. Für Proben und Tests
-  `ZWEITBLICK_MODELL=gpt-5.6-luna ZWEITBLICK_EFFORT=low`, um das Kontingent des Flaggschiffs zu schonen.
+- **Denkstufe und Sandbox stehen explizit da**, weil die Config fehlt. **Kein Modell-Pin** (der Nutzer 01.12.2026 07:23:
+  „Immer automatisch auf neuere Modelle aktualisieren“): Ohne `-m` nimmt Codex das empfohlene Modell aus dem Katalog
+  der CLI. Der frühere feste Wert `gpt-5.6-sol` scheiterte am 04.12. mit „The 'gpt-5.6-sol' model is not supported
+  when using Codex with a ChatGPT account.“ Für Proben und Tests ein Luna-Modell aus `codex debug models` setzen,
+  z. B. `ZWEITBLICK_MODELL=<…-luna> ZWEITBLICK_EFFORT=low`, um das Kontingent des Flaggschiffs zu schonen.
 - **Jedes Bild mit eigenem `-i`.** `-i <FILE>...` nimmt mehrere Werte; deshalb stehen danach weitere Optionen und
   der Prompt-Platzhalter `-` ganz am Ende.
 - **`--json`** schreibt die Ereignisse als JSONL nach `codex.jsonl` (`-o` liefert weiter die Antwort). Probe
