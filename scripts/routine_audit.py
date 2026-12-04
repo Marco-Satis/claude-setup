@@ -555,7 +555,10 @@ def needs_from(paths: list[Path]) -> list[str]:
                 continue
             if grab and ln.startswith("## "):
                 break
-            if grab and ln.strip() and not ln.strip().lower().startswith("_(nichts"):
+            # Code-Zaun ueberspringen: steht der BRAUCHT-Abschnitt in der zitierten
+            # Ausgabe (exposure_watch), kam sonst "```" als Bedarf an.
+            if grab and ln.strip() and not ln.strip().startswith("```") \
+                    and not ln.strip().lower().startswith("_(nichts"):
                 out.append(f"{p.stem}: {ln.strip().lstrip('-* ')}")
     return out
 
