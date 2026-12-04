@@ -73,6 +73,8 @@ Minuten mehr als Puffer mit draufrechnen.“ Gilt für jede Zeitangabe an der Nu
 2. **Puffer immer dazu:** 10–15 min auf jede Schätzung, bei Aufgaben über 1 h mindestens 25 %. Lieber zu viel als zu wenig.
 3. **Messen:** Bei der Fertigmeldung Schätzung und tatsächliche Dauer nennen („geschätzt 45 min, gebraucht 19 min“) und
    eine Zeile an `ZEITMESSUNG.md` anhängen (Format steht im Kopf der Datei). Die Zentrale wertet aus und zieht die Richtwerte nach.
+   Die Dauer entsteht aus zwei belegten Zeitstempeln (`date` am Anfang, am Ende `date`, Datei- oder Commit-Zeit), nie aus
+   Budget, Werkzeugzahl oder Gefühl (Anlass 04.12.2026: drei von vier Messzeilen einer Session waren 3–4× zu hoch, wz `…-0b35`).
 
 ## Nachtbetrieb: der Nutzer schläft (der Nutzer 2026-11-13, wz `global/zitat-marco-freigabe-abfragen-nachts-sammeln-damit-eb67`)
 
