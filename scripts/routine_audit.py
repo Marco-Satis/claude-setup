@@ -285,6 +285,10 @@ CRON_ROUTINES = [
      "note": "4 Tage Toleranz, damit Wochenende plus ein Feiertag keinen Alarm ausloesen"},
     {"name": "trading_review", "cron_match": "cron_run.sh review", "plan": "Fr 22:30", "kind": "append",
      "path": REPORTS / "trading_review_*.md", "max_h": 8 * 24, "since": "2026-10-23"},
+    # 2026-12-04 (der Nutzer 14:13): Wochenbericht Leistung aus host-cpu-watch (Minuten-Verlauf) und host-memory-watch;
+    # BRAUCHT bei steal > 3 %, CPU-Druck > 10 % oder > 120 Minuten über 80 % CPU. Erster Lauf Mo 07.12.
+    {"name": "host_leistung", "cron_match": "routine_wrap.sh host_leistung", "plan": "Mo 08:10", "kind": "append",
+     "path": REPORTS / "host_leistung_*.md", "max_h": 8 * 24, "since": "2026-12-07"},
     {"name": "codex_zombie_guard", "plan": "alle 15 min", "kind": "event_only",
      "path": HOME / ".claude/logs/codex_zombie_guard.log",
      "note": "loggt nur bei >500 Zombies unter dem Codex-app-server (Bug #43256) + Neustart"},
@@ -323,6 +327,9 @@ TIMERS = [
     # Registrierung — gefunden von routine_selbstpruefung.py beim ersten Lauf.
     # Genau der Fall, den sie abdecken soll: eine Routine, die niemandem fehlt.
     ("host-memory-watch.timer", "alle 10 min", 1),
+    # 2026-12-04 (der Nutzer 14:13 „CPU-Verlauf ab jetzt herstellen“): host_cpu_watch.py messen, eine JSONL-Zeile
+    # je Minute nach ~/.claude/logs/host-cpu/, 35 Tage. Kein MD je Lauf; Wochenbericht host_leistung (Cron).
+    ("host-cpu-watch.timer", "jede Minute", 1),
     ("mcp-memory-watch.timer", "alle 10 min", 1),
     ("claude-autoupdate.timer", "taeglich 04:30", 30),
     # mcp-memory-purge.timer: seit 2026-10-21 in RETIRED (E1/S4).
