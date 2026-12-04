@@ -148,7 +148,8 @@ PY
 - Antwort nach `<Z>/claude.json` schreiben und mit dem Skript aus Abschnitt 4 prüfen.
 - **Werkzeugaufrufe prüfen:** Das Transkript des Prüfers liegt unter
   `~/.claude/projects/<projekt-slug>/<session-id>/subagents/agent-<agentId>.jsonl` (`agentId` aus der Antwort des
-  Agent-Tools, sonst die neueste Datei dort). Jeder Aufruf außer Read auf `<Z>/bilder/bild_*.png` zählt als Ausfall
+  Agent-Tools, sonst die neueste Datei dort). Jeder Aufruf außer Read auf `<Z>/bilder/bild_*.png` und der
+  Pflicht-Rückgabe `SubagentHandback` (seit 04.12.2026 ausgenommen, vorher Fehlalarm) zählt als Ausfall
   des Claude-Blicks: Antwort verwerfen, einmal mit einem frischen Prüfer wiederholen.
 
 ```bash
@@ -164,6 +165,8 @@ for zeile in open(sys.argv[1], encoding="utf-8"):
     inhalt = (e.get("message") or {}).get("content") if isinstance(e, dict) else None
     for b in inhalt if isinstance(inhalt, list) else []:
         if not (isinstance(b, dict) and b.get("type") == "tool_use"):
+            continue
+        if b.get("name") == "SubagentHandback":  # Pflicht-Rückgabe jedes Subagenten, kein Dateizugriff
             continue
         n += 1
         pfad = str((b.get("input") or {}).get("file_path", ""))
