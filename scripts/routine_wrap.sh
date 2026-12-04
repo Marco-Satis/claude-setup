@@ -31,6 +31,17 @@ while [ $# -gt 0 ]; do
     esac
 done
 
+# Limit-Reserve (der Nutzer 2026-12-04 21:22): ab 95 % Wochenlimit gehört der Rest des Nutzers eigenen Sessions.
+# Routinen mit claude -p setzen dann aus; das Flag setzt und entfernt limit_sparmodus.py.
+case " lyra_weekly_check weekly_hook_suggest " in
+    *" $NAME "*)
+        if [ -e "$HOME/.claude/flags/limit_reserve.on" ]; then
+            printf '## Was lief\n- übersprungen: Wochenlimit-Reserve aktiv (ab 95 %%), läuft nach dem Reset wieder\n' \
+                | ROUTINE_PLAN="$PLAN" "$HOME/.claude/scripts/routine_md.sh" "$NAME" OK 2>/dev/null
+            exit 0
+        fi ;;
+esac
+
 # Cron-Token laden, falls vorhanden (2026-08-20).
 #
 # Warum hier und nicht global: In der Auth-Nacht vom 20.08. fielen mit dem

@@ -9,6 +9,8 @@
 # Script ist nur der Antrieb. Best-effort: bricht die Cron nie hart ab, installiert nie
 # etwas automatisch (kein --install).
 set -uo pipefail
+# Limit-Reserve (der Nutzer 2026-12-04): ab 95 % Wochenlimit kein claude -p, Flag von limit_sparmodus.py.
+if [ -e "$HOME/.claude/flags/limit_reserve.on" ]; then echo "[$(date -Is)] übersprungen: Limit-Reserve"; exit 0; fi
 
 CLA="$HOME/.local/bin/claude"
 LOG="$HOME/.claude/logs/weekly_tool_scout.log"

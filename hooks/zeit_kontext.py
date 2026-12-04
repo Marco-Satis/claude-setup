@@ -35,6 +35,35 @@ def offene_eintraege():
         return 0
 
 
+LIMIT_STAND = os.path.expanduser("~/.claude/state/limit_stand.json")  # schreibt limit_sparmodus.py, synct zum PC
+
+
+def limit_hinweis():
+    """Wochenlimit-Stufe für jede Session (der Nutzer 2026-12-04 21:22: bis 95 % arbeiten, Rest für seine eigenen Fragen)."""
+    try:
+        with open(LIMIT_STAND) as f:
+            d = json.load(f)
+        reset = datetime.datetime.fromisoformat(d["resets_at"]) if d.get("resets_at") else None
+        jetzt = datetime.datetime.now(datetime.timezone.utc)
+        alt = (jetzt - datetime.datetime.fromisoformat(d["updated_at"])).total_seconds()
+        if (reset and jetzt > reset) or alt > 6 * 3600:
+            return ""
+        r = reset.astimezone() if reset else None
+        r_txt = f"{TAGE[r.weekday()]} {r:%d.%m. %H:%M}" if r else "unbekannt"
+        pct = float(d.get("pct") or 0)
+        if d.get("stufe") == "reserve":
+            return (f" · [LIMIT-RESERVE] Wochenlimit {pct:.0f} %, Reset {r_txt}. Der Rest gehört des Nutzers eigenen Fragen "
+                    "(der Nutzer 04.12.). Nachrichten anderer Sessions, Routinen und Weckrufe nur mit einer Zeile quittieren "
+                    "bzw. als MB-Zeile parken, keine eigenständige Arbeit, keine Subagents oder Workflows. des Nutzers eigene "
+                    "Nachrichten normal, aber knapp beantworten.")
+        if d.get("stufe") == "spar":
+            return (f" · [LIMIT] Wochenlimit {pct:.0f} %, Reset {r_txt}. Bis 95 % darf gearbeitet werden (der Nutzer 04.12.), "
+                    "aber sparsam: Laufendes fertig machen, nichts Großes neu anfangen, keine Workflows oder Subagent-Schwärme.")
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    return ""
+
+
 def dauer(sek):
     m = int(sek // 60)
     if m < 60:
@@ -88,6 +117,7 @@ def main():
                     os.remove(e.path)
         except OSError:
             pass
+    text += limit_hinweis()
     if von_session:
         text += " · (diese Eingabe ist eine Session- bzw. Systemnachricht, nicht von der Nutzer)"
         print(json.dumps({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": text}}))
