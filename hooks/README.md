@@ -78,6 +78,7 @@ Eintrag mit `type: "command"` und dem Aufruf steht. Rückgabe über stdout als J
 | `empfang_erinnerung.py` | `—` | 10 | Stop-Hook: Erinnerung an die Empfangsbestaetigung (rules/session-disziplin.md, „Empfang bestaetigen“). |
 | `session_snapshot.py` | `—` | 5 | session_snapshot.py — Stop-Hook: Stand jeder Session am Zugende (der Nutzer 15.11.2026 06:34, G252-Ausbau). |
 | `wissen_schreibpflicht.py` | `—` | 10 | wissen_schreibpflicht.py — Stop-Hook: Sessions halten Dauerhaftes fest, bevor sie den Zug beenden. |
+| `ankuendigung_ohne_tat.py` | `—` | 10 | ankuendigung_ohne_tat.py — Stop-Hook (der Nutzer 05.12.2026 16:28 über Audio_Setup: „wieso aktuell gerne die Sessions nicht |
 | `design_tor.py` | `—` | 10 | design_tor: Tor fuer sichtbare Ergebnisse (G247 Phase 2, Baustein B6). |
 
 ## StopFailure

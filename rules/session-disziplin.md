@@ -56,6 +56,10 @@ Gilt für alle Sessions und Projekte:
 3. **Grenzen bleiben:** Freigaben bei der Nutzer (Löschen, Push, Geld, Konten), Änderungsbudgets, die Neustart-Regeln der
    Gamebots, Nachtbetrieb. Nach wiederholtem Fehlschlag wird recherchiert statt geraten ([stuck-research](stuck-research.md)).
    Nur was wirklich der Nutzer braucht, geht als MB-Zeile an „Setup Server“, mit Grund; die übrige Arbeit am Punkt läuft weiter.
+4. **Nicht ankündigen, machen (der Nutzer 05.12.2026 16:28):** Eine Session arbeitet nur innerhalb eines Zugs. Endet der Zug
+   mit „ich werte jetzt aus“ ohne Werkzeugaufruf, weckt sie nichts mehr. Arbeit im selben Zug starten; lange Jobs nur mit
+   `run_in_background` oder `Monitor` (melden ihr Ende), nie mit `nohup … &` (meldet nichts). Der Stop-Hook
+   `ankuendigung_ohne_tat.py` blockt ein solches Zugende einmal.
 
 ## Empfang bestätigen (der Nutzer 2026-11-13)
 

@@ -25,3 +25,4 @@ _archive*/
 
 # detect-secrets-Baseline ist lokal, nicht versioniert
 .secrets.baseline
+**/.trash/

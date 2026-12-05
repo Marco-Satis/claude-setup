@@ -442,7 +442,8 @@ def build_message(pct: int, est_k: int, limit_k: int, level: str, nag_n: int, fi
                     f"jetzt nebenbei anlegen und nach jeder groesseren Arbeitseinheit nachziehen. "
                     f"{checkliste_auto(fk)}")
         return (f"[CONTEXT-STRONG] {base} Aktions-Schwelle erreicht, Auto-Compact (Fenster ~{fk}K, greift ca. 30K davor) steht bevor. "
-                f"Aktuellen Sub-Step abschliessen, keine neuen grossen Tasks starten, in DIESEM Turn: "
+                f"Laufende und angekuendigte Arbeit NICHT abbrechen oder vertagen (Auto-Compact unterbricht nichts; "
+                f"Lehre Audio_Setup 05.12.: Zuege endeten mit Ankuendigung, Arbeit blieb Stunden liegen). In DIESEM Turn zusaetzlich: "
                 f"{checkliste_auto(fk)}")
 
     if level == "WARN":
