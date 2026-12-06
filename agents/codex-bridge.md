@@ -113,3 +113,5 @@ Du schreibst **keine** Memories. Liefert ein Consult ein brauchbares Finding, pe
 
 ## Datei-Reads
 Datei-Inhalte zum **Anschauen** NUR via Read-Tool lesen (nie Get-Content/cat/head/tail via Bash/PowerShell) — sonst Security-Flag. Die Bash-Pipe `cat <datei> | python codex_call.py` ist erlaubt (fuettert den Wrapper/Codex, kein Read-in-Claudes-Kontext) — das ist ein echter Pipeline-Befehl, kein Datei-Lesen zum Anzeigen.
+
+<!-- bestand-ok: 5h  (5-Stunden-Fenster ist hier das eigene Limit des ChatGPT-Plus-Abos, nicht des Nutzers Claude-Plan) -->

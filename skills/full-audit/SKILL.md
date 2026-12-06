@@ -63,7 +63,7 @@ nur Koordination und Synthese-Bewertung.
 - Output-Pfad: `<audit-folder>/<agent-name>_report.md`
 - Time-Budget-Hinweis: max 15 Minuten pro Reviewer
 - Format-Anforderung: Markdown mit Findings-Table (Severity, Pfad:Zeile, Beschreibung, Fix-Vorschlag)
-- Coverage-statt-Filtering (Opus-4.7-Recall-Paradox): im Sammel-Schritt jedes Finding inkl. unsicherer/low-severity melden mit Konfidenz+Severity — NICHT vorab filtern. Synthese/Self-Review-Loop rankt. Opus 4.7 befolgt „nur Wichtiges" zu treu → Recall sinkt.
+- Coverage-statt-Filtering (Recall-Paradox seit der 4.7-Generation, gilt weiter für 5.x): im Sammel-Schritt jedes Finding inkl. unsicherer/low-severity melden mit Konfidenz+Severity — NICHT vorab filtern. Synthese/Self-Review-Loop rankt. Claude ab der 4.7-Generation befolgt „nur Wichtiges" zu treu → Recall sinkt.
 - (review-agent/async-reviewer) Error & Rescue Map (adopt gstack): pro Error-Handling-Funktion Methode→benannte-Exception→Rescue→sichtbares-Outcome; catch-all ohne sichtbare Konsequenz = silent failure (HIGH bei Persistence/Security). Test-Coverage-Rubrik ★★★ Behavior+Edges+Errors / ★★ Happy-Path / ★ Smoke (Coverage-TYP, kein Quality-Score).
 
 **Anti-Patterns vermeiden:**

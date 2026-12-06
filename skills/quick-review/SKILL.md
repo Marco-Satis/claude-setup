@@ -26,7 +26,7 @@ Zweck: kleines, schnelles Code-Quality-Audit auf einem einzelnen File oder dem a
 
 Pro Achse: konkrete Findings sammeln mit File:Zeile.
 
-**Coverage-statt-Filtering (Opus-4.7-Recall-Paradox):** in Phase 1 jedes Finding sammeln inkl. unsicherer/low-severity — NICHT vorab nach Wichtigkeit filtern. Phase 2 (Severity) + Phase 4.5 (Self-Review) ranken/filtern. Opus 4.7 befolgt „nur Wichtiges" zu treu → Recall sinkt; Sammel-Pass muss breit sein.
+**Coverage-statt-Filtering (Recall-Paradox seit der 4.7-Generation, gilt weiter für 5.x):** in Phase 1 jedes Finding sammeln inkl. unsicherer/low-severity — NICHT vorab nach Wichtigkeit filtern. Phase 2 (Severity) + Phase 4.5 (Self-Review) ranken/filtern. Claude ab der 4.7-Generation befolgt „nur Wichtiges" zu treu → Recall sinkt; Sammel-Pass muss breit sein.
 
 | Achse | Worauf prüfen |
 |---|---|

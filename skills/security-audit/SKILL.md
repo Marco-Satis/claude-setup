@@ -51,7 +51,7 @@ Agent({
 
   Coverage-statt-Filtering (Opus-4.7-Recall-Paradox): im Sammel-Schritt jedes Finding
   inkl. unsicherer/low-severity melden mit Konfidenz+Severity — NICHT vorab nach
-  Wichtigkeit filtern (Opus 4.7 befolgt 'nur high-severity' zu treu, Recall sinkt).
+  Wichtigkeit filtern (Claude ab der 4.7-Generation befolgt 'nur high-severity' zu treu, Recall sinkt).
   Ranking/Filtern passiert in der Konsolidierung.
 
   Output: REVIEW_REPORT_SECURITY.md mit:

@@ -53,7 +53,7 @@ Frage dich pro Workload: **was kommt logisch als nächstes?**
 | PreCompact-Backup aktiv | Session-Resume, Time-Travel-Debugging | "claude code session replay", "context-restore tool" |
 | FootstepPro Audio-DSP | Spektrogramm-Viz, Realtime-Streaming | "real-time spectrogram", "audio dsp visualization" |
 | Active-Enforcement-Hooks-Pattern | Hook-Composability, Hook-Testing-Framework | "claude code hook test", "hook orchestration" |
-| Long-Run/Nacht-Sessions mit Wake-Up | Session-Resume-Pattern, Window-Reset-Detection, Multi-Window-Orchestration | "claude code wake-up", "session resume after rate limit", "long-running claude code" |
+| Long-Run/Nacht-Sessions mit Wake-Up | Session-Resume-Pattern, Wochenlimit-/Rate-Limit-Erkennung, Multi-Window-Orchestration | "claude code wake-up", "session resume after rate limit", "long-running claude code" |
 | Token-Optimierung (Max-20x-Plan) | Skill-Listing-Slim, MCP-Tool-Definition-Reduction, Cache-Maximization | "claude code token efficiency", "skill listing optimization" |
 
 **Wichtig:** Anticipation ist nicht Marketing-Speak — sondern logische Konsequenz aus dem aktiven Stack. Beispiel: Wer ~15.000 Memories in einer sqlite_vec-DB hat, wird logisch eine Visualisierungs-Frage haben. Antizipiert wird **bevor** der Nutzer fragt.
