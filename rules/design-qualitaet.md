@@ -27,3 +27,8 @@
    Signaturmoment, über 5 s mit Pause- oder Stopp-Möglichkeit (WCAG 2.2.2) und immer mit Reduced-Motion-Variante;
    dafür gehen WCAG und `impeccable` vor `design-taste-frontend` (MB84; von der Nutzer am 14.11. bestätigt, MB133).
 5. Erst danach der Nutzer zeigen, mit einem Satz, was geprüft wurde.
+6. **Zielgruppe entscheidet (der Nutzer 06.12.2026 02:05, MB496):** Arbeitsdateien nur für der Nutzer (Baupläne, Rechnungen,
+   Konzepte, Übersichten) brauchen kein Design-Tor und keine Anti-KI-Prüfung; dort zählt, dass der Inhalt richtig,
+   sauber, verständlich, umsetzbar und gut erkennbar ist („wie die Datei an sich aussieht, das ist kackegal“). Das Tor gilt
+   für alles, was andere sehen, und für Inhalte, deren Gegenstand selbst Design ist (z. B. Außenfassade oder
+   Innenausstattung eines Bauprojekts). Kurzprüfung bleibt: bei 390 und 1280 px ansehen, ob alles lesbar ist.
