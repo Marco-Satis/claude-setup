@@ -150,14 +150,25 @@ Design-Varianten nur als HTML/Beschreibung zu liefern, kann ECHTE Referenz-Bilde
 pro Richtung generiert werden (Hero-Shot, Mood, Key-Screen) — anschaulicher fuers
 Comparison-Board. Pro Varianten-Richtung 1 Bild:
 
+**Standard seit 08.12.2026 (der Nutzer): Codex** — Bildgenerierung im ChatGPT-Plus-Abo, kein API-Geld
+(Kontingent ca. 40–50 Bilder je 3 h; Test: 35 s je Bild, PNG ~1254 px statt angefragter Größe):
+
+```bash
+python3 ~/.claude/scripts/codex_call.py --mode other --label design-shotgun \
+  --repo <ordner_der_varianten> --sandbox workspace-write --effort low -- \
+  "Erzeuge mit deinem Bildgenerierungs-Werkzeug ein Bild: <konkrete visuelle Beschreibung der Richtung: Stil, Palette, Typo, Layout>. Speichere es als variant_<n>.png im Arbeitsverzeichnis und nenne nur den Pfad."
+```
+
+**Rückfall Nano Banana** (nur wenn Codex ausfällt oder das Kontingent erschöpft ist):
+
 ```bash
 python ~/.claude/scripts/nano_banana.py \
   "<konkrete visuelle Beschreibung der Richtung: Stil, Palette (oklch), Typo, Layout>" \
   --out variant_<n>.png --label design-shotgun
 ```
 
-- Kosten-bewusst: **Prepay = echtes Geld** ($0.039/Bild), Spend-Guard (`NANO_DAILY_USD_CAP`)
-  greift. Pro Shotgun-Lauf nur 1 Bild je Richtung (nicht je Detail-Iteration).
+- Nano Banana ist **Prepay = echtes Geld** ($0.039/Bild), Spend-Guard (`NANO_DAILY_USD_CAP`)
+  greift. Pro Shotgun-Lauf nur 1 Bild je Richtung (nicht je Detail-Iteration), auch bei Codex.
 - Bilder sind ILLUSTRATIV (Richtungs-Gefuehl), nicht der finale Code — die HTML/CSS-
   Implementierung bleibt der maßgebliche Deliverable. Bild ergaenzt, ersetzt nicht.
 - Vor Massen-Generierung der Nutzer fragen (Kosten). Bei reinem Layout/Token-System reicht

@@ -36,12 +36,19 @@ def bot_dir(start: Path):
     return None
 
 
+# Claude Code kappt additionalContext bei 10.000 Zeichen: Längeres landet in einer Datei, die Session sieht nur
+# eine Vorschau der ersten 2.000 Zeichen (code.claude.com/docs/en/hooks, „JSON output“). Gemessen 08.12.2026: alle
+# drei Bots lagen mit 10.526–11.798 Zeichen darüber. Deshalb Gesamtdeckel mit Reserve; die Einzel-CAPs werden bei
+# Bedarf anteilig verkleinert (Setup PC 08.12.2026, Meldung IdleSlayer_bot/Bot_Core).
+TOTAL_CAP = 9500
+
+
 def read_cap(p: Path, cap: int) -> str:
     try:
         t = p.read_text(encoding="utf-8", errors="ignore").strip()
     except Exception:
         return ""
-    return t[:cap] + ("\n… (gekuerzt)" if len(t) > cap else "")
+    return t[:cap] + (f"\n… (gekuerzt, Rest mit Read lesen: {p})" if len(t) > cap else "")
 
 
 def main() -> None:
@@ -57,16 +64,36 @@ def main() -> None:
         sys.exit(0)
 
     source = data.get("source") or "?"
-    wiring = read_cap(root / "WIRING.md", CAP_WIRING)
-    pending = read_cap(root / "WIRING_PENDING.md", CAP_PENDING)
+    text = build(root, source, 1.0)
+    if text is None:
+        sys.exit(0)
+    scale = 1.0
+    while len(text) > TOTAL_CAP and scale > 0.2:
+        scale -= 0.05
+        text = build(root, source, scale) or text
+    try:
+        print(json.dumps({
+            "hookSpecificOutput": {
+                "hookEventName": "SessionStart",
+                "additionalContext": text[:TOTAL_CAP],
+            }
+        }))
+    except Exception:
+        pass
+    sys.exit(0)
+
+
+def build(root: Path, source: str, scale: float):
+    wiring = read_cap(root / "WIRING.md", int(CAP_WIRING * scale))
+    pending = read_cap(root / "WIRING_PENDING.md", int(CAP_PENDING * scale))
     # DEFERRED.md: Aufgaben, die der Loop ab der MONITOR-ONLY-Schwelle bewusst NICHT
     # begonnen, sondern geparkt hat (context_threshold_warning.py, LOOP_DEFER_THRESHOLD).
     # Ohne Re-Inject waeren sie nach dem Compact vergessen und der Nutzer muesste sie erneut
     # erklaeren — genau das soll die Kette verhindern.
-    deferred = read_cap(root / "DEFERRED.md", CAP_DEFERRED)
-    handover = read_cap(root / "HANDOVER.md", CAP_HANDOVER)
+    deferred = read_cap(root / "DEFERRED.md", int(CAP_DEFERRED * scale))
+    handover = read_cap(root / "HANDOVER.md", int(CAP_HANDOVER * scale))
     if not wiring and not pending and not deferred and not handover:
-        sys.exit(0)
+        return None
 
     parts = [
         f"[gamebot-wiring] Bot-Verzeichnis {root.name}, SessionStart source={source}.",
@@ -104,17 +131,7 @@ def main() -> None:
             "nie liegen lassen. HANDOVER.md nach dem Wiederaufsetzen aktualisieren (Zustand, nicht Historie)."
         )
 
-    text = "\n".join(parts)
-    try:
-        print(json.dumps({
-            "hookSpecificOutput": {
-                "hookEventName": "SessionStart",
-                "additionalContext": text,
-            }
-        }))
-    except Exception:
-        pass
-    sys.exit(0)
+    return "\n".join(parts)
 
 
 if __name__ == "__main__":

@@ -444,7 +444,7 @@ Lyra nennt, welches Modell die Aufgabe am besten löst. Kurzfassung, vollständi
 | Code-Zweitmeinung, subtile Bugs, Gegenvorschlag | Codex (kein Modell-Pin, Lyra nennt keinen Modellnamen) |
 | Allgemeine Nutzung im Chat-Fenster | ChatGPT-App (`--target gpt`, Effort-Stufe nennen) |
 | Riesen-Read, Bulk-Zusammenfassung | Gemini |
-| Bild, Diagramm, Mockup | Nano Banana |
+| Bild, Diagramm, Mockup | Codex (Bildgenerierung im Plus-Abo, der Nutzer 08.12.2026) bzw. ChatGPT von Hand; Nano Banana nur Rückfall (Prepay) |
 | Billige Vorfilterung (optional) | DeepSeek |
 
 Jede Anfrage an ein externes Modell läuft zuerst durch Lyra mit `--target`-Anpassung (Pflicht seit 2026-07-13).

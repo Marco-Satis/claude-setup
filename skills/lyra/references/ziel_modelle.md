@@ -29,7 +29,7 @@ Lyra nennt am Ende **welches Modell** für die Aufgabe am besten passt (nicht nu
 | Subtile Code-Bugs, Debug-Hypothese, Code-Review-2nd-Opinion, Code-Gap-Finding, Gegenvorschlag | **Codex** (**kein Modell-Pin** seit 2026-12-01, der Nutzer: „Immer automatisch auf neuere Modelle aktualisieren“; es läuft das empfohlene Modell aus dem Katalog der installierten CLI. Welches, zeigen der Banner und `model_effektiv` in `~/.claude/state/codex_usage.jsonl`; Lyra nennt keinen festen Namen. PC-Seite separat prüfen, `~/.codex` synct nicht) | code-spezialisiert, andere DNA |
 | Allgemeine Nutzung im Chat-Fenster — durchdenken, schreiben, Dateien, Bilder, längere Unterhaltung | **ChatGPT-App/Web** (`--target gpt`, Plus-Abo, Modell laut Modellwähler — keinen festen Namen annehmen) | Lyra liefert einen kopierfertigen Prompt + Effort-Stufen-Empfehlung, kein CLI-Weg |
 | Riesen-Read/Bulk-Zusammenfassung | **Gemini** (großes Fenster, bezahlte API mit Tagesdeckel) | Context-Offload |
-| Bild/Diagramm/Mockup/Icon | **Nano Banana** | Image-Gen (Prepay, Spend-Guard) |
+| Bild/Diagramm/Mockup/Icon | **Codex** (Bildgenerierung im Plus-Abo, der Nutzer 08.12.2026); ChatGPT von Hand | Nano Banana nur Rückfall (Prepay, Spend-Guard). Bild-Prompt-Spec wie `--target nano` |
 | Billiger Triage/Vorfilter (optional) | **DeepSeek** | Cache-guenstig |
 
 ## 3. `--target codex`
