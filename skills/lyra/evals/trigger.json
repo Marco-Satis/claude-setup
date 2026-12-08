@@ -1,0 +1,23 @@
+[
+  {"query": "kannst du mir den prompt hier optimieren? der soll claude sagen dass es meine discord logs zusammenfasst, aber es kommt immer nur müll raus: 'fasse die logs zusammen und sag mir was wichtig ist'", "should_trigger": true},
+  {"query": "Bitte schärf mal diesen System-Prompt für meinen Support-Bot, der ist zu lang und widerspricht sich an zwei Stellen. Ziel ist Haiku 5.5 über die API.", "should_trigger": true},
+  {"query": "ich will codex einen auftrag geben, alle cogs auf fehlende permission-checks zu prüfen. formulier mir den prompt so dass codex das sauber macht", "should_trigger": true},
+  {"query": "Hier ist mein Bauplan für die Ölraffinerie in Satisfactory (12 Raffinerien, 3 Blender, Mengen in der Tabelle). Kannst du den optimieren und auf Edge Cases prüfen? Ich glaub da stimmt was mit dem Heavy Oil nicht", "should_trigger": true},
+  {"query": "was fehlt in meinem migrationsplan? wir ziehen die bots von systemd auf docker um, plan liegt in MIGRATION_PLAN.md", "should_trigger": true},
+  {"query": "Prüf bitte das Konzept für mein neues Backup-System gegen, ich will wissen wo die Lücken sind bevor ich anfange", "should_trigger": true},
+  {"query": "lyra: mach aus meiner vorgabe einen guten prompt für eine nachtsession, die soll alle tests im repo grün kriegen während ich schlafe", "should_trigger": true},
+  {"query": "Kannst du diesen Umsetzungsplan verbessern? Phasen 1-5 stehen unten, die Abhängigkeiten sind mir noch unklar und ich hab keine Abnahmekriterien drin", "should_trigger": true},
+  {"query": "mein chatgpt prompt für bewerbungsanschreiben liefert immer so generisches zeug, optimier den mal bitte", "should_trigger": true},
+  {"query": "schreib mir einen prompt für claude, der aus meinen rechnungs-pdfs die beträge extrahiert, und mach ihn gleich so gut wie möglich", "should_trigger": true},
+
+  {"query": "mach mal ein code review von dem was wir heute in den discord bots geändert haben", "should_trigger": false},
+  {"query": "warum stürzt der rcon-cog seit gestern ab? im log steht ConnectionResetError, finde die ursache", "should_trigger": false},
+  {"query": "Schau dir das neue Dashboard an (localhost:8080) und sag mir, ob das Design so abnahmefähig ist, Farben, Abstände, alles", "should_trigger": false},
+  {"query": "Review meinen Produktplan wie ein CEO: ist das Problem groß genug, sollten wir größer denken, was ist die 10-Sterne-Version?", "should_trigger": false},
+  {"query": "ich hab eine idee für ein tool das meine youtube-kommentare sortiert, lass uns erstmal brainstormen ob das überhaupt sinn macht", "should_trigger": false},
+  {"query": "Erklär mir mal, was dieser Prompt hier eigentlich macht und warum da diese XML-Tags drin sind, ich will ihn nur verstehen, nicht ändern", "should_trigger": false},
+  {"query": "optimier die performance von meinem python-skript, die schleife über die 2 millionen zeilen dauert ewig", "should_trigger": false},
+  {"query": "komplettes projekt untersuchen: architektur, doku, config, alles im Audio_Setup repo", "should_trigger": false},
+  {"query": "schreib mir einen neuen skill der jeden morgen meine mails zusammenfasst", "should_trigger": false},
+  {"query": "was ist der unterschied zwischen opus 5.5 und sonnet 5.5 beim preis?", "should_trigger": false}
+]

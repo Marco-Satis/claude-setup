@@ -262,8 +262,18 @@ class HookEndeZuEnde(Basis):
         self.assertEqual((d["status"], d["art"]), ("braucht-marco", "Freigabe"))
         self.assertEqual(oct(p.stat().st_mode & 0o777), "0o600")
         med = sorted(dauer)[2]
-        print(f"\n  Hook-Laufzeit Median {med * 1000:.0f} ms (5 Laeufe, max {max(dauer) * 1000:.0f} ms)")
-        self.assertLess(med, 0.2)
+        # Lastbereinigt (08.12.2026): Am 06.12. 06:30 schlug die absolute 0,2-s-Grenze fehl, während die
+        # Setup-Prüfung parallel lief; unter Last ist schon der Python-Start langsamer. Gemessen wird deshalb
+        # die eigene Arbeit des Hooks gegen einen leeren Python-Start im selben Moment.
+        leer = []
+        for _ in range(5):
+            t = time.perf_counter()
+            subprocess.run([sys.executable, "-c", "pass"], capture_output=True, timeout=10)
+            leer.append(time.perf_counter() - t)
+        basis = sorted(leer)[2]
+        print(f"\n  Hook-Laufzeit Median {med * 1000:.0f} ms (5 Laeufe, max {max(dauer) * 1000:.0f} ms), "
+              f"leerer Python-Start {basis * 1000:.0f} ms, eigene Arbeit {(med - basis) * 1000:.0f} ms")
+        self.assertLess(med - basis, 0.15)
 
     def test_kaputte_eingabe(self):
         r = subprocess.run([sys.executable, str(HOOK)], input="kein json", capture_output=True, text=True, timeout=10)

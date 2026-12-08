@@ -32,7 +32,7 @@ ANKUENDIGUNG = [
 ]
 # Ein Wecker oder eine bewusste Übergabe ist genannt: dann ist das Zugende in Ordnung.
 WECKER = re.compile(
-    r"im hintergrund|run_in_background|monitor|benachrichtig|task-notification|wakeup|weckruf|timer|cron|"
+    r"im hintergrund|hintergrund-agent|run_in_background|monitor|benachrichtig|melden sich, wenn|meldet sich, wenn|task-notification|wakeup|weckruf|timer|cron|"
     r"nach dem reset|dienstag|morgen|wochenende|wenn du|sobald du|deine antwort|dein ja|freigabe|"
     r"offen:|bleibt offen|wartet auf|warte auf|\?\s*$", re.I)
 
