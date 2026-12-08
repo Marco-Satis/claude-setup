@@ -325,6 +325,10 @@ TIMERS = [
     # ~/.claude/anstoss/weckruf_0502.txt via routine_wrap zentrale_weckruf --quiet-ok (Log session_anstoss.log).
     # Bis zum ersten Lauf 02.12. 05:02 meldet der Audit "kein LastTrigger"; das ist erwartet.
     ("zentrale-weckruf.timer", "taeglich 05:02", 30),
+    # 2026-12-08 Auto-Reboot (der Nutzer 13:06): neustart_wartung.py pruefen, 5 min nach jedem Boot (OnBootSec).
+    # Report neustart_pruefung_<datum>.md (OK/FAIL), Fehler zusaetzlich als ALARM "Neustart-Pruefung: ...".
+    # Laeuft nur nach einem Boot; 90 Tage ohne Lauf heisst: kein Neustart seit 90 Tagen (Kernel-Updates offen?).
+    ("neustart-pruefung.timer", "nach jedem Boot +5 min", 24 * 90),
     # 2026-11-12 (FritzBox-Session, der Nutzer richtete ihn per sudo ein): löst den wg0-Endpoint der
     # FRITZ!Box neu auf, sonst stirbt der Tunnel bei jeder neuen Box-IP (wz netcup-infra/…-7dfe).
     ("wg-reresolve-dns@wg0.timer", "alle 2 min", 1, "system"),
