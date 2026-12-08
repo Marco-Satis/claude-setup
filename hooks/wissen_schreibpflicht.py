@@ -138,7 +138,8 @@ def pruefen(eintraege):
     for d in eintraege[start:]:
         for u in _tool_uses(d):
             n, inp = u.get("name", ""), u.get("input") or {}
-            if n in SCHREIB_TOOLS or (n == "Bash" and SCHREIB_BASH.search(str(inp.get("command", "")))):
+            # Connector-Name frei (memory-netcup, Nexus …), der Nutzer 08.12.2026: jedes *__wissen_merken zählt
+            if n in SCHREIB_TOOLS or n.endswith("__wissen_merken") or (n == "Bash" and SCHREIB_BASH.search(str(inp.get("command", "")))):
                 return None, None
     uses = [u for d in zug for u in _tool_uses(d)]
     arbeit = any(u.get("name") in ARBEIT_TOOLS
