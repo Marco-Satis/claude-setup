@@ -193,6 +193,10 @@ def main():
     anlass = {"marco": "der Nutzer hat in seiner letzten Nachricht etwas festgelegt, beauftragt oder mitgeteilt",
               "arbeit": "Du hast in diesem Zug etwas geändert oder neu angelegt",
               "befunde": "Du hast in diesem Zug viel untersucht"}[grund]
+    # Sync-Analyse 08.12.2026 (c'): Weitergeben erinnern, Zentrale an die andere Richtung
+    zentrale = str(data.get("cwd") or "").replace("\\", "/").startswith(str(HOME / "projects" / "Skills_&_Co"))
+    weiter = ("An die zuständige Session weitergereicht? " if zentrale else
+              "Hat der Nutzer hier etwas entschieden, das einen MB-Punkt betrifft: MB-Stand an Setup Server. ")
     print(json.dumps({"decision": "block", "reason": (
         f"[NEXUS-PFLICHT] {anlass}, und seitdem wurde nichts festgehalten (der Nutzer 16.11.2026: alles Nützliche "
         "festhalten, nicht nur Entscheidungen). Halte jetzt in 1–3 Einträgen fest, was davon zutrifft: "
@@ -200,7 +204,7 @@ def main():
         "Neues (Datei, Skript, Hook, Dienst, Routine, Konto) · Befund und Ursache · Fehler mit Lösung und Lehre · "
         "Sackgasse (was nicht funktioniert hat, warum) · gemessener Wert, Pfad, Port, Version, Befehl · "
         "offener Punkt und nächster Schritt · Zusammenhang mit anderen Projekten oder Sessions. "
-        "Wohin: Dauerhaftes per `wz neu` in den Nexus-Speicher (netcup; am PC per ssh netcup-marco „wz neu …“), Verlauf und Stand "
+        f"{weiter}Wohin: Dauerhaftes per `wz neu` in den Nexus-Speicher (netcup; am PC per ssh netcup-marco „wz neu …“), Verlauf und Stand "
         "als mcp memory_store mit Projekt-Tag, Setup-Änderungen zusätzlich mit Tag setup-change. War der Zug "
         "ohne Neues (reine Frage, nur gelesen, nichts gelernt), sag das in einem Satz und beende den Zug.")},
         ensure_ascii=False))

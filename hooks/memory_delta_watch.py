@@ -42,7 +42,7 @@ CHECK_INTERVAL_S = 120   # der Nutzer 16.11.2026: Sessions sollen zeitnah auf ak
 WISSEN = Path.home() / "wissen" / "bereiche"
 MAX_WZ = 8
 MAX_SHOW = 5
-KEEP = 30                # State-Eintraege (Sessions) cappen
+KEEP = 200               # State-Eintraege (Sessions) cappen; vorher 30 (Sync-Analyse 08.12.2026, L1)
 
 
 def _load_state() -> dict:
@@ -52,11 +52,43 @@ def _load_state() -> dict:
         return {}
 
 
+def _kuerzen(state: dict, keep: int = KEEP) -> dict:
+    """Behaelt die `keep` Sessions mit dem juengsten Check-Zeitstempel (LRU).
+    Fehler bis 08.12.2026: gekuerzt wurde nach Einfuegereihenfolge; `state[sid] = now` verschiebt einen
+    vorhandenen Schluessel nicht, also flogen die zuerst angelegten (langlebigen RC-)Sessions trotz Aktivitaet."""
+    if len(state) <= keep:
+        return state
+    def _t(kv):
+        ts = _parse_ts(kv[1])
+        return ts.timestamp() if ts else 0.0
+    return dict(sorted(state.items(), key=_t, reverse=True)[:keep])
+
+
+def _headless() -> bool:
+    """`claude -p` ohne --sdk-url bzw. mit --no-session-persistence als naechster Claude-Vorfahre.
+    Merkmale wie in session_snapshot.umgebung() (RC-Worker laufen als `--print --sdk-url` unter
+    `remote-control`). Anders als dort entscheidet der naechste Treffer, damit ein `claude -p` aus einer
+    RC-Session heraus trotzdem als headless gilt. Fehler/Windows -> False (Session wird eingetragen wie bisher)."""
+    try:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("session_snapshot", Path(__file__).with_name("session_snapshot.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        for cmd in mod._vorfahren():
+            if "remote-control" in cmd:
+                return False
+            if "--no-session-persistence" in cmd:
+                return True
+            if "-p" in cmd or "--print" in cmd:
+                return not mod._arg(cmd, "--sdk-url")
+        return False
+    except Exception:
+        return False
+
+
 def _save_state(state: dict) -> None:
     try:
-        if len(state) > KEEP:
-            for k in list(state.keys())[: len(state) - KEEP]:
-                state.pop(k, None)
+        state = _kuerzen(state)
         STATE.parent.mkdir(parents=True, exist_ok=True)
         tmp = STATE.with_suffix(".json.tmp")
         tmp.write_text(json.dumps(state, indent=2), encoding="utf-8")
@@ -146,6 +178,8 @@ def main() -> None:
     entry = state.get(sid)
 
     if entry is None:
+        if _headless():
+            sys.exit(0)  # claude -p / headless: nicht eintragen (verdraengte sonst echte Sessions)
         # Baseline: ab jetzt beobachten, kein Historie-Dump
         state[sid] = now.isoformat()
         _save_state(state)
