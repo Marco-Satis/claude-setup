@@ -114,7 +114,8 @@ class Regeln(Basis):
         self.assertEqual(m("MB459 ja"), [(([459]), "MB459 ja")])
         for neg in ("MB356 [D] umgesetzt (PA 9244a3e), AOS-PA-07 gestrichen", "MB459 erledigt?",
                     "MB442 und MB463 erledigt der Nutzer selbst", "Antwort „MB352 ja“", "MB24 Teil 1 erledigt",
-                    "MB460 b 18.12., c automatisch (Setup PC). Geschlossen zusaetzlich", "MB5 noch nicht erledigt"):
+                    "MB460 b 18.12., c automatisch (Setup PC). Geschlossen zusaetzlich", "MB5 noch nicht erledigt",
+                    "MB337/MB455 entschieden, nur Folgeschritt offen", "MB12 erledigt bis auf den Push"):
             self.assertEqual(m(neg), [], neg)
 
     def test_r5_wz(self):
