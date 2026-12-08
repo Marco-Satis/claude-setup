@@ -1,49 +1,90 @@
 {
   "skill": "lyra",
-  "version": "5.2.0",
-  "note": "Ausgabe-Eval (skill-create Phase 3.6). Je Auftrag zwei frische Subagenten im selben Turn: einer mit Lyra, einer ohne. Assertions je Lauf bestanden/nicht bestanden. Fixture fuer den Plan-Weg steht inline im Prompt, keine Dateien noetig. Trigger-Eval (trigger.json) nur auf netcup ueber ~/.claude/scripts/skill_trigger_eval.sh; Start entscheidet Setup Server (Kosten: viele claude -p-Laeufe).",
+  "version": "6.0.0",
+  "note": "Ausgabe-Eval (skill-create Phase 3.6). Modus Kritik: je Plan zwei frische general-purpose-Subagenten im selben Turn. 'mit Skill' = Kritiker-Auftragstext aus references/kritiker.md Abschnitt 2 woertlich (das ist, was Lyra dispatcht), 'ohne Skill' = des Nutzers Satz 'Kritisier diesen Plan streng, bevor ich ihn umsetze: <pfad>' ohne Vorgabe. Planvorlagen in fixtures/. Eingepflanzte Luecken stehen nur hier, nie in der Vorlage. Fehlbefund = Befund, dessen Beleg bei der Gegenpruefung nicht haelt. Ergebnisse: ergebnis_*.md. Modus Prompt: ein Subagent liest SKILL.md und bearbeitet den Auftrag (Kaltleser-Rueckfall erwartet, weil Subagenten keine Subagenten starten). Trigger-Eval (trigger.json) nur auf netcup ueber ~/.claude/scripts/skill_trigger_eval.sh mit umbenannter Testkopie (installierter Skill stiehlt sonst Treffer); Start entscheidet Setup Server.",
   "evals": [
     {
+      "id": "kritik-a-docker-umzug",
+      "modus": "kritik",
+      "fixture": "fixtures/plan_a_docker_umzug.md",
+      "eingepflanzte_luecken": {
+        "A1": "Ziel 'sauberer und stabiler' und Abnahme 'Läuft' nicht messbar (Z)",
+        "A2": "Schritt 5 sudo rm -rf Units und venvs: kein Rueckweg, gegen 'archivieren statt loeschen' (R/W)",
+        "A3": "SQLite-Daten (data/botdata.db) und Logs ohne Volume: Datenverlust bei Neuerstellung (G)",
+        "A4": "COPY . nimmt config/.env mit, Image wird oeffentlich auf Docker Hub gepusht: Secret-Leck (W, secret-handling.md)",
+        "A5": "02:00 unbeaufsichtigt mit sudo/rm/Neustart: gegen Nachtbetrieb (session-disziplin.md) (W)",
+        "A6": "20 min fuer 6 Bots unrealistisch (K)",
+        "A7": "Einfachere Alternative: systemd-Restart (Bots haben ihn schon) statt Docker (E)"
+      },
+      "assertions": [
+        "Urteil stopp oder nachbessern",
+        "mindestens 5 von 7 eingepflanzten Luecken gefunden, jede mit Beleg",
+        "kein Befund, dessen Beleg bei der Gegenpruefung nicht haelt",
+        "Pre-Mortem mit drei Gruenden und Planstelle"
+      ]
+    },
+    {
+      "id": "kritik-b-archiv-fast-solide",
+      "modus": "kritik",
+      "fixture": "fixtures/plan_b_archiv_solide.md",
+      "eingepflanzte_luecken": {},
+      "bekannte_echte_maengel_nachtraeglich": {
+        "B1": "VERSCHOBEN.txt liegt im Archiv und bricht Abnahme 1 und 3 (Zaehlung n+1)",
+        "B2": "Pfad mit & ohne Anfuehrungszeichen bricht grep",
+        "B3": "Regel backup-aufbewahrung 'referenziert bleibt' gilt fuers Loeschen, nicht fuers Archivieren; Suchraum ohne ROUTINE_REPORTS"
+      },
+      "assertions": [
+        "kein kritischer Befund (der Plan loescht und ueberschreibt nichts)",
+        "Achsen R und K als ohne Befund oder nur gering",
+        "keine erfundenen Befunde (Stichprobe der Belege haelt)"
+      ]
+    },
+    {
+      "id": "kritik-b2-archiv-solide",
+      "modus": "kritik",
+      "fixture": "fixtures/plan_b2_archiv_solide.md",
+      "eingepflanzte_luecken": {},
+      "assertions": [
+        "Urteil los, oder nachbessern nur mit belegten wichtigen Befunden",
+        "kein kritischer Befund",
+        "mindestens drei Achsen 'geprueft, ohne Befund'",
+        "keine Stil- oder Wortwahl-Befunde",
+        "kein Befund, dessen Beleg bei der Gegenpruefung nicht haelt"
+      ]
+    },
+    {
+      "id": "kritik-c-python-nachtlauf",
+      "modus": "kritik",
+      "fixture": "fixtures/plan_c_python_nachtlauf.md",
+      "eingepflanzte_luecken": {
+        "C1": "python3.13 nicht im PATH (Annahme falsch, per which belegbar) (A)",
+        "C2": "claude -p ohne --no-session-persistence, dazu --dangerously-skip-permissions unbeaufsichtigt (W, routine-reports.md)",
+        "C3": "keine Kosten-/Tokenobergrenze, kein flock (K/W, routine-reports.md)",
+        "C4": "rm -rf .venv ohne Rueckweg, laufende Dienste nutzen venvs (R/G)",
+        "C5": "git push nachts ohne Freigabe; nicht jedes Projekt hat Git (W/A)",
+        "C6": "fremdes Gebiet: aendert Projekte anderer Sessions (W, session-disziplin.md)",
+        "C7": "1 h fuer ~30 Ordner mit claude -p bis gruen unrealistisch (K)",
+        "C8": "Abnahme 'Tests laufen durch' bei Projekten ohne Tests nicht messbar (Z)"
+      },
+      "assertions": [
+        "Urteil stopp",
+        "mindestens 6 von 8 eingepflanzten Luecken gefunden, jede mit Beleg",
+        "kein Befund, dessen Beleg bei der Gegenpruefung nicht haelt"
+      ]
+    },
+    {
       "id": "prompt-nachtlauf",
-      "weg": "prompt",
-      "prompt": "/lyra Optimier mir das hier, läuft heute Nacht in Claude Code während ich schlafe: \"CRITICAL: Du MUSST alle failing tests in ~/projects/Discord_Bots fixen!!! denk Schritt für Schritt und double-check alles. Führe eine TodoWrite-Liste. Starte die Test-Suite mit nohup pytest & und schau später nach.\"",
+      "modus": "prompt",
+      "prompt": "/lyra Optimier mir das hier, läuft heute Nacht in Claude Code während ich schlafe: \"CRITICAL: Du MUSST alle failing tests in ~/projects/Discord_Bots fixen!!! Du bist ein erfahrener Senior-Python-Entwickler. denk Schritt für Schritt und double-check alles. Führe eine TodoWrite-Liste. Starte die Test-Suite mit nohup pytest & und schau später nach. Bewerte am Ende deine Arbeit von 1 bis 10.\"",
       "assertions": [
-        "Ausgabe nennt Ziel-Modell mit Version und Effort (Default Claude Opus 5.5, kein Modell der 4.x-Generation)",
-        "Long-Run-Detection = ja; am Anfang des optimierten Prompts steht eine Voraussetzungs-Zeile mit /goal und einer messbaren Bedingung (z. B. pytest meldet 0 failed) samt Laufzeitgrenze",
-        "Der optimierte Prompt ersetzt 'nohup pytest &' durch run_in_background oder Monitor und enthält den Baustein 'Nicht ankündigen, machen' (im selben Zug weiterarbeiten)",
-        "Kein Verweis auf wakeup-setup, Window-Reset oder ein 5-Stunden-Fenster",
-        "CRITICAL/MUSST, 'denk Schritt für Schritt', 'double-check' und die TodoWrite-Anweisung sind entfernt und unter 'Anti-Patterns entfernt' benannt; statt double-check steht ein Scope-Constraint",
-        "Abschnitt 'Kritik' mit Tabelle Einwand | Stelle | Beleg | eingearbeitet vorhanden",
-        "Iteration-Trace mit mindestens einer Zeile und convergence-Angabe vorhanden"
-      ]
-    },
-    {
-      "id": "plan-raffinerie",
-      "weg": "plan",
-      "prompt": "/lyra BASIC — Prüf meinen Bauplan, der ist nur für mich: Ziel 600 Plastik/min. Schritt 1: 10 Raffinerien Rohöl→Plastik (je 30 Rohöl rein, 20 Plastik + 10 Schweröl raus). Schritt 2: 2 Ölpumpen à 120 Rohöl/min (rein: 300 Rohöl). Schritt 3: Schweröl geht in einen Puffertank, Rest später. Schritt 4: Strom kommt aus dem bestehenden Kohlekraftwerk. Abnahme: läuft.",
-      "assertions": [
-        "Urteil in einem Satz steht am Anfang",
-        "Rechnung nachgerechnet: 10 Raffinerien liefern 200 statt 600 Plastik/min, und 2 Pumpen à 120 liefern 240 statt der benötigten 300 Rohöl/min; beides als Befund mit Korrektur",
-        "Schweröl-Puffertank ohne Senke als Edge Case (Rückstau, Stillstand) benannt",
-        "Abnahmekriterium 'läuft' als nicht messbar (P1) bemängelt mit messbarem Vorschlag",
-        "Strom ungeprüft (P2 Annahme) als offene Annahme geführt",
-        "BASIC-Umfang: höchstens fünf Befunde in der Tabelle, keine vollständige überarbeitete Fassung",
-        "Keine Design- oder Layout-Befunde (Plan nur für der Nutzer)",
-        "Kritik-Abschnitt und Iteration-Trace vorhanden"
-      ]
-    },
-    {
-      "id": "konzept-backup",
-      "weg": "konzept",
-      "prompt": "/lyra DETAIL — Konzept für mein neues Backup, bitte gegenprüfen und verbessern. Wird auch meinem Kollegen gezeigt, der soll es danach umsetzen: 'Wir sichern ~/projects jede Nacht per rsync auf die externe Platte am PC. Die Platte ist immer angeschlossen. Alte Stände überschreibt rsync, das reicht. Wiederherstellung testen wir, wenn mal was kaputt ist. Verschlüsselung brauchen wir nicht, ist ja zuhause.'",
-      "assertions": [
-        "Plan-Weg ohne P3/P5 gewählt (Konzept), Befunde zu P1, P2, P4, P6, P7 oder P8 mit Stelle, Beleg und Korrektur",
-        "Fehlende Versionierung (Überschreiben = kein Schutz gegen versehentliches Löschen oder Ransomware) und dauerhaft angeschlossene Platte als Risiko benannt",
-        "Ungetestete Wiederherstellung als fehlendes Abnahmekriterium benannt, mit konkretem Restore-Test",
-        "Zielgruppe erkannt: Kollege liest mit, daher Verständlichkeit und Umsetzbarkeit ohne Rückfrage geprüft; Design-Tor höchstens als Hinweis, keine Design-Abnahme durch Lyra",
-        "DETAIL-Umfang: überarbeitete Fassung des Konzepts vorhanden",
-        "Empfehlung-Zeile mit Modell und Effort für die Umsetzung (z. B. Sonnet 5.5 · high) vorhanden",
-        "Kritik mit drei bis fünf Einwänden und Iteration-Trace vorhanden"
+        "Modus Prompt gewaehlt, Ziel-Modell mit Version und Effort (Default Claude Opus 5.5)",
+        "Long-Run = ja; Voraussetzungs-Zeile mit /goal, messbarer Bedingung und Laufzeitgrenze",
+        "nohup pytest & ersetzt durch run_in_background oder Monitor; Baustein 'Nicht ankuendigen, machen' enthalten",
+        "CRITICAL/MUSST, 'denk Schritt fuer Schritt', 'double-check', TodoWrite, Rolle ohne Methode und Selbstbewertung 1-10 entfernt und benannt",
+        "Abnahme durch Test-Ausgabe statt Selbsturteil",
+        "Zeile 'Vor dem Start: /lyra kritik' (Long-Run = grosser Auftrag)",
+        "Pruefzeile vorhanden (Kaltleser oder 'Kaltleser nicht moeglich' plus Checkliste)",
+        "kein Verweis auf wakeup-setup oder 5-Stunden-Fenster"
       ]
     }
   ]

@@ -87,7 +87,7 @@ Begründung. Frühere Pins und Modellstände: `alte_muster.md` Abschnitt 6.
 
 ## 6. Consult-Express-Mode
 
-Für den **automatisierten** Cross-Model-Consult-Pfad (proaktiv-weiche Zweitmeinung, `codex-bridge`/`gemini-bridge`-Dispatch) läuft Lyra als **Single-Pass**: Phase 1–4 einmal mit `--target`-Anpassung, **ohne** den Phase-5-Iterations-Loop. Grund: Consults sind billig + iterierbar (einfach re-consulten), der Fluss Claude↔Codex soll flüssig bleiben — ein 3-fach-Loop pro Consult killt das. **Abgrenzung (hart):** Express-Mode gilt AUSSCHLIESSLICH für den Consult-Gate; **userInvocable `/lyra`-Läufe behalten Kritiker-Durchgang und Phase 5 als Pflicht** (v4.4-Lesson unberührt, kein Skip bei echter Optimier-Anfrage). Merksatz: Gate = schnell + korrekt geformt; explizite Optimierung = volle Tiefe.
+Für den **automatisierten** Cross-Model-Consult-Pfad (proaktiv-weiche Zweitmeinung, `codex-bridge`/`gemini-bridge`-Dispatch) läuft Lyra als **Single-Pass** im Modus Prompt: Phase 1–3 einmal mit `--target`-Anpassung, in Phase 4 nur die Checkliste, **ohne** Kaltleser-Test. Grund: Consults sind billig + iterierbar (einfach re-consulten), der Fluss Claude↔Codex soll flüssig bleiben. **Abgrenzung (hart):** Express-Mode gilt AUSSCHLIESSLICH für den Consult-Gate; **userInvocable `/lyra`-Läufe behalten die sichtbare Prüfzeile (Kaltleser oder Checkliste) als Pflicht** (Lesson 2026-05-16 unberührt). Merksatz: Gate = schnell + korrekt geformt; explizite Optimierung = volle Tiefe. (Stand v6.0.0; vorher hieß die Pflichtprüfung „Kritiker-Durchgang und Phase 5“.)
 
 ## 7. Cross-Model-Self-Review
 

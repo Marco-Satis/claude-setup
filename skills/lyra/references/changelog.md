@@ -1,10 +1,14 @@
-# Lyra — Changelog (Historie bis v5.1.0)
+# Lyra — Changelog (Historie bis v5.2.0)
 
 Ältere Versionseinträge, aus `SKILL.md` ausgelagert mit v5.2.0 (2026-12-08). Der neueste Eintrag steht
 weiter in `SKILL.md` unter „Versionierung“. Die Einträge sind datierte Zitate: Aussagen darin können überholt
-sein, maßgeblich ist der aktuelle Text in `SKILL.md` und den übrigen `references/`.
+sein, maßgeblich ist der aktuelle Text in `SKILL.md` und den übrigen `references/`. Seit v6.0.0 gibt es keinen
+Plan-Weg P1–P8, keinen Kritiker-Durchgang als Selbstkritik und keinen Phase-5-Loop mehr (ersetzt durch Modus
+Kritik und Kaltleser-Test).
 
 ## Versionsliste
+
+- **v5.2.0** (2026-12-08): **Umbau zum schlanken Hub (MB497 Teil 2).** SKILL.md von 963 auf unter 500 Zeilen; Details nach `references/` (anti_patterns, modelle_claude, claude_code, ziel_modelle, alte_muster, changelog). Long-Run neu: `wakeup-setup` (archiviert 06.12.) und Fenster-Annahmen raus, stattdessen `/goal`, Hintergrundjobs mit Benachrichtigung und Regel „Nicht ankündigen, machen“ in Anti-Pattern, Phase 3, Phase 5 und Checkliste. Ultracode korrigiert (Einstellung für Workflow-Orchestrierung auf jedem Effort-Level, belegt an code.claude.com/docs/en/workflows und CLI 2.1.337), `/goal`-Fehlerverhalten nachgezogen (Limits pausieren). Opus-4.x-, Opus-5-, Sonnet-5- und ältere Fable-Abschnitte sowie GPT-5.x-Pins nach `alte_muster.md`. Codex und ChatGPT versionsneutral. Modi für Plan- und Konzept-Weg, Zielgruppen-Regel und Modellwahl-Zeile im Plan-Weg. Widersprüche aufgelöst: Default-Ziel überall Opus 5.5 (vorher teils Sonnet 5), Refusal-Fallback ohne festes Zielmodell, Modusnamen vereinheitlicht, Phase-5-Pseudocode als Ablaufliste. Evals unter `evals/`.
 
 - **v5.1.0** (2026-12-06): **Kritiker-Durchgang** für jedes Artefakt (der Nutzer 02:04: „wie ein zusätzlicher Kritiker … und optimiert dementsprechend gleich mit“): Zweck gegenprüfen, 3–5 stärkste Einwände mit Beleg, bestätigte sofort einarbeiten, Kritik-Tabelle im Output.
 - **v5.0.0** (2026-12-06): **Allgemeiner Optimierer** (der Nutzer 06.12. 01:59: „nicht mehr rein Prompt-Optimizing … allgemeiner Optimierer … dass dann auch solche Pläne mit optimiert werden können“). Neue Artefakt-Weiche (Prompt / Plan / Konzept), Plan-Weg P1–P8 (Ziel, Annahmen, Rechnung, Edge Cases, Abhängigkeiten, Lücken, Umsetzbarkeit, Rückweg) mit Befundtabelle; Description und Trigger erweitert, Abgrenzung zu review/investigate/Design-Tor. Phase 1–4 gelten nur für den Prompt-Weg, Phase 5 für alle. Offen (Teil 2, nach Reset): Komplettabgleich mit aktuellen Claude-Code-Empfehlungen und Eval.
