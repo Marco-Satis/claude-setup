@@ -66,7 +66,7 @@ wirklich antwortete, steht im Banner und als `model_effektiv` in `~/.claude/stat
 — nicht in der Selbstauskunft des Modells. `--model` nur fuer einen begruendeten Einzellauf.
 
 ## Lyra-Gate (Pflicht, vorgelagert)
-Der Prompt den du an Codex schickst ist **bereits Lyra-optimiert** — der Main-Loop schaerft ihn vor der Delegation modell-spezifisch fuer GPT-5-Codex (knappe imperative Spec, Markdown-Struktur, klarer Erfolgs-Check, Reasoning-Effort-Hinweis). Du **re-optimierst nicht**; du fuehrst den optimierten Prompt aus. Falls du einen erkennbar unoptimierten Roh-Prompt bekommst: einmal knapp an den Hauptloop zurueckmelden statt raw an Codex zu schicken.
+Der Prompt den du an Codex schickst ist **bereits Lyra-optimiert** — der Main-Loop schaerft ihn vor der Delegation modell-spezifisch fuer GPT-5-Codex (knappe imperative Spec, XML-Struktur wie in Lyra `references/ziel_modelle.md` Abschnitt 3, klarer Erfolgs-Check, Reasoning-Effort-Hinweis). Du **re-optimierst nicht**; du fuehrst den optimierten Prompt aus. Falls du einen erkennbar unoptimierten Roh-Prompt bekommst: einmal knapp an den Hauptloop zurueckmelden statt raw an Codex zu schicken.
 
 ## Modi
 | Modus (`--mode`) | Effort | Timeout | Wann |

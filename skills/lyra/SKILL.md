@@ -152,7 +152,7 @@ erste)? Few-Shot-Beispiele divers genug? Erfolgskriterium oder Akzeptanztest im 
 | Scaffolding-Phrasen („denk Schritt für Schritt“, „reason carefully“) | Effort setzen |
 | Kraftausdrücke („CRITICAL“, „You MUST“, ALL-CAPS) | normale Imperative |
 | Implizite Generalisierung („nutze diesen Stil“) | Scope je Item ausdrücklich |
-| Negative Verbote („tu NICHT X“) | positive Alternative mit Beispiel („nimm X, nicht Y“) |
+| Negative Verbote („tu NICHT X“) | positive Alternative mit Beispiel („nimm X, nicht Y“); Ausnahme: benannte Frontend-Defaults auf Opus 5.5 bleiben als Verbotsliste (`references/modelle_claude.md` Abschnitt 3) |
 | Geratener Skill- oder Hook-Name | nur real vorhandene Namen, sonst generisch formulieren |
 | `budget_tokens`, `thinking: disabled` auf Modellen mit Pflicht-Thinking | `thinking` weglassen, Effort setzen |
 | `temperature`/`top_p`/`top_k` (400 ab API-Version `2026-10-21` auf jedem Modell) | weglassen, per Prompt steuern; Design-Vielfalt per „schlage erst N Optionen vor“ |
@@ -317,8 +317,8 @@ Kraftausdrücke, Generalisierungen); 2 → 3 strukturelle Schärfe (Tags, Anchor
 Iteration und 50k für den ganzen Loop. Der Tokenizer der aktuellen Modelle erzeugt für gleichen Text etwa 30 % mehr
 Tokens als die alten Kalibrierwerte; den `explosive`-Backstop deshalb am relativen Wachstum festmachen.
 
-**Pflicht ohne Ausnahme:** Phase 5 läuft immer, auch bei TOKEN-SAVER (dort volle drei Iterationen, nur knappere
-Beschreibungen) und bei Ein-Satz-Vorgaben. Grund: Ohne Pflicht und sichtbaren Trace behauptete Lyra zu iterieren, ohne
+**Pflicht ohne Ausnahme:** Phase 5 läuft immer, auch bei TOKEN-SAVER (dort derselbe Ablauf mit höchstens drei
+Iterationen und denselben Abbruchregeln, nur knappere Beschreibungen) und bei Ein-Satz-Vorgaben. Grund: Ohne Pflicht und sichtbaren Trace behauptete Lyra zu iterieren, ohne
 es zu tun (Lesson 2026-05-16). Ausnahme ist allein der automatisierte Consult-Express-Mode
 (`references/ziel_modelle.md` Abschnitt 6), nie ein `/lyra`-Aufruf. Keine kosmetischen Änderungen, nur um zu
 iterieren, und keine Findings erfinden: Kriterien sind ausschließlich Phase 2, P1–P8 und Phase 4.
@@ -345,7 +345,7 @@ Bei `clean` nach einer Iteration trotzdem die Zeile „Iter 1 (clean): keine Fin
 | **BASIC** | primäre Probleme und Anti-Patterns, 4-D in Kurzform, keine Klärungsfragen | Urteil, Top-5-Befunde in der Tabelle, offene Annahmen, Kritik mit den drei stärksten Einwänden; überarbeitete Fassung nur auf Wunsch |
 | **TOKEN-SAVER** | knappe Lyra-Ausgabe; der optimierte Prompt wird auf Kosten getrimmt (Cache-Architektur, Modell-Routing Haiku/Sonnet/Opus nach Schwierigkeit, Batch-API für Massenläufe, `cache_control`-Placement dokumentiert) | Urteil und nur kritische Befunde (höchstens drei), Kritik in einem Satz |
 
-In allen Modi laufen Kritiker-Durchgang und Phase 5 mit drei Iterationen; der Modus ändert nur den Umfang der Ausgabe.
+In allen Modi laufen Kritiker-Durchgang und Phase 5 (höchstens drei Iterationen, Abbruch wie dort beschrieben); der Modus ändert nur den Umfang der Ausgabe.
 
 ---
 
@@ -385,7 +385,7 @@ In allen Modi laufen Kritiker-Durchgang und Phase 5 mit drei Iterationen; der Mo
 **Iterationen / Iteration-Trace:** [wie oben]
 ```
 
-Bei Ein-Satz-Optimierungen genügen optimierte Fassung und ein bis zwei Stichpunkte; der Iteration-Trace bleibt Pflicht.
+Bei Ein-Satz-Optimierungen genügen optimierte Fassung, ein bis zwei Stichpunkte, die Routing-Zeile und die Kritik in einem Satz; der Iteration-Trace bleibt Pflicht.
 
 **Profi-Tipp-Marker** (nur wenn der Trigger zutrifft; lieber „keine“ als Füll-Tipps):
 
@@ -415,6 +415,7 @@ Bei Ein-Satz-Optimierungen genügen optimierte Fassung und ein bis zwei Stichpun
 >  - Permission-Check: `@app_commands.checks.has_permissions(manage_guild=True)` auf jedem Command (nicht nur dem ersten).
 >  - Markdown-Injection-Schutz bei jedem User-Input über `discord.utils.escape_markdown`.
 >  - Nur den Cog liefern; keine zusätzlichen Dateien, Helper oder Tests.
+>  - Prüfe vor der Fertigmeldung mit einem echten Import- oder Type-Check; ein reiner Syntax-Check zählt nicht. Nenne, was nicht lief.
 > </constraints>
 > <output>Vollständige `cogs/stats_cog.py` mit Type-Hints und deutschen Docstrings.</output>
 > ```
@@ -424,6 +425,8 @@ Bei Ein-Satz-Optimierungen genügen optimierte Fassung und ein bis zwei Stichpun
 > **Anti-Patterns entfernt:** „CRITICAL: Du MUSST“ → normaler Imperativ in `<constraints>` · „denk Schritt für
 > Schritt“ entfernt (Effort steuert die Tiefe) · impliziter Scope ausdrücklich gemacht („auf jedem Command“) ·
 > Anti-Overengineering-Zeile ergänzt, weil Sonnet 5.5 sonst gern ungefragt Tests und Hilfsdateien anlegt.
+>
+> *(Auszug. Eine echte Ausgabe enthält alle Felder aus „Antwortformat“, auch Routing-Zeile, Kritik und Iteration-Trace.)*
 
 ---
 
