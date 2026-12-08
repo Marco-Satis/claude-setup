@@ -119,11 +119,20 @@ def _zentrale_eingang(data: dict) -> str:
         import zentrale_eingang
         c = zentrale_eingang.offene_zaehlen()
         _save(ZENTRALE_HINWEIS, {"last": now})
-        if not c.get("neu"):
-            return ""
-        return (f"Eingang: {c['neu']} neu ({c.get('ALARM', 0) + c.get('UNKLASSIFIZIERT', 0)} ALARM, "
-                f"{c.get('ENTSCHEIDUNG', 0)} ENTSCHEIDUNG, {c.get('freigabe', 0)} Freigaben) - "
-                f"`python3 ~/.claude/scripts/zentrale_eingang.py liste`")
+        teile = []
+        if c.get("neu"):
+            teile.append(f"Eingang: {c['neu']} neu ({c.get('ALARM', 0) + c.get('UNKLASSIFIZIERT', 0)} ALARM, "
+                         f"{c.get('ENTSCHEIDUNG', 0)} ENTSCHEIDUNG, {c.get('freigabe', 0)} Freigaben) - "
+                         f"`python3 ~/.claude/scripts/zentrale_eingang.py liste`")
+        # MB-Abgleich (Sync-Analyse 08.12.2026, (b)): hoechstens 5 Vorschlaege, abhaken macht die Zentrale selbst
+        try:
+            kz = zentrale_eingang.mb_kandidaten_zeilen(intern=True)
+        except Exception:
+            kz = []
+        if kz:
+            teile.append("\n".join(kz) + "\nPrüfen, dann `mb_eintrag.py --erledigt MBnnn \"<Beleg>\"` bzw. "
+                         "`--stand MBnnn`; alle: `python3 ~/.claude/scripts/mb_abgleich.py`")
+        return "\n".join(teile)
     except Exception:
         return ""
 
