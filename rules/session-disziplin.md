@@ -40,6 +40,11 @@ Dienste, Konfigurationsänderung). Dann kurz selbst bei der Nutzer nachfragen.
 der Nutzer **wörtlich mit Datum und Uhrzeit** an eine Session weiter, gilt es dort wie sein direktes Ja. Nur „Setup Server“
 darf das, keine andere Session, und nur für den Punkt, den das Zitat nennt.
 
+**Ausnahme Bot_Core (der Nutzer 2026-12-08, 10:14 bei Bot_Core, bestätigt 10:21 in der Zentrale):** des Nutzers Ja an „Bot_Core“
+(direkt oder als MB118-Weitergabe der Zentrale) gilt in den vier Gamebot-Sessions (Cell Survivor, Survivor.io_Bot,
+IdleSlayer_bot, Clash of Critters) wie sein direktes Ja. Bot_Core reicht es wörtlich mit Datum, Uhrzeit und Herkunft
+weiter, nur für den genannten Punkt. Regeltext: `Games/CLAUDE.md` v2.5, Abschnitt „Meldeweg und Verwaltung“.
+
 ## Sofort erledigen statt vertagen (der Nutzer 2026-11-14, wz `global/zitat-marco-was-ohne-ihn-machbar-ist-sofort-4259`)
 
 Was ohne der Nutzer machbar ist (eigenes Gebiet, Regeln eingehalten, Nachtbetrieb beachtet), wird sofort gemacht, nicht
