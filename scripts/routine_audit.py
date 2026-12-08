@@ -174,6 +174,11 @@ CRON_ROUTINES = [
     {"name": "uym_server_report", "plan": "taeglich 07:30", "kind": "append",
      "path": HOME / ".claude/logs/uym_server_report.log", "max_h": 30, "since": "2026-11-08",
      "note": "projects/uym-setup/server/uym_server_report.sh; schreibt eigenen Report via routine_md.sh"},
+    # 2026-12-08 (MB536, Meldung uym-setup): holt das Ergebnis des Auto-Neustarts von uym-memory lesend ab.
+    # Schreibt nur bei Befund (BRAUCHT/erzwungen) ins Log, deshalb event_only.
+    {"name": "uym_reboot_melden", "plan": "taeglich 06:45", "kind": "event_only",
+     "path": HOME / ".claude/logs/uym_reboot_melden.log", "since": "2026-12-08",
+     "note": "projects/uym-setup/server/uym_reboot_melden.sh; routine_wrap --quiet-ok"},
     # 2026-11-11 (der Nutzer: durchgehende Konsistenz): Projekt-CLAUDE.md gegen claude_md_drift_muster.json.
     # Schreibt seinen Report selbst; Log bekommt bei jedem Lauf die Zählzeile. Cron setzt der Nutzer.
     {"name": "claude_md_konsistenz", "plan": "woechentlich Mo 07:20", "kind": "append",
