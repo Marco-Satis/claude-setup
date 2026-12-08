@@ -22,8 +22,8 @@ und Zwischenstände, die im selben Zug überholt sind.
 
 ## Lesen gehört dazu
 
-`hooks/memory_delta_watch.py` meldet jeder Session alle 2 min neue `setup-change`-Memories und neue wz-Einträge anderer
-Sessions ([WISSEN-DELTA]); der PC bekommt die wz-Kopfdaten über `~/.claude/state/wz_delta.json`. Betrifft ein Eintrag
+`hooks/memory_delta_watch.py` meldet jeder Session alle 2 min neue `setup-change`-Memories und neue Nexus-Einträge (wz) anderer
+Sessions ([NEXUS-DELTA]); der PC bekommt die wz-Kopfdaten über `~/.claude/state/wz_delta.json`. Betrifft ein Eintrag
 das eigene Thema, liest die Session ihn mit `wz get`, bevor sie weiterarbeitet. Vor jeder Antwort gilt außerdem
 „Bestand zuerst“ ([reuse-leiter](reuse-leiter.md)).
 

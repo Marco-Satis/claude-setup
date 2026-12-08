@@ -190,7 +190,7 @@ def main() -> None:
         if len(fresh) > MAX_SHOW:
             lines.append(f"  … +{len(fresh) - MAX_SHOW} weitere (memory_search tags=setup-change)")
     if wz_neu:
-        lines.append(f"[WISSEN-DELTA] {len(wz_neu)} neue/geaenderte wz-Eintraege anderer Sessions seit letztem Check. "
+        lines.append(f"[NEXUS-DELTA] {len(wz_neu)} neue/geaenderte Nexus-Eintraege (wz) anderer Sessions seit letztem Check. "
                      f"Betrifft einer dein Thema: `wz get <id>` lesen, bevor du weiterarbeitest:")
         lines += [f"  - {c[:180]}" for _, c in wz_neu[:MAX_WZ]]
         if len(wz_neu) > MAX_WZ:
