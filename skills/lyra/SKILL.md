@@ -1,6 +1,6 @@
 ---
 name: lyra
-version: 6.0.1
+version: 6.0.2
 last-reviewed: 2026-12-09
 description: Strenger Kritiker für Pläne, Konzepte und große Aufträge, wenn der Nutzer einen Plan kritisieren, streng prüfen, „zerreißen“, widerlegen, einem Pre-Mortem unterziehen oder vor einem großen Auftrag prüfen lassen will, und Prüfer für Prompts und Aufträge an Modelle, die er optimieren, schärfen oder auf Lücken prüfen lassen will. Nicht für Code-Reviews (review), die Abnahme fertiger Änderungen (gate), Scope- und Ambitionsfragen (plan-ceo-review), offene Entscheidungen zwischen Optionen (council), Fehlersuche (investigate) oder Design-Abnahmen (Design-Tor).
 when_to_use: plan kritisieren, kritisier den plan, sei streng, sei extrem streng, zerreiß den plan, zerreiss den plan, plan widerlegen, pre-mortem, premortem, woran scheitert der plan, vor großem auftrag prüfen, bevor ich anfange prüfen, plan gegenprüfen, plan auf edge cases prüfen, lücken im plan, was fehlt im plan, bauplan prüfen, migrationsplan prüfen, konzept prüfen, konzept schärfen, plan optimieren, plan verbessern, prompt optimieren, prompt verbessern, prompt schärfen, prompt review, auftrag prüfen, prompt schreiben für claude, prompt für codex, system-prompt design, optimierer
@@ -336,6 +336,7 @@ automatisierte Consult-Pfad nutzt den Consult-Express-Mode (`references/ziel_mod
 
 ## Versionierung
 
+- **v6.0.2** (2026-12-09): `references/kritiker.md` Abschnitt 3 – Kalibrierfall „Abnahme prüft das Ziel nicht“ = immer wichtig, Urteil mindestens nachbessern (Eval B2 hatte denselben Befund einmal als los, einmal als nachbessern gewertet).
 - **v6.0.1** (2026-12-09): **`lyra_weekly_check` (netcup) — ChatGPT-Go statt Plus, Codex 0.175.0 `-c` veraltet.**
   `references/ziel_modelle.md`: Plus-Annahmen ersetzt (des Nutzers Konto seit 2026-12-04 Go, wz `persoenlich/…-8585`;
   `codex debug models` 2026-12-09 zeigt nur Luna-Stufen, `codex_usage.jsonl` meldet `gpt-6-luna`); Aussage „Maschine
