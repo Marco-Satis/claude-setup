@@ -41,6 +41,8 @@ neuen Skripten; die Formatierung macht nur die Zentrale (`zentrale_eingang.py`).
 - **ALARM nur** für Ausfall ohne Selbstheilung, Geld, Sicherheit und Login ≤ 1 Tag. Selbst Geheiltes ist INFO,
   eine Entwarnung ist derselbe Schlüssel mit „wieder da/erledigt“, Tests tragen `Test: ` oder `TESTALARM` im Titel.
   Die Klasse im 3. Argument kann eine Meldung nur noch **senken**, nicht heben.
+- **Kopfhörertest** (Titel `^Kopfhörertest`, Audio_Setup, der Nutzer 09.12.2026 10:50): immer sofort mit Priorität 4, tags wie
+  nachts, ohne 30-min-Sperre, Klasse im 3. Argument wirkungslos, zählt nicht als Alarm im Digest.
 - Wiederholt sich derselbe Schlüssel ohne Änderung, schreibt der Absender trotzdem; die Zentrale pusht höchstens 1× je
   24 h, der Rest steht im Digest. „erledigt“ in der Zentrale löscht eine gepushte Meldung vom Handy.
 - Vertrauliches (Denylist-Projekte, `RC_NOTIFY_VERTRAULICH=1`, Inhaltswörter wie Bank, Konto, Arzt, Kunde) geht nur als
