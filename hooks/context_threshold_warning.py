@@ -355,7 +355,7 @@ SETTINGS_PATH = Path.home() / ".claude" / "settings.json"
 # ~770K kommt (Befund Setup PC/Bot_Core 03.12.2026 23:10). Grenze: ein nach dem Wechsel fortgesetztes altes
 # Transkript zählt weiter als alt (Warnung dann eher zu spät; der Auto-Compact selbst greift trotzdem).
 # Eintrag: (Wechsel UTC-Epoch, Fenster vorher, Fenster nachher). Übergangsregel; kann weg, wenn keine alten Sessions mehr laufen.
-FENSTER_WECHSEL = [(1796334900, 800_000, 400_000)]   # 2026-12-03T21:55:00Z = 22:55 lokal (netcup-Umstellung)
+FENSTER_WECHSEL = [(1796334900, 800_000, 400_000), (1796856031, 400_000, 300_000)]   # 2026-12-03T21:55:00Z = 22:55 lokal (netcup-Umstellung)
 _SESSION_FENSTER = None   # in main() je Session gesetzt; build_message nutzt denselben Wert
 
 

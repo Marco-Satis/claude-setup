@@ -2,9 +2,7 @@
 
 > der Nutzer 2026-11-16, 21:24 und 21:33: „Es geht mir nicht nur um Entscheidungen, sondern alles soll festgehalten werden:
 > alles, was für dich nützlich ist, was für die Session nützlich ist, aber auch meine Entscheidungen … was Änderungen
-> sind, was Neues gemacht wird oder Sonstiges.“ Befund 16.11.: Von 111 wz-Einträgen der letzten 7 Tage stammten 70 aus
-> der Setup-Zentrale; die PC-Sessions hielten fast nichts selbst fest. Die automatischen Mitschriften (`session_logger`,
-> 2.738 in einer Woche) enthalten nur Zähler und Schlagworte, keine Inhalte.
+> sind, was Neues gemacht wird oder Sonstiges.“
 
 ## Kernregel
 

@@ -5,6 +5,7 @@ last-reviewed: 2026-05-17
 description: Dependency security auditor with pip-audit, Slopsquatting-detection, lockfile-pinning analysis. Use proactively when reviewing requirements.txt, pyproject.toml, or any dependency configuration. Abzugrenzen von /deps-check-Skill (User-trigger) — dependency-auditor ist die Agent-Variante für autonome Multi-Project-Audits.
 tools: Read, Grep, Glob, Bash
 model: sonnet
+effort: low
 maxTurns: 50
 memory: project
 mcpServers: []

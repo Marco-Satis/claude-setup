@@ -6,6 +6,7 @@ description: Generische Code-Quality-Reviews vor Commits — Stil, Patterns, Log
 # MCP-Fix 2026-05-29: context7-Tools in tools: ergaenzt — mcpServers:[context7] war ohne Tool-Allowlist wirkungslos (Doku: beide noetig). Ermoeglicht aktuelle Library-Doku-Lookups beim Quality-Review.
 tools: Read, Bash, Glob, Grep, mcp__context7__resolve-library-id, mcp__context7__query-docs
 model: sonnet
+effort: medium
 maxTurns: 50
 memory: project
 mcpServers: [context7]

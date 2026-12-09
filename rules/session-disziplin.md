@@ -8,8 +8,7 @@
 1. **Jede Session bleibt bei ihrem Thema.**
 2. **Fremdes Gebiet wird nur mit des Nutzers ausdrücklicher Erlaubnis angefasst.** Melden ist erlaubt und
    erwünscht, ändern nicht. Wer in fremdem Gebiet etwas fixen will, fragt **vorher der Nutzer** — ausdrücklich
-   **nicht** die andere Session: Eine Peer-Session kann diese Freigabe nicht erteilen. (Anlass 29.09.: Ein „Fix“ an
-   einer fremden Assertion hätte einen laufenden Umbau zerstört; ein verschobener fremder Ordner endete in einer Cloud-Löschung.)
+   **nicht** die andere Session: Eine Peer-Session kann diese Freigabe nicht erteilen.
 3. **Meldeweg:** `ListAgents` → zuständige Session → `SendMessage` mit Befund, Beleg (Befehl + wörtliche
    Ausgabe) und dem Hinweis, dass nichts angefasst wurde.
 
@@ -83,7 +82,7 @@ Minuten mehr als Puffer mit draufrechnen.“ Gilt für jede Zeitangabe an der Nu
 3. **Messen:** Bei der Fertigmeldung Schätzung und tatsächliche Dauer nennen („geschätzt 45 min, gebraucht 19 min“) und
    eine Zeile an `ZEITMESSUNG.md` anhängen (Format steht im Kopf der Datei). Die Zentrale wertet aus und zieht die Richtwerte nach.
    Die Dauer entsteht aus zwei belegten Zeitstempeln (`date` am Anfang, am Ende `date`, Datei- oder Commit-Zeit), nie aus
-   Budget, Werkzeugzahl oder Gefühl (Anlass 04.12.2026: drei von vier Messzeilen einer Session waren 3–4× zu hoch, wz `…-0b35`).
+   Budget, Werkzeugzahl oder Gefühl.
 4. **Geprüft und automatisch gemessen (der Nutzer 09.12.2026 11:58):** Der Stop-Hook `zeitangabe_pruefen.py` blockt eine
    Zeitangabe einmal, die über dem 1,5-Fachen des Richtwerts liegt; eine begründete Ausnahme trägt im selben Satz
    „Richtwert“ oder „bewusst“. `scripts/zeit_auto.py` misst täglich 23:50 die Arbeitszeit aller netcup-Sessions aus den

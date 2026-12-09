@@ -1,9 +1,6 @@
 # Festgefahren → Pflicht-Websuche (Global Rule)
 
-> der Nutzer-Entscheid 2026-07-23. Auslöser war der RC-Ausfall desselben Tages: statt die
-> Fehlermeldung nachzuschlagen wurde eine plausible, aber **falsche** Ursachen-These
-> (OAuth-Refresh-Race) gebaut und schon halb implementiert. Die richtige Ursache stand
-> in einer Memory und im Journal. Kosten: eine Fehl-Diagnose plus Arbeit am falschen Fix.
+> der Nutzer-Entscheid 2026-07-23 (Anlass: Fehl-Diagnose beim RC-Ausfall).
 
 ## Kernregel
 
@@ -28,7 +25,7 @@ Suchen, Report als Datei. Kostet keinen Hauptkontext.
 
 ## Was VOR der Websuche kommt
 
-Erst `memory_search` (Recall-First, im RC-Fall stand die Antwort dort), dann Primärquellen lokal (Logs, `journalctl`,
+Erst `memory_search` (Recall-First), dann Primärquellen lokal (Logs, `journalctl`,
 Config, Code; Always-Read-Never-Guess in der globalen `CLAUDE.md`), bei Library-Fragen context7, dann `web-researcher`.
 
 ## Was in den Recherche-Prompt gehört

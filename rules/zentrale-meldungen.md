@@ -1,10 +1,9 @@
 # Meldungen an die Zentrale und aufs Handy (Global Rule)
 
-> Seit 14.11.2026 (G252, der Nutzer-Entscheid Variante C): Claude-Meldungen gehen in den Eingang der Zentrale und per ntfy
-> (`rc-mail.sh`) aufs Handy, nicht mehr nach Discord und nicht per Telegram. Die Discord-Bot-Kanäle der Discord_Bots-Dienste
-> und die TikTok-Pipeline sind davon nicht betroffen. Format v2 seit 09.12.2026 (der Nutzer 10:31, alle fünf Fragen „Ja“,
-> wz `setup/ntfy-meldungen-v2-bald-buendel-alle-min-session-b1d6`, Konzept `NTFY_KONZEPT_2026-12-09.md`). Betrieb der
-> Zentrale (Eingang, ntfy-Server, Format, Stufen, Rückwege): `~/projects/Skills_&_Co/ZENTRALE_HANDBUCH.md`.
+> Seit 14.11.2026: Claude-Meldungen gehen in den Eingang der Zentrale und per ntfy (`rc-mail.sh`) aufs Handy, nicht mehr
+> nach Discord und nicht per Telegram. Die Discord-Bot-Kanäle der Discord_Bots-Dienste und die TikTok-Pipeline sind davon
+> nicht betroffen. Format v2 seit 09.12.2026. Betrieb der Zentrale (Eingang, ntfy-Server, Format, Stufen, Rückwege):
+> `~/projects/Skills_&_Co/ZENTRALE_HANDBUCH.md`.
 
 ## Aufruf
 

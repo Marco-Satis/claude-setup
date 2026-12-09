@@ -5,6 +5,7 @@ last-reviewed: 2026-05-17
 description: systemd, nginx, deployment, Server-Config, Backup-Verification. Use für Service-Restarts, Config-Edits, Server-Hygiene, Deployment-Operationen. Abzugrenzen von perf-agent (Profiling) — infra-agent macht Config-Edits + Service-Restarts, kein Code-Profiling.
 tools: Read, Write, Edit, Bash, Glob, Grep
 model: sonnet
+effort: medium
 maxTurns: 50
 memory: project
 mcpServers: []

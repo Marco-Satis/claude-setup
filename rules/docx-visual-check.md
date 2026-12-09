@@ -1,7 +1,6 @@
 # Office-Dokumente vor der Übergabe selbst ansehen (Global Rule)
 
-> Erarbeitet 2026-08-25 (NTE-Session, auf netcup verifiziert): Der erste gerenderte Blick zeigte drei Layoutfehler, die
-> jede XML-Prüfung passiert hätten (umbrechende Tabellenköpfe „Slot/s“ und „Ran/g“, Fußzeile mit gemischten Schriftgrößen).
+> Erarbeitet 2026-08-25: Erst der gerenderte Blick zeigt Layoutfehler, die jede XML-Prüfung passieren.
 
 ## Kernregel
 

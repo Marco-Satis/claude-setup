@@ -6,6 +6,7 @@ description: Strukturierte Web-Recherche-Spezialist. Use proactively fuer jede R
 # MCP-Fix 2026-05-29: Chrome-MCP-Tools entfernt — waren mit mcpServers:[] nicht verfuegbar (Doku: tools UND mcpServers noetig). WebSearch/WebFetch sind der reliable, pairing-freie Kern. Browser-Recherche bei Bedarf: mcpServers:[Claude_in_Chrome] + Chrome-Tools wieder in tools: aufnehmen.
 tools: Read, Grep, Glob, Bash, WebSearch, WebFetch, Write
 model: sonnet
+effort: medium
 maxTurns: 50
 memory: project
 mcpServers: []

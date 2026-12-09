@@ -1,9 +1,6 @@
 # Setup-Konsistenz über alle Projekte (Global Rule)
 
 > der Nutzer-Entscheid 2026-11-11: „Ich will eine durchgehende Konsistenz meines Setups in allen Projekten.“
-> Anlass: Nach der Umstellung auf ein Gedächtnis (27.10.) verwiesen Projekt-CLAUDE.md weiter auf
-> Datei-Memories und auf mcp als „semantische Memory mit allen Sessions“.
-
 ## Kernregel
 
 1. **Gemeinsames gehört nicht in Projekt-CLAUDE.md.** Regeln, die für alle Projekte gelten, stehen in

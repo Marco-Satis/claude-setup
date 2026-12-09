@@ -1,7 +1,7 @@
 # Memory-Herkunft: Claude, Codex, gemeinsam (Global Rule)
 
 > der Nutzer-Entscheid 2026-09-29. Ein Store (mcp-memory-service), logisch getrennt per Tags —
-> bewusst keine drei Datenbanken (je Instanz ~2 GB RAM, Suche/Backup/Konsolidierung dreifach).
+> bewusst keine drei Datenbanken.
 
 ## Die drei Gedächtnisse
 

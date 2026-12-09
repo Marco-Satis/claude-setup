@@ -6,7 +6,7 @@ description: Audio-DSP and Python signal-processing expert. Use proactively when
 # MCP-Fix 2026-05-29: context7-Tools in tools: ergaenzt — mcpServers:[context7] war ohne Tool-Allowlist wirkungslos (Doku: beide noetig). Ermoeglicht numpy/scipy/librosa-Doku-Lookups beim DSP-Review.
 tools: Read, Grep, Glob, Bash, mcp__context7__resolve-library-id, mcp__context7__query-docs
 model: sonnet
-effort: high
+effort: medium
 maxTurns: 50
 memory: project
 mcpServers: [context7]

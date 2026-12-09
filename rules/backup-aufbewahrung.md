@@ -1,9 +1,6 @@
 # Backups und Altdateien: Aufbewahrung (Global Rule)
 
-> der Nutzer 2026-11-13 (CellSurvivor-Session, an die Setup-Zentrale weitergegeben): „Solche Sachen müssen
-> standardmäßig immer mitgemacht werden, dass alte Dateien von Haus aus regelmäßig aufgeräumt werden bei all
-> meinen Projekten." Anlass: 309 alte `.bak` in CellSurvivor, 847 auf netcup. „Backup vor Edit" hatte keine
-> Aufbewahrungsregel.
+> der Nutzer 2026-11-13: Alte Dateien werden bei all seinen Projekten von Haus aus regelmäßig aufgeräumt.
 
 ## Kernregel
 
@@ -41,6 +38,5 @@ Jede Session erledigt am Ende einer Arbeitseinheit, ohne Auftrag:
 2. **Eigene Backups knapp halten:** Nicht mehr sichern als nötig (eine Sicherung je Datei und Arbeitsgang). Ältere
    `.bak` nicht einzeln per `rm` löschen, das erledigt `backup_prune.py` nachts.
 3. **Nach jedem Masseneingriff in Daten** (Import, Merge, Dedup, Massen-Umbenennung) den Bestand gegen den Stand
-   vorher abgleichen: Zählung und Stichprobe, nicht nur das Reparaturziel prüfen (Regel e53e, Anlass CoD 13.11.:
-   „0 Dubletten“ gemeldet, 87 Einträge verloren).
+   vorher abgleichen: Zählung und Stichprobe, nicht nur das Reparaturziel prüfen (Regel e53e).
 Fremde Projekte räumt eine Session nicht auf, sie meldet nur (Session-Disziplin).

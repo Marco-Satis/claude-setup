@@ -11,8 +11,7 @@
 
 ## Token im Chat gepostet (Lesson 2026-05-16)
 
-der Nutzer postete versehentlich seinen Anthropic-API-Key im Claude-Chat; der Key lag danach in mindestens 4 Persistenz-Schichten
-(Transcript-JSONL, PreCompact-Backup, Anthropic-Server-Logs, ggf. Hook-Logs). Lehre: aktive Durchsetzung statt Doku-Hoffnung.
+Lehre: aktive Durchsetzung statt Doku-Hoffnung.
 - `~/.claude/hooks/secret_leak_detector.py` (UserPromptSubmit) erkennt Anthropic-, OpenAI-, GitHub-, Discord-, AWS-, Slack-
   und Google-Keys, loggt nur Pattern-Name + Hash nach `~/.claude/lessons/leaks.jsonl` und blockt nicht; Claude verwendet
   den Wert nicht weiter.

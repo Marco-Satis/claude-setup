@@ -5,6 +5,7 @@ last-reviewed: 2026-06-01
 description: Test-Generierung, Test-Ausführung, Coverage-Analyse. Use proactively when adding new features, before commits, or when investigating test gaps. Abzugrenzen von parseltongue:python-testing (Plugin-Variante mit pytest-Fokus) — test-agent ist generisch für unittest/pytest/integration.
 tools: Read, Write, Edit, Bash, Glob, Grep
 model: sonnet
+effort: medium
 maxTurns: 50
 memory: project
 mcpServers: []

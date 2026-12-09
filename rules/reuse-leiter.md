@@ -1,8 +1,6 @@
 # Reuse-Leiter vor neuem Code (Global Rule)
 
-> der Nutzer-Entscheid 2026-09-30, TikTok-Auswertung A1 #6 (Idee „vier Pflichtfragen" bzw. Ponytail,
-> bewusst als Rule statt als Tool übernommen). Lücke: `/gate` und `/review` greifen erst im
-> Review, nicht beim Schreiben.
+> der Nutzer-Entscheid 2026-09-30: gilt schon beim Schreiben, nicht erst im Review (`/gate`, `/review`).
 
 ## Kernregel
 
@@ -20,9 +18,7 @@ fragen. Ein Nein bei 1 oder 2 heißt: nicht bauen. Auch wenn 3 reicht, wird 4 ge
 ## Bestand zuerst, auch vor der Antwort (der Nutzer 2026-11-16, 21:32)
 
 „Das gilt allgemein wieder projektübergreifend: immer erst den Bestand checken, was da ist, bevor man antwortet, um
-erstmal zu wissen, was überhaupt da ist und was für Möglichkeiten es gibt.“ Anlass: Auf „Memories werden nicht aktiv
-geschrieben“ baute die Zentrale einen neuen Stop-Hook, bevor sie die vier vorhandenen Memory-Hooks und die live
-geschaltete Merkliste (Phase M) gesichtet hatte; der Nutzer musste nachfragen.
+erstmal zu wissen, was überhaupt da ist und was für Möglichkeiten es gibt.“
 1. Vor jeder Antwort, Bewertung oder Lösung zu einem Thema erst den Bestand erheben: verdrahtete Hooks
    (`settings.json`), Skripte, Skills, Rules, Routinen, Flags, `wz find`, laufende Dienste und Projektdateien.
 2. Die Antwort nennt zuerst, was es schon gibt und was davon fehlt oder nicht greift; erst danach kommt ein Vorschlag.

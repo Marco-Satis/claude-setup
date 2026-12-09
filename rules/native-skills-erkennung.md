@@ -1,7 +1,6 @@
 # Native Skills & UI-Kommandos — Erkennung statt Abstreiten (Global Rule)
 
-> Anlass 2026-08-14: Eine Session stritt `/goal` ab, weil sie nur Skill-Ordner, `~/.claude/commands/` und CLI-Flags
-> geprüft hatte; native UI-Kommandos sind von dort aus unsichtbar. der Nutzer nutzt `/goal` regelmäßig.
+> Anlass 2026-08-14: Eine Session stritt `/goal` ab.
 
 ## Kernregel
 

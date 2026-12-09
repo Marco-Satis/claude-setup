@@ -5,6 +5,7 @@ last-reviewed: 2026-05-17
 description: README, docstrings, API-Docs Generation + Drift-Check. Use proactively bei Code-Änderungen die Public-API betreffen oder wenn README veraltet ist. Abzugrenzen von `claude-md-management`-Plugin — das automatisiert spezifisch den CLAUDE.md-Drift-Check; docs-agent fokussiert Code-Docs, README, docstrings.
 tools: Read, Write, Edit, Bash, Glob, Grep
 model: sonnet
+effort: low
 maxTurns: 50
 memory: project
 mcpServers: []

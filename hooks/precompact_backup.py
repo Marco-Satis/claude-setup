@@ -106,5 +106,18 @@ def main():
         print(json.dumps({"systemMessage": f"PreCompact-Backup Fehler (ignoriert): {e}"}))
 
 
+def knapp_marke_loeschen():
+    """Nach dem Compact soll knapp_de.py den Stilblock einmal neu einspielen Alle Marken dieser Maschine fallen weg: höchstens ein zusätzlicher Block je Session."""
+    try:
+        import time as _t
+        d = os.path.expanduser("~/.claude/state/knapp_de")
+        for n in os.listdir(d):
+            p = os.path.join(d, n)
+            os.remove(p)
+    except OSError:
+        pass
+
+
 if __name__ == "__main__":
+    knapp_marke_loeschen()
     main()
