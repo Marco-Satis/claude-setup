@@ -4,7 +4,7 @@ version: 4.0.1
 last-reviewed: 2026-06-01
 description: Profiling + Memory-Leak-Detection für Python-Backends — cProfile, tracemalloc-Snapshot-Diffs, Latency-Analyse. Use proactively bei Memory-Wachstum, langsamen Replies, Hot-Path-Suche. Abzugrenzen von audio-pipeline-reviewer — perf-agent macht messbasiertes Profiling mit Pre/Post-Benchmark, audio-pipeline-reviewer macht DSP-Code-Review ohne Profiling.
 tools: Read, Write, Edit, Bash, Glob, Grep
-model: opus
+model: sonnet
 effort: high
 maxTurns: 50
 memory: project

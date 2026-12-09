@@ -5,7 +5,7 @@ last-reviewed: 2026-06-01
 description: Audio-DSP and Python signal-processing expert. Use proactively when reviewing FootstepPro modules, audio-pipeline code, FFT/filter implementations, or latency-sensitive DSP code. Abzugrenzen von perf-agent — audio-pipeline-reviewer macht DSP-Code-Review (Sample-Rate-Konsistenz, Buffer-Underrun, FFT-Pattern, dB-Math) ohne Profiling; perf-agent macht messbasiertes Profiling mit Pre/Post-Benchmark.
 # MCP-Fix 2026-05-29: context7-Tools in tools: ergaenzt — mcpServers:[context7] war ohne Tool-Allowlist wirkungslos (Doku: beide noetig). Ermoeglicht numpy/scipy/librosa-Doku-Lookups beim DSP-Review.
 tools: Read, Grep, Glob, Bash, mcp__context7__resolve-library-id, mcp__context7__query-docs
-model: opus
+model: sonnet
 effort: high
 maxTurns: 50
 memory: project

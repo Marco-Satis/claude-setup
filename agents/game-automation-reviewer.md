@@ -4,7 +4,7 @@ version: 1.0.0
 last-reviewed: 2026-06-13
 description: Mobile-Game-Automation-Spezialist (Android/ADB, OpenCV-Vision, Bot-FSM). Use proactively beim Review von Handygame-Automation-Code — brüchiges Template-Matching, fehlende Screen-Stabilität, hardcoded Koordinaten, ADB-Connection-Leaks, fehlender Watchdog/Recovery, nicht-robuste OCR. Abzugrenzen von review-agent (generisch) und perf-agent (Profiling); game-automation-reviewer prüft die domänenspezifischen Automation-Footguns ohne Profiling.
 tools: Read, Grep, Glob, Bash, mcp__context7__resolve-library-id, mcp__context7__query-docs
-model: opus
+model: sonnet
 effort: high
 maxTurns: 50
 memory: project

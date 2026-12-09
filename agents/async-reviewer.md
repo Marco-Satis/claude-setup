@@ -5,7 +5,7 @@ last-reviewed: 2026-06-01
 description: Async-Korrektheit-Spezialist für Discord.py, FastAPI und asyncio. Use proactively beim Review von async-Code — race-conditions, blocking-io-in-async, RCON-Connection-Leaks, Discord-Rate-Limits, Event-Loop-Hygiene. Abzugrenzen von review-agent (generische Code-Quality) und security-reviewer (Auth/Secrets); async-reviewer prüft die 5 nicht-Security-Achsen mit async-Fokus.
 # MCP-Fix 2026-05-29: context7-Tools in tools: ergaenzt — mcpServers:[context7] war ohne Tool-Allowlist wirkungslos (Doku: beide noetig). Ermoeglicht aktuelle discord.py/FastAPI/asyncio-Doku-Lookups beim Review.
 tools: Read, Grep, Glob, Bash, mcp__context7__resolve-library-id, mcp__context7__query-docs
-model: opus
+model: sonnet
 effort: high
 maxTurns: 50
 memory: project

@@ -10,6 +10,12 @@ Bei jedem mittleren oder großen Auftrag nennt die Session **vor Arbeitsbeginn**
 `Empfehlung: <Modell> · <Effort> – <Grund in wenigen Wörtern>`. der Nutzer stellt selbst um (`/model`, `/effort` sind
 UI-Kommandos). Passt die laufende Einstellung schon, genügt „Einstellung passt“. Bei kleinen Aufgaben schweigt die Regel.
 
+**Standard ist Sonnet (der Nutzer 09.12.2026 23:35):** „dass alles standardmäßig auf Sonnet läuft und … wenn höhere Modelle
+benötigt werden, es entweder … im Chat mit gesagt wird oder … ein Sub-Agent mit dem spezifischen Modell gestartet wird.“
+Braucht eine Teilaufgabe Opus, nennt die Session das in der Empfehlungszeile oder startet dafür einen Subagent mit
+`model: opus`. `/model` überschreibt laut Doku den Standard in `settings.json`: danach auf Sonnet zurückstellen.
+Fest auf Opus bleiben nur `security-reviewer` und der Skill `security-audit`.
+
 | Auftrag | Empfehlung |
 |---|---|
 | Quittung, Status, Nachschlagen, kleine Text- oder Config-Änderung | Sonnet 5.5 · low bis medium |

@@ -7,7 +7,7 @@ when_to_use: projekt review / komplettes projekt untersuchen (Scope `projekt` = 
 argument-hint: Optional Scope-Override ("projekt"/"all" = ganzes Projekt inkl. Achsen E-J | "setup" | "discord" | "footstep" | "--since YYYY-MM-DD" | "<pfad-glob>") oder Flags "--projekt" (Achsen E-J auch bei kleinem Scope erzwingen) / "--no-projekt" / "--no-council" (Council-Trigger C1-C5 abschalten; Default ist AN) / "--council" (zusaetzlich die teure Deliberation erlauben) / "--no-loop" / "--no-memory" / "--no-graph" / "--no-problems" / "--no-learn" / "--verify-fixes"
 allowed-tools: Read Bash Glob Grep Write Edit Agent
 user-invocable: true
-model: opus
+model: sonnet
 ---
 
 # Review — Multi-Agent Projekt- & Code-Review-Orchestrator v4.7.0
