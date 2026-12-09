@@ -84,6 +84,10 @@ Minuten mehr als Puffer mit draufrechnen.“ Gilt für jede Zeitangabe an der Nu
    eine Zeile an `ZEITMESSUNG.md` anhängen (Format steht im Kopf der Datei). Die Zentrale wertet aus und zieht die Richtwerte nach.
    Die Dauer entsteht aus zwei belegten Zeitstempeln (`date` am Anfang, am Ende `date`, Datei- oder Commit-Zeit), nie aus
    Budget, Werkzeugzahl oder Gefühl (Anlass 04.12.2026: drei von vier Messzeilen einer Session waren 3–4× zu hoch, wz `…-0b35`).
+4. **Geprüft und automatisch gemessen (der Nutzer 09.12.2026 11:58):** Der Stop-Hook `zeitangabe_pruefen.py` blockt eine
+   Zeitangabe einmal, die über dem 1,5-Fachen des Richtwerts liegt; eine begründete Ausnahme trägt im selben Satz
+   „Richtwert“ oder „bewusst“. `scripts/zeit_auto.py` misst täglich 23:50 die Arbeitszeit aller netcup-Sessions aus den
+   Transkripten (`ZEITMESSUNG_AUTO/`). Bilanz: Schätzungen lagen im Median fünfmal zu hoch (`ZEITMESSUNG_BILANZ_2026-12-09.md`).
 
 ## Nachtbetrieb: der Nutzer schläft (der Nutzer 2026-11-13, wz `global/zitat-marco-freigabe-abfragen-nachts-sammeln-damit-eb67`)
 

@@ -294,6 +294,9 @@ CRON_ROUTINES = [
     # BRAUCHT bei steal > 3 %, CPU-Druck > 10 % oder > 120 Minuten über 80 % CPU. Erster Lauf Mo 07.12.
     {"name": "host_leistung", "cron_match": "routine_wrap.sh host_leistung", "plan": "Mo 08:10", "kind": "append",
      "path": REPORTS / "host_leistung_*.md", "max_h": 8 * 24, "since": "2026-12-07"},
+    # der Nutzer 09.12.2026 11:58 (Hebel A, ZEITMESSUNG_BILANZ_2026-12-09.md): Arbeitszeit aller Sessions aus den Transkripten.
+    {"name": "zeit_auto", "cron_match": "routine_wrap.sh zeit_auto", "plan": "taeglich 23:50", "kind": "append",
+     "path": REPORTS / "zeit_auto_*.md", "max_h": 26, "since": "2026-12-10"},
     {"name": "codex_zombie_guard", "plan": "alle 15 min", "kind": "event_only",
      "path": HOME / ".claude/logs/codex_zombie_guard.log",
      "note": "loggt nur bei >500 Zombies unter dem Codex-app-server (Bug #43256) + Neustart"},
