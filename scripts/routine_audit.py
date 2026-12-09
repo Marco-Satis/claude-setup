@@ -155,6 +155,9 @@ CRON_ROUTINES = [
              "Angelegt 2026-08-20, weil der Flusher auf netcup keinen Aufrufer hatte "
              "(die Routine dazu laeuft nur auf dem PC, ~/.claude/state synct nicht) "
              "und 67 Payloads seit dem 14.07. mit attempts=0 liegenblieben"},
+    # System Diagnose 09.12.2026 (MB441, der Nutzer 12:29): o2-Leitung stündlich, meldet nur bei Statuswechsel (--quiet-ok).
+    {"name": "o2_watch", "plan": "stündlich :13", "kind": "event_only", "cron_match": "routine_wrap.sh o2_watch",
+     "path": HOME / ".local/state/o2_watch", "note": "Report nur bei Statuswechsel, Stille = Leitung OK"},
     {"name": "sweep_watchdog", "plan": "alle 5 min", "kind": "event_only",
      "path": HOME / "n8n_stack/logs/sweep_watchdog.log",
      "note": "loggt nur bei Daemon-Neustart, Stille = Daemon laeuft"},
@@ -312,6 +315,33 @@ CRON_ROUTINES = [
      "path": REPORTS / "setup_pruefung_pc_*.md", "max_h": 8 * 24, "since": "2026-11-15",
      "note": "Wochenpruefung PC-Seite; Bericht SETUP_SPIEGEL/PC_PRUEFUNG_<datum>.md, den setup_aktualitaet "
              "Pruefung 15 liest. Ohne Report > 8 Tage: PC aus oder Aufgabe defekt (Setup PC)"},
+    # 2026-12-09 (der Nutzer 20:48 bei Setup PC: „Alle Routinen hier im PC sollen … ihre Ergebnisse auch mitschicken“):
+    # Starter task_run_logged.pyw schreibt <skript>_pc_<datum>.md, App-Aufgaben eigene Berichte. Status aus dem
+    # Report (WARN/FAIL = failed). max_h 30 bei taeglich, weil der PC nachts aus sein kann. Zustaendig: Setup PC.
+    *[{"name": n, "plan": p, "kind": "report_status", "max_h": h, "since": s,
+       "note": "PC-Routine (Windows-Aufgabe/App-Aufgabe), Bericht per projects-sync; zustaendig Setup PC"}
+      for n, p, h, s in [
+          ("backup_prune_pc", "taeglich 03:40 (PC)", 30, "2026-12-10"),
+          ("claude_leerlauf_hinweis_pc", "alle 30 min (PC)", 30, "2026-12-09"),
+          ("caps_prune_pc", "taeglich (PC)", 30, "2026-12-10"),
+          ("gamebot_frame_prune_task_pc", "taeglich (PC)", 30, "2026-12-10"),
+          ("memory_outbox_flush_pc", "taeglich (PC)", 30, "2026-12-10"),
+          ("backup_claude_config_pc", "taeglich (PC, ClaudeConfigBackup)", 30, "2026-12-09"),
+          ("pull_netcup_memory_backup_pc", "taeglich (PC, NetcupMemoryBackupPull)", 30, "2026-12-10"),
+          ("pc_aufgaben_bericht", "taeglich 21:00 (PC, PcAufgabenBericht)", 30, "2026-12-09"),
+          ("instincts_pc", "woechentlich (PC, InstinctsDecay)", 8 * 24, "2026-12-10"),
+          ("hook_health_pc", "woechentlich (PC-App hook-health-weekly-r2)", 8 * 24, "2026-12-10"),
+          ("review_learn_pc", "woechentlich (PC-App review-weekly-learn-r2)", 8 * 24, "2026-12-10"),
+          ("instructions_drift_pc", "Fr woechentlich (PC-App instructions-drift-check)", 8 * 24, "2026-12-11"),
+          ("plugin_hash_snapshot_pc", "monatlich (PC, plugin-hash-check-monthly)", 32 * 24, "2026-12-10"),
+      ]],
+    # uv_tools: alter Report 01.12. ohne Status-Kopfzeile -> mtime-Beleg statt report_status, sonst Dauer-„Problem“.
+    {"name": "uv_tools", "plan": "monatlich (PC-App uv-tools-update)", "kind": "append",
+     "path": REPORTS / "uv_tools_*.md", "max_h": 32 * 24, "since": "2026-12-01",
+     "note": "PC-App-Aufgabe, Bericht per projects-sync; zustaendig Setup PC"},
+    {"name": "audiosetup_sicherung_pc", "plan": "gelegentlich (PC)", "kind": "event_only",
+     "path": REPORTS / "audiosetup_sicherung_pc_*.md", "since": "2026-12-09",
+     "note": "PC-Routine ohne festen Takt (Setup PC 09.12.), Stille ist normal; zustaendig Audio_Setup/Setup PC"},
 ]
 
 TIMERS = [
