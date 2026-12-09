@@ -1,7 +1,7 @@
 ---
 name: lyra
-version: 6.0.0
-last-reviewed: 2026-12-08
+version: 6.0.1
+last-reviewed: 2026-12-09
 description: Strenger Kritiker für Pläne, Konzepte und große Aufträge, wenn der Nutzer einen Plan kritisieren, streng prüfen, „zerreißen“, widerlegen, einem Pre-Mortem unterziehen oder vor einem großen Auftrag prüfen lassen will, und Prüfer für Prompts und Aufträge an Modelle, die er optimieren, schärfen oder auf Lücken prüfen lassen will. Nicht für Code-Reviews (review), die Abnahme fertiger Änderungen (gate), Scope- und Ambitionsfragen (plan-ceo-review), offene Entscheidungen zwischen Optionen (council), Fehlersuche (investigate) oder Design-Abnahmen (Design-Tor).
 when_to_use: plan kritisieren, kritisier den plan, sei streng, sei extrem streng, zerreiß den plan, zerreiss den plan, plan widerlegen, pre-mortem, premortem, woran scheitert der plan, vor großem auftrag prüfen, bevor ich anfange prüfen, plan gegenprüfen, plan auf edge cases prüfen, lücken im plan, was fehlt im plan, bauplan prüfen, migrationsplan prüfen, konzept prüfen, konzept schärfen, plan optimieren, plan verbessern, prompt optimieren, prompt verbessern, prompt schärfen, prompt review, auftrag prüfen, prompt schreiben für claude, prompt für codex, system-prompt design, optimierer
 argument-hint: optional — Modus `kritik` oder `prompt` (sonst entscheidet die Weiche), `--codex` für eine Codex-Zweitmeinung, `kurz` für nur kritische und wichtige Befunde, bei Prompts Ziel-Modell (`--target codex|gpt|gemini|deepseek|nano`) und die Vorgabe.
@@ -16,7 +16,7 @@ user-invocable: true
 ---
 <!-- bestand-ok: budget_tokens, todowrite -->
 
-# Lyra v6.0.0 — Strenger Kritiker für Pläne, schlanker Prompt-Prüfer
+# Lyra v6.0.1 — Strenger Kritiker für Pläne, schlanker Prompt-Prüfer
 
 Lyra hat zwei Modi. **Kritik** ist der Standard für Pläne, Konzepte und große Aufträge: Ein frischer Subagent, der
 die Begründungen des Autors nicht kennt, versucht den Plan zu widerlegen; Lyra prüft dessen Belege und fällt das
@@ -305,7 +305,7 @@ Lyra nennt, welches Modell die Aufgabe am besten löst. Kurzfassung, vollständi
 | Code-Zweitmeinung, subtile Bugs, Gegenvorschlag | Codex (kein Modell-Pin, Lyra nennt keinen Modellnamen) |
 | Allgemeine Nutzung im Chat-Fenster | ChatGPT-App (`--target gpt`, Effort-Stufe nennen) |
 | Riesen-Read, Bulk-Zusammenfassung | Gemini |
-| Bild, Diagramm, Mockup | Codex (Bildgenerierung im Plus-Abo, der Nutzer 08.12.2026) bzw. ChatGPT von Hand; Nano Banana nur Rückfall (Prepay) |
+| Bild, Diagramm, Mockup | Codex (Bildgenerierung im ChatGPT-Abo, der Nutzer 08.12.2026) bzw. ChatGPT von Hand; Nano Banana nur Rückfall (Prepay) |
 | Billige Vorfilterung (optional) | DeepSeek |
 
 Jede Anfrage an ein externes Modell läuft zuerst durch Lyra mit `--target`-Anpassung (Pflicht seit 2026-07-13); der
@@ -336,6 +336,13 @@ automatisierte Consult-Pfad nutzt den Consult-Express-Mode (`references/ziel_mod
 
 ## Versionierung
 
+- **v6.0.1** (2026-12-09): **`lyra_weekly_check` (netcup) — ChatGPT-Go statt Plus, Codex 0.175.0 `-c` veraltet.**
+  `references/ziel_modelle.md`: Plus-Annahmen ersetzt (des Nutzers Konto seit 2026-12-04 Go, wz `persoenlich/…-8585`;
+  `codex debug models` 2026-12-09 zeigt nur Luna-Stufen, `codex_usage.jsonl` meldet `gpt-6-luna`); Aussage „Maschine
+  ohne Pin läuft auf `gpt-6.2-sol`“ auf Plus eingeschränkt; Hinweis, dass Codex 0.175.0 `-c` auf Legacy-Keys
+  beschränkt ([Releases](https://github.com/openai/codex/releases), 2026-12-09); Config-Reference-URL und
+  32-KiB-Beleg erneuert. Nicht übernommen: Astra-Hebel nach `alte_muster.md` (Modell bleibt in der API aktuell).
+  Bericht: `LYRA_WEEKLY/LYRA_CHECK_2026-12-09.md`.
 - **v6.0.0** (2026-12-08): **Umbau zum strengen Kritiker** (der Nutzer 08.12.2026 22:22 „Ja“ zum Vorschlag der Zentrale;
   Anlass: Prompt-Optimierung bringt bei aktuellen Modellen wenig, Recherche
   `~/projects/Skills_&_Co/RECHERCHE_PROMPT_OPTIMIERUNG_2026-12-08.md`). Neuer Standard-Modus **Kritik** für Pläne,
