@@ -121,7 +121,7 @@ status="OK"; [ "$rc_all" -ne 0 ] || [ "$rc_content" -ne 0 ] && status="WARN"
   echo "- Lauf ALL (des Nutzers Stack): $([ "$rc_all" -eq 0 ] && echo 'durch' || echo 'ohne Ergebnis')"
   echo "- Lauf CONTENT (Nutzerin A & Nutzer B): $([ "$rc_content" -eq 0 ] && echo 'durch' || echo 'ohne Ergebnis')"
   for f in "$AUDIT/tool_scout_${DATE}.md" "$AUDIT/tool_scout_content_${DATE}.md"; do
-    [ -f "$f" ] && echo "- Report: \`${f/$HOME/\~}\` ($(grep -c '^### REC-' "$f" 2>/dev/null || echo 0) Empfehlungen)"
+    [ -f "$f" ] && echo "- Report: \`${f/$HOME/\~}\` ($(grep -c '^### REC-' "$f" 2>/dev/null) Empfehlungen)"
   done
   echo
   echo "## BRAUCHT"
