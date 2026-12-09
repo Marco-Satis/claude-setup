@@ -92,6 +92,15 @@ def main():
     _p = str(data.get("prompt", ""))
     von_session = any(m in _p for m in ("<cross-session-message", "<task-notification", "[SYSTEM NOTIFICATION",
                                           "<agent-message", "Tool loaded."))
+    # Statusmodus (der Nutzer 09.12.2026): vor dem Schreiben von <sid>.ts merken, ob die Eingabe von der Nutzer kommt.
+    status = None
+    automatisch = von_session
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import statusmodus as status  # noqa: E402
+        automatisch = status.merken(data, von_session, jetzt)
+    except Exception:
+        status = None
     try:
         vorher = float(open(pfad).read().strip())
         luecke = max(0.0, jetzt - vorher)
@@ -117,11 +126,18 @@ def main():
         text += " · erste Nachricht dieser Session seit Einführung"
         try:  # retention: drop state of sessions idle for more than 30 days (rules/backup-aufbewahrung.md)
             for e in os.scandir(STATE):
-                if e.name.endswith(".ts") and jetzt - e.stat().st_mtime > 30 * 86400:
+                if e.name.endswith((".ts", ".i", ".h", ".g")) and jetzt - e.stat().st_mtime > 30 * 86400:
                     os.remove(e.path)
         except OSError:
             pass
     text += limit_hinweis()
+    if status and not ist_zentrale(data):  # die Zentrale hat ihren Sammelmodus
+        try:
+            h = status.fuer_prompt(automatisch, jetzt)
+            if h:
+                text += " · " + h
+        except Exception:
+            pass
     if von_session:
         text += " · (diese Eingabe ist eine Session- bzw. Systemnachricht, nicht von der Nutzer)"
         print(json.dumps({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": text}}))

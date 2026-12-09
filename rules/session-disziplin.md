@@ -91,6 +91,10 @@ Minuten mehr als Puffer mit draufrechnen.“ Gilt für jede Zeitangabe an der Nu
 
 ## Nachtbetrieb: der Nutzer schläft (der Nutzer 2026-11-13, wz `global/zitat-marco-freigabe-abfragen-nachts-sammeln-damit-eb67`)
 
+**Statusmodus (der Nutzer 09.12.2026 23:30, `hooks/statusmodus.py`):** Schreibt der Nutzer 10 min in keiner Session, meldet der
+Hook `[STATUSMODUS]`: nur Statuszeilen, Details in Dateien, keine Quittungen und kein erneutes Senden (geht „Empfang
+bestätigen“ vor), Subagents nur wenn nötig. Aus: `touch ~/.claude/flags/statusmodus.off`.
+
 Eine Freigabe-Abfrage, die niemand beantwortet, hält die Session bis zum Morgen an. Solange der Nutzer schläft (Ansage von ihm
 oder „Setup Server“, sonst ab 10 min ohne Antwort spät abends):
 1. **Keine Aktion starten, die eine Freigabe-Abfrage auslöst:** `rm`, `git push`, `sudo …`, Neustarts von Diensten und

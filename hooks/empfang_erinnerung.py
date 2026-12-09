@@ -148,6 +148,14 @@ def main() -> None:
             sys.exit(0)
         tp = os.path.expanduser(str(tp))
         now = _now()
+        if not os.environ.get("EMPFANG_JETZT"):  # Statusmodus: keine Quittungen, wenn der Nutzer nicht mitliest
+            try:
+                sys.path.insert(0, str(Path(__file__).resolve().parent))
+                import statusmodus
+                if statusmodus.abwesend_seit():
+                    sys.exit(0)
+            except ImportError:
+                pass
         kandidaten = offene(ereignisse(tp), now)
         if kandidaten and not os.environ.get("EMPFANG_JETZT"):
             time.sleep(0.7)  # Transkript kann hinterherhinken (hooks.md): einmal neu lesen

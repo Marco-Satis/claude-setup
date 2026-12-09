@@ -44,17 +44,24 @@ def main() -> None:
     except Exception:
         sys.exit(0)
 
+    status = ""
+    try:  # Statusmodus: lange Läufe ohne neue Eingabe einmal erinnern
+        import os
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import statusmodus
+        status = statusmodus.fuer_werkzeug(data)
+    except Exception:
+        status = ""
+
     tool_name = data.get("tool_name", "")
     if tool_name not in ("Edit", "Write", "NotebookEdit"):
         sys.exit(0)
 
     tool_input = data.get("tool_input", {}) or {}
     fp = (tool_input.get("file_path", "") or "").replace("\\", "/")
-    if not fp:
-        sys.exit(0)
-
+    msg = ""
     for pat, label in SENSITIVE_PATTERNS:
-        if re.search(pat, fp, re.IGNORECASE):
+        if fp and re.search(pat, fp, re.IGNORECASE):
             msg = (
                 f"[REVIEW-REMINDER] Edit an {label}: {fp}\n"
                 f"Sicherheits-/integritäts-relevant — vor Deploy /quick-review (Spot) "
@@ -62,10 +69,14 @@ def main() -> None:
                 f"Functional-Correctness + Data-Flow-Coverage + Error&Rescue-Map. "
                 f"Soft-Reminder, kein Gate — bei Trivial-Edit ignorieren."
             )
-            # T-33: additionalContext erreicht das Modell
-            print(json.dumps({"systemMessage": msg, "hookSpecificOutput": {
-                "hookEventName": "PostToolUse", "additionalContext": msg}}))
             break
+    kontext = "\n".join(t for t in (msg, status) if t)
+    if kontext:
+        # T-33: additionalContext erreicht das Modell
+        out = {"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": kontext}}
+        if msg:
+            out["systemMessage"] = msg
+        print(json.dumps(out))
 
 
 if __name__ == "__main__":
