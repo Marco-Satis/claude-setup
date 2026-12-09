@@ -4,9 +4,11 @@
 Am Ende jedes Zugs schreibt der Hook einen kleinen Snapshot der Session in den Eingang der Zentrale:
   ~/.claude/state/zentrale/sessions/<session-name>.json  (netcup, 600, synct nicht)
 Inhalt: Zeit, Host, cwd/Projekt, Status, die ersten ~600 Zeichen der letzten Antwort (geschwaerzt),
+bei `braucht-marco` die Bitte aus dem letzten Absatz (Feld `bitte`, hoechstens 400 Zeichen, ntfy v2 09.12.2026),
 Session-Link (nur RC-Sessions mit claude.ai-ID). Wechselt eine Session auf `braucht-marco`, legt
-zentrale_eingang.snapshot_aufnehmen() einen ENTSCHEIDUNG-Eintrag an; der gebuendelte ntfy-Push meldet dann
-„<Session> braucht dich“ (nachts nur der 07:45-Digest).
+zentrale_eingang.snapshot_aufnehmen() einen ENTSCHEIDUNG-Eintrag an; der gebuendelte ntfy-Push zeigt dann die Bitte
+wörtlich, fruehestens 10 min nach dem Zugende und nur, wenn der Nutzer bis dahin nicht geantwortet hat (nachts nur der
+07:45-Digest).
 
 Status (Heuristik ueber die letzte Antwort, Messung im Test test_session_snapshot.py):
   braucht-marco        Frage, Freigabe oder Entscheidung an der Nutzer offen
@@ -37,6 +39,7 @@ SCRIPTS = HOME / ".claude" / "scripts"
 ZEIT_STATE = HOME / ".claude" / "state" / "zeit"
 TEXT_MAX = 600
 TAIL = 900
+BITTE_MAX = 400
 
 # ------------------------------------------------------------------ Status-Heuristik
 
@@ -163,6 +166,32 @@ def status_erkennen(text: str, background_tasks=None, session_crons=None, zentra
     if session_crons or _treffer("W", tail):
         return "wartet-auf-ereignis", ""
     return "fertig", ""
+
+
+def bitte_aus(text: str, n: int = BITTE_MAX) -> str:
+    """Die Bitte an der Nutzer = letzter Absatz (ein sehr kurzer mit dem davor), Markdown-Zeichen raus, hoechstens n
+    Zeichen, vom Ende her an der Satzgrenze gekuerzt. Spiegel von zentrale_eingang.bitte_aus (PC hat das Modul nicht)."""
+    t = str(text or "").strip()
+    if not t:
+        return ""
+    absaetze = [a.strip() for a in re.split(r"\n\s*\n", t) if a.strip()]
+    letzter = absaetze[-1]
+    if len(letzter) < 60 and len(absaetze) > 1:
+        letzter = absaetze[-2] + " " + letzter
+    letzter = re.sub(r"^\s*(?:[-*]|\d+\.)\s+", "", letzter, flags=re.M)
+    letzter = " ".join(re.sub(r"[*#>|]+", "", letzter).split())
+    if len(letzter) <= n:
+        return letzter
+    saetze = [s for s in re.split(r"(?<=[.!?…])\s+", letzter) if s]
+    out: list[str] = []
+    for s in reversed(saetze):
+        if len(" ".join([s] + out)) > n:
+            break
+        out.insert(0, s)
+    if not out:
+        stueck = letzter[-n:]
+        return "… " + (stueck.split(" ", 1)[1] if " " in stueck else stueck)
+    return "… " + " ".join(out)
 
 
 # ------------------------------------------------------------------ Umgebung
@@ -303,6 +332,7 @@ def snapshot_bauen(data: dict, jetzt: float) -> dict | None:
     import socket
     return {"name": um["name"], "ts": jetzt, "host": socket.gethostname(), "cwd": cwd,
             "projekt": Path(cwd).name, "status": status, "art": art, "text": text[:TEXT_MAX],
+            "bitte": bitte_aus(text) if status == "braucht-marco" else "",
             "session_id": str(data.get("session_id") or "")[:80], "link": um["link"], "rc": um["rc"],
             "marco_vor_s": marco_vor_s(data.get("session_id"), jetzt), "zentrale": zentrale}
 

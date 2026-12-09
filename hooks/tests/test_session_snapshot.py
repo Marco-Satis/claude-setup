@@ -49,12 +49,20 @@ class Basis(unittest.TestCase):
                     "ZENTRALE_BUENDEL_SYNC": "1", "ZENTRALE_KEIN_SYSTEMCTL": "1",
                     "ZENTRALE_JETZT": "2026-11-15T12:00:00",
                     # Anwesenheits-Tor (24.11.2026) liest des Nutzers echte Zentrale-Zeit; im Test aus
-                    "ZENTRALE_ABWESEND_MIN": "0"}
+                    "ZENTRALE_ABWESEND_MIN": "0",
+                    # Diese Klasse prueft den alten Renderer (Rueckweg ntfy_format_v2.off, 09.12.2026); das v2-Format
+                    # pruefen scripts/test_zentrale_eingang_buendel.py und die Klasse FormatV2 unten.
+                    "ZENTRALE_V2_AUS_FLAG": str(t / "ntfy_format_v2.off")}
+        (t / "ntfy_format_v2.off").write_text("")
         self._alt = {k: os.environ.get(k) for k in self.env}
         os.environ.update(self.env)
         sys.path.insert(0, str(SCRIPTS))
         import zentrale_eingang
         self.Z = importlib.reload(zentrale_eingang)
+        # marco_antwortete liest sonst des Nutzers echte Zeit-Dateien und Transkripte (09.12.2026)
+        self.Z.ZEIT_DIR, self.Z.TRANSKRIPTE = t / "zeit", t / "projects"
+        self.Z.ZEIT_DIR.mkdir()
+        self.Z.TRANSKRIPTE.mkdir()
 
     def tearDown(self):
         for k, v in self._alt.items():
@@ -101,6 +109,17 @@ class StatusErkennung(unittest.TestCase):
     def test_art(self):
         self.assertEqual(self.h.status_erkennen("Mit einem Ja ziehe ich das nach, ein Commit.")[1], "Freigabe")
         self.assertEqual(self.h.status_erkennen("Welche Variante nimmst du?\n\nSoll ich A nehmen?")[1], "Frage")
+
+    def test_bitte_letzter_absatz(self):
+        # ntfy v2 (09.12.2026, Konzept B2): aufs Handy geht die Bitte aus dem letzten Absatz, nicht der Anfang
+        text = ("Stand 02:56: Schritt 2 von 5 ist erledigt.\n\nDetails zum Lauf.\n\n"
+                "**Soll ich SAT1 jetzt neu starten?** Antworte mit „ja“ oder „später“.")
+        self.assertEqual(self.h.bitte_aus(text), "Soll ich SAT1 jetzt neu starten? Antworte mit „ja“ oder „später“.")
+        lang = "Einleitung.\n\n" + "Ein Satz mit Inhalt. " * 40 + "Soll ich weitermachen?"
+        b = self.h.bitte_aus(lang)
+        self.assertLessEqual(len(b), 402)
+        self.assertTrue(b.startswith("… ") and b.endswith("Soll ich weitermachen?"), b)
+        self.assertEqual(self.h.bitte_aus(""), "")
 
     def test_umgebung_link_nur_mit_cse(self):
         h = self.h
@@ -260,6 +279,7 @@ class HookEndeZuEnde(Basis):
         p = Path(self.env["ZENTRALE_DIR"]) / "sessions" / "Testsession_Snapshot.json"
         d = json.loads(p.read_text())
         self.assertEqual((d["status"], d["art"]), ("braucht-marco", "Freigabe"))
+        self.assertEqual(d["bitte"], "Fertig. Soll ich den Bot neu starten?")        # v2-Feld (09.12.2026)
         self.assertEqual(oct(p.stat().st_mode & 0o777), "0o600")
         med = sorted(dauer)[2]
         # Lastbereinigt (08.12.2026): Am 06.12. 06:30 schlug die absolute 0,2-s-Grenze fehl, während die

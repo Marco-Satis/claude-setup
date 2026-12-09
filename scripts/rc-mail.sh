@@ -32,6 +32,42 @@ log() { echo "[$(date -Is)] rc-mail: $*" >> "$LOG"; }
 # geht nur ein neutraler Hinweis ueber das oeffentliche Topic (kein Volltext dorthin), danach SMTP.
 EIGEN_ENV="$HOME/.claude/secrets/ntfy_eigen.env"
 EIGEN_FEHLER=0
+
+# ntfy v2 (09.12.2026, NTFY_KONZEPT_2026-12-09.md Schritt 6; des Nutzers App 1.25.2 >= 1.22.2):
+#   RC_MAIL_SEQ=<id>      sequence_id: gleiche id ersetzt die Meldung auf dem Handy (Entwarnung)
+#   RC_MAIL_DELETE=<id>   nur loeschen (ntfy DELETE /<topic>/<id>), nichts senden; nur eigener Server, kein Rueckfall
+#   RC_MAIL_MARKDOWN=1    Markdown an;  RC_MAIL_TAG=<emoji-tag> statt des Standard-Symbols
+# id nur [A-Za-z0-9_-]{1,64}. Rueckweg: Variablen nicht setzen (zentrale_eingang.py tut das mit ntfy_format_v2.off nicht).
+if [ -n "${RC_MAIL_DELETE:-}" ]; then
+  if { [ -e "$HOME/.claude/flags/ntfy_eigen.on" ] || [ "${RC_MAIL_EIGEN:-0}" = "1" ]; } && [ -r "$EIGEN_ENV" ] \
+     && SEQ="$RC_MAIL_DELETE" EIGEN_ENV="$EIGEN_ENV" /usr/bin/python3 -I - <<'PY'
+import os, re, sys, urllib.parse, urllib.request
+from pathlib import Path
+seq = os.environ.get("SEQ", "")
+if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", seq):
+    sys.exit(1)
+env = {}
+for z in Path(os.environ["EIGEN_ENV"]).read_text(encoding="utf-8").splitlines():
+    if "=" in z and not z.lstrip().startswith("#"):
+        k, v = z.split("=", 1)
+        env[k.strip()] = v.strip()
+url = f"{env['NTFY_EIGEN_LOKAL'].rstrip('/')}/{urllib.parse.quote(env['NTFY_EIGEN_TOPIC_MELDUNG'])}/{seq}"
+req = urllib.request.Request(url, method="DELETE", headers={"Authorization": "Bearer " + env["NTFY_EIGEN_TOKEN"]})
+try:
+    with urllib.request.urlopen(req, timeout=10) as r:
+        sys.exit(0 if r.status == 200 else 1)
+except Exception as e:
+    print(f"ntfy-eigen delete failed: {type(e).__name__}", file=sys.stderr)
+    sys.exit(1)
+PY
+  then
+    log "ntfy-eigen geloescht: '$RC_MAIL_DELETE'"
+    exit 0
+  fi
+  log "ntfy-eigen loeschen FEHLGESCHLAGEN oder nicht moeglich: '$RC_MAIL_DELETE'"
+  [ "${RC_MAIL_STATUS:-0}" = "1" ] && exit 1
+  exit 0
+fi
 # RC_MAIL_EIGEN=1 erzwingt den eigenen Weg fuer einen einzelnen Aufruf (Test, ohne das Flag fuer alle zu setzen).
 if { [ -e "$HOME/.claude/flags/ntfy_eigen.on" ] || [ "${RC_MAIL_EIGEN:-0}" = "1" ]; } && [ -r "$EIGEN_ENV" ]; then
   if SUBJ="$SUBJECT" BODY="$BODY" PRIO="$PRIO" EIGEN_ENV="$EIGEN_ENV" /usr/bin/python3 -I - <<'PY'
@@ -90,11 +126,26 @@ def _knoepfe(d, aktiv=True):
     if out:
         d["actions"] = out
     return d
+def _kappen(t: str, max_b: int = 4000) -> str:
+    # ntfy: Nachricht bis 4.096 BYTES, laengere werden Anhaenge (auf ntfy-eigen nicht eingerichtet). Grenze in Bytes,
+    # geschnitten an der Zeilen-, sonst Wortgrenze (09.12.2026; vorher 3.900 Zeichen, mit Umlauten ggf. > 4.096 Bytes).
+    if len(t.encode("utf-8")) <= max_b:
+        return t
+    roh = t.encode("utf-8")[: max_b - 20].decode("utf-8", "ignore")
+    cut = roh.rsplit("\n", 1)[0] if "\n" in roh[len(roh) // 2:] else roh.rsplit(" ", 1)[0]
+    return cut + "\n(gekürzt)"
 prio = int(os.environ.get("PRIO", "4"))
 titel = sauber(os.environ.get("SUBJ") or "RC-Alarm").replace("\n", " ")[:200] or "Meldung"
+tag = os.environ.get("RC_MAIL_TAG") or ""
+tag = tag if re.fullmatch(r"[a-z0-9_]{1,30}", tag) else ("rotating_light" if prio >= 4 else "inbox_tray")
 d = {"topic": env["NTFY_EIGEN_TOPIC_MELDUNG"], "title": titel,
-     "message": (sauber(os.environ.get("BODY") or "") or "-")[:3900], "priority": prio,
-     "tags": (["rotating_light"] if prio >= 4 else ["inbox_tray"]) + ["zentrale"]}  # Marker: eigene Meldung (antwort_abholen ueberspringt sie)
+     "message": _kappen(sauber(os.environ.get("BODY") or "") or "-"), "priority": prio,
+     "tags": [tag, "zentrale"]}  # Marker: eigene Meldung (antwort_abholen ueberspringt sie)
+if os.environ.get("RC_MAIL_MARKDOWN") == "1":
+    d["markdown"] = True
+seq = os.environ.get("RC_MAIL_SEQ") or ""
+if re.fullmatch(r"[A-Za-z0-9_-]{1,64}", seq):
+    d["sequence_id"] = seq
 d = _knoepfe(d)
 for a in d.get("actions", []):
     a["label"] = sauber(a["label"]).replace("\n", " ")[:40] or "Oeffnen"

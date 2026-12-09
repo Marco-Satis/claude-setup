@@ -4,8 +4,9 @@
 
 Seit G252 (14.11.2026, Bausteine 1.3 und 1.9): kein Discord mehr. Freigabe-Dialoge, Fragen und
 "wartet auf Eingabe" werden ENTSCHEIDUNG und laufen ueber notify_fallback.send() -> rc-notify.sh ->
-Eingang der Zentrale + gebuendelter ntfy-Push ("Session <Name> wartet auf dich (Freigabe)",
-hoechstens 1 Push je 15 min, 23-7 Uhr keiner). Am PC geht derselbe Weg per SSH nach netcup.
+Eingang der Zentrale + gebuendelter ntfy-Push (seit ntfy v2, 09.12.2026: erst nach 10 min ohne Antwort, mit dem
+Stop-Snapshot derselben Session zu einem Punkt zusammengefasst, hoechstens 1 Buendel je 30 min, 23-7 Uhr keiner).
+Am PC geht derselbe Weg per SSH nach netcup.
 
 Ereignisarten (Feld notification_type): permission_prompt -> Freigabe (bei AskUserQuestion/ExitPlanMode
 -> Frage), idle_prompt -> Eingabe, elicitation_* -> Frage, auth_success -> ignoriert (Rauschen).
