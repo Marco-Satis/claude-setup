@@ -10,7 +10,13 @@
 # etwas automatisch (kein --install).
 set -uo pipefail
 # Limit-Reserve (der Nutzer 2026-12-04): ab 95 % Wochenlimit kein claude -p, Flag von limit_sparmodus.py.
-if [ -e "$HOME/.claude/flags/limit_reserve.on" ]; then echo "[$(date -Is)] übersprungen: Limit-Reserve"; exit 0; fi
+if [ -e "$HOME/.claude/flags/limit_reserve.on" ]; then
+    # Auch ins Audit-Log und als Report, sonst gilt der Aussetzer als „überfällig“ (09.12.2026).
+    echo "[$(date -Is)] übersprungen: Limit-Reserve" | tee -a "$HOME/.claude/logs/weekly_tool_scout.log"
+    printf '## Was lief\n- übersprungen: Wochenlimit-Reserve aktiv (ab 95 %%), läuft nach dem Reset wieder\n' \
+        | ROUTINE_PLAN="Mo 08:30" "$HOME/.claude/scripts/routine_md.sh" weekly_tool_scout OK 2>/dev/null
+    exit 0
+fi
 
 CLA="$HOME/.local/bin/claude"
 LOG="$HOME/.claude/logs/weekly_tool_scout.log"

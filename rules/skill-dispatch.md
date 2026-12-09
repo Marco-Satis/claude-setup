@@ -13,6 +13,7 @@
 | „security audit" (Code/Repo/Diff, SAST) | `security-audit` | `cso` |
 | Infrastruktur-/Setup-Security, wiederkehrend, Trend | `cso` | `security-audit` |
 | Debugging / „warum kaputt" | `investigate` | — |
+| Plan oder großen Auftrag streng kritisieren, Pre-Mortem, „zerreiß den Plan" | `lyra` (Modus Kritik, ab v6.0.0) | `plan-ceo-review` (Scope/Ambition), `council` (offene Entscheidung), `gate` (Abnahme fertiger Änderungen) |
 | Schnelle Multi-Search inline, Datei-Report | `websuche` | — |
 | Tiefer adversarial verifizierter Zitat-Report | Builtin `deep-research` | — |
 | Recherche als delegierter Subagent | `web-researcher`-Agent | — |

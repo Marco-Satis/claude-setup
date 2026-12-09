@@ -36,6 +36,8 @@ done
 case " lyra_weekly_check weekly_hook_suggest " in
     *" $NAME "*)
         if [ -e "$HOME/.claude/flags/limit_reserve.on" ]; then
+            # Zeile ins Cron-Log, sonst zählt routine_audit den bewussten Aussetzer als „überfällig“ (09.12.2026).
+            echo "[$(date -Is)] übersprungen: Limit-Reserve"
             printf '## Was lief\n- übersprungen: Wochenlimit-Reserve aktiv (ab 95 %%), läuft nach dem Reset wieder\n' \
                 | ROUTINE_PLAN="$PLAN" "$HOME/.claude/scripts/routine_md.sh" "$NAME" OK 2>/dev/null
             exit 0
